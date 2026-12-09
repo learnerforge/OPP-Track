@@ -31,6 +31,7 @@ from scripts.scrapers.base import (
     classify_location,
     clean_text,
     deduplicate,
+    infer_location_mode,
     parse_deadline,
     quality_score,
 )
@@ -316,13 +317,17 @@ def _parse_cards(cards: list, source: dict, base_url: str) -> list[ScrapeItem]:
 
         link = _extract_link(card, sel.get("link"), base_url)
         if not link:
-            link = f"{base_url.rstrip('/')}/search?q={title.replace(' ', '+')}"
+            # Do NOT fabricate search URLs - drop the card if no real link found
+            continue
 
         deadline_raw = _extract_text_deep(card, sel.get("deadline"))
         deadline = parse_deadline(deadline_raw) if deadline_raw else ""
 
         location_raw = _extract_text(card, sel.get("location"))
-        location = classify_location(location_raw)
+        # Classify from the raw location when present; otherwise leave it to
+        # run_all.score_items, which looks at title/eligibility/notes as a whole.
+        location = classify_location(location_raw) if location_raw else ""
+        location_mode = infer_location_mode(location_raw) if location_raw else ""
 
         prize_pool = _extract_text_deep(card, sel.get("prize"))
         participants = _extract_text(card, sel.get("participants"))
@@ -344,6 +349,7 @@ def _parse_cards(cards: list, source: dict, base_url: str) -> list[ScrapeItem]:
             eligibility="See source for eligibility details",
             tags=tags,
             location=location,
+            location_mode=location_mode,
             prize_pool=prize_pool,
             participants=participants,
             notes=" ".join(notes_parts),
@@ -399,7 +405,8 @@ def _parse_api_items(items_list: list[dict], source: dict) -> list[ScrapeItem]:
             if entry.get(key):
                 location_raw = str(entry[key])
                 break
-        location = classify_location(location_raw)
+        location = classify_location(location_raw) if location_raw else ""
+        location_mode = infer_location_mode(location_raw) if location_raw else ""
 
         # Prize
         prize_pool = ""
@@ -440,6 +447,7 @@ def _parse_api_items(items_list: list[dict], source: dict) -> list[ScrapeItem]:
             eligibility="See source for eligibility details",
             tags=tags,
             location=location,
+            location_mode=location_mode,
             prize_pool=prize_pool,
             participants=participants,
             notes=" ".join(notes_parts),

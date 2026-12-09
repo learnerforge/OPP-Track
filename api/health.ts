@@ -12,14 +12,55 @@ export default function handler(req: ApiRequest, res: ApiResponse): unknown {
     const ds = loadDataset();
     const man = loadManifest();
     const ageHours = Math.max(0, (Date.now() - Date.parse(man.generated_at)) / 3_600_000);
+
+    // loadDataset() already hashes the canonical form (compact separators +
+    // trailing LF), matching scripts/publish_dataset.py and
+    // scripts/verify_published_data.py. Do not re-hash raw bytes here: that
+    // reported a false mismatch on CRLF checkouts.
+    const canonicalSha = ds.sha256;
+    const canonicalSha8 = canonicalSha.slice(0, 8);
+
+    const publishedSha8 = man.published_sha8 || man.sha8 || '';
+    const manifestSha = man.sha256;
+
+    // Truthful integrity: the canonical bytes, the manifest digest, the
+    // published sha8 and the item count must all agree.
+    const integrityOk =
+      manifestSha === canonicalSha &&
+      publishedSha8 === canonicalSha8 &&
+      man.item_count === ds.items.length;
+
+    if (!integrityOk) {
+      json(
+        res,
+        200,
+        {
+          ok: false,
+          integrity: 'mismatch',
+          item_count: ds.items.length,
+          manifest_item_count: man.item_count,
+          canonical_sha8: canonicalSha8,
+          published_sha8: publishedSha8,
+          sha256: manifestSha,
+          generated_at: man.generated_at,
+          age_hours: Number(ageHours.toFixed(2)),
+          fresh: ageHours < 12,
+        },
+        { cache: CACHE.health },
+      );
+      return;
+    }
+
     json(
       res,
       200,
       {
         ok: true,
+        integrity: 'ok',
         item_count: ds.items.length,
-        sha256: ds.sha256,
-        published_sha8: man.sha8,
+        sha256: manifestSha,
+        published_sha8: publishedSha8,
+        canonical_sha8: canonicalSha8,
         generated_at: man.generated_at,
         age_hours: Number(ageHours.toFixed(2)),
         fresh: ageHours < 12,

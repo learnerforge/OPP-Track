@@ -59,6 +59,45 @@ DEFAULT_PREVIOUS = "data/manifest.json"
 DEFAULT_HEALTH = "data/scraper_health.json"
 
 
+def normalize_source_name(name: str) -> str:
+    """Normalize a source label so drift between scrapers does not look like a
+    regression.
+
+    Handles the known drift pairs:
+      * ``Google Cloud Skills`` / ``GoogleCloudSkills`` -> ``google cloud``
+      * ``Hack2Skill`` / ``Hack2 Skill`` -> ``hack2skill``
+      * ``LeetCode Contests`` / ``Leetcode Problems`` -> ``leetcode``
+      * ``Hackathon.com`` / ``hackathoncom`` -> ``hackathon.com``
+    """
+    if not isinstance(name, str):
+        return ""
+    # Collapse separators: "Google-Cloud_Skills" -> "google cloud skills".
+    s = " ".join(name.strip().lower().replace("_", " ").replace("-", " ").split())
+    compact = s.replace(" ", "")
+    if "google cloud" in s or "googlecloud" in compact:
+        return "google cloud"
+    if "hack2skill" in compact:
+        return "hack2skill"
+    if "leetcode" in compact:
+        return "leetcode"
+    if "hackathon.com" in s or "hackathoncom" in compact:
+        return "hackathon.com"
+    return s
+
+
+def _source_matches(a: str, b: str) -> bool:
+    """Check if two source names match, considering normalization."""
+    if a == b:
+        return True
+    na, nb = normalize_source_name(a), normalize_source_name(b)
+    if na == nb and na:
+        return True
+    # Also try raw comparison case-insensitive
+    if a.strip().lower() == b.strip().lower():
+        return True
+    return False
+
+
 def load_blocked_sources(health_path: Optional[str]) -> set:
     """Return the set of source *labels* marked ``blocked`` in the health file.
 
@@ -84,6 +123,8 @@ def load_blocked_sources(health_path: Optional[str]) -> set:
         label = entry.get("source") or name
         if entry.get("status") == "blocked":
             blocked.add(str(label))
+            # Also add normalized forms for matching
+            blocked.add(normalize_source_name(str(label)))
     return blocked
 
 
@@ -213,6 +254,7 @@ def regression_checks(
     baseline_total: Optional[int],
     baseline_per_source: Optional[Dict[str, int]],
     blocked_sources: Optional[set] = None,
+    quarantine: bool = False,
 ) -> Tuple[List[str], List[str]]:
     errors: List[str] = []
     warnings: List[str] = []
@@ -232,22 +274,43 @@ def regression_checks(
 
     if baseline_per_source is not None:
         current_per_source: Dict[str, int] = {}
+        normalized_current: Dict[str, int] = {}
         for item in current:
             if isinstance(item, dict):
                 source = item.get("source")
                 if isinstance(source, str) and source:
                     current_per_source[source] = current_per_source.get(source, 0) + 1
+                    norm = normalize_source_name(source)
+                    if norm:
+                        normalized_current[norm] = normalized_current.get(norm, 0) + 1
+
+        def current_count_for(src: str) -> int:
+            """Count for a baseline source, tolerating label drift."""
+            if src in current_per_source:
+                return current_per_source[src]
+            norm = normalize_source_name(src)
+            if norm:
+                return normalized_current.get(norm, 0)
+            return 0
+
+        def is_blocked_source(src: str) -> bool:
+            candidates = {src, src.strip().lower(), normalize_source_name(src)}
+            if candidates & blocked_sources:
+                return True
+            # Compare against every blocked entry using the drift-aware matcher.
+            for b in blocked_sources:
+                if isinstance(b, str) and _source_matches(src, b):
+                    return True
+            return False
+
         for source in sorted(baseline_per_source):
             prev = baseline_per_source[source]
             if prev <= 0:
                 continue
-            cur = current_per_source.get(source, 0)
-            delta = 100 * (cur - prev) / prev
+            cur = current_count_for(source)
+            delta = 100 * (cur - prev) / prev if prev else 0.0
             # A blocked source is a transport failure, not a data regression.
-            # Reporting "18 -> 0 (-100%)" for a 403 is a lie that sends the
-            # reader looking for a broken parser. Warn instead of error so the
-            # scheduled run does not fail on a site that simply refuses us.
-            if source in blocked_sources:
+            if is_blocked_source(source):
                 if cur != prev:
                     warnings.append(
                         f"source '{source}' BLOCKED (403/429/Cloudflare): {prev} -> {cur} items "
@@ -257,19 +320,35 @@ def regression_checks(
             if prev < MIN_SOURCE_BASELINE:
                 # Too small for a percentage rule to mean anything.
                 if cur != prev:
-                    warnings.append(
-                        f"source '{source}' changed: {prev} -> {cur} items ({delta:+.0f}%) "
-                        f"- baseline below {MIN_SOURCE_BASELINE}, not treated as a regression"
-                    )
+                    if quarantine and cur == 0:
+                        warnings.append(
+                            f"source '{source}' quarantined (small source, dropped to 0): {prev} -> {cur} items "
+                            f"- isolated regression allowed in quarantine mode"
+                        )
+                    else:
+                        warnings.append(
+                            f"source '{source}' changed: {prev} -> {cur} items ({delta:+.0f}%) "
+                            f"- baseline below {MIN_SOURCE_BASELINE}, not treated as a regression"
+                        )
                 continue
             lo = prev * (1 - SOURCE_TOLERANCE)
             hi = prev * (1 + SOURCE_TOLERANCE)
             if not (lo <= cur <= hi):
+                if quarantine and prev < MIN_SOURCE_BASELINE * 2 and cur == 0:
+                    warnings.append(
+                        f"source '{source}' quarantined: {prev} -> {cur} items ({delta:+.0f}%) "
+                        f"- isolated small-source regression allowed in quarantine mode"
+                    )
+                    continue
                 errors.append(
                     f"source '{source}' regressed: {prev} -> {cur} items ({delta:+.0f}%) "
                     f"outside +/-{100 * SOURCE_TOLERANCE:.0f}%"
                 )
+        baseline_normalized = {normalize_source_name(s) for s in baseline_per_source}
         for source in sorted(set(current_per_source) - set(baseline_per_source)):
+            norm = normalize_source_name(source)
+            if norm and norm in baseline_normalized:
+                continue  # same source under a drifted label, already counted above
             warnings.append(
                 f"source '{source}' is new (no baseline): {current_per_source[source]} items"
             )
@@ -353,6 +432,7 @@ def run_gate(
     previous_path: Optional[str] = DEFAULT_PREVIOUS,
     allow_init: bool = False,
     health_path: Optional[str] = DEFAULT_HEALTH,
+    quarantine: bool = False,
 ) -> GateResult:
     """Run every check against ``current_path``. Never writes to any file."""
     current = Path(current_path)
@@ -373,7 +453,7 @@ def run_gate(
     )
     blocked_sources = load_blocked_sources(health_path)
     reg_errors, reg_warnings = regression_checks(
-        data, base_total, base_per_source, blocked_sources=blocked_sources
+        data, base_total, base_per_source, blocked_sources=blocked_sources, quarantine=quarantine
     )
 
     errors = abs_errors + base_errors + reg_errors
@@ -429,6 +509,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         help=f"source-health report written by run_all.py (default: {DEFAULT_HEALTH}); "
         "sources marked 'blocked' are reported as transport failures, not regressions",
     )
+    parser.add_argument(
+        "--quarantine",
+        action="store_true",
+        help="allow quarantining isolated small-source regressions",
+    )
     args = parser.parse_args(argv)
 
     result = run_gate(
@@ -436,6 +521,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         previous_path=args.previous,
         allow_init=args.allow_init,
         health_path=args.health,
+        quarantine=args.quarantine,
     )
     print(format_report(result))
     return 0 if result.ok else 1

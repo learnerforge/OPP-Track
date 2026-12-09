@@ -10,6 +10,7 @@
 
 export interface Opportunity {
   id?: string;
+  fingerprint?: string;
   title: string;
   type: string;
   source: string;
@@ -235,7 +236,7 @@ export async function loadCatalog(): Promise<LoadedCatalog> {
 
 /** Identity of an opportunity, matching the API's id/fingerprint rule. */
 export function recordId(item: Opportunity): string {
-  return item.id ?? "";
+  return item.id ?? item.fingerprint ?? "";
 }
 
 /**

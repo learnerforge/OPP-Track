@@ -44,9 +44,13 @@ export function loadDataset(): Dataset {
     throw new DatasetError();
   }
   if (!Array.isArray(items)) throw new DatasetError();
+  // Hash the canonical form (compact separators + trailing LF), matching
+  // scripts/publish_dataset.py and scripts/verify_published_data.py. Hashing
+  // raw bytes would report a false mismatch on CRLF checkouts.
+  const canonical = JSON.stringify(items) + '\n';
   datasetCache = {
     items: items as OpportunityRecord[],
-    sha256: createHash('sha256').update(raw).digest('hex'),
+    sha256: createHash('sha256').update(canonical, 'utf8').digest('hex'),
     mtime,
   };
   return datasetCache;
@@ -55,6 +59,8 @@ export function loadDataset(): Dataset {
 export interface Manifest {
   sha256: string;
   sha8: string;
+  /** The sha8 the manifest says was published (`published_sha8`), else sha256[:8]. */
+  published_sha8: string;
   item_count: number;
   generated_at: string;
   /** 'manifest' when data/manifest.json existed, 'derived' when recomputed on the fly. */
@@ -69,6 +75,7 @@ export function loadManifest(): Manifest {
   const derived: Manifest = {
     sha256: ds.sha256,
     sha8: ds.sha256.slice(0, 8),
+    published_sha8: ds.sha256.slice(0, 8),
     item_count: ds.items.length,
     generated_at: ds.mtime.toISOString(),
     origin: 'derived',
@@ -82,6 +89,10 @@ export function loadManifest(): Manifest {
       manifestCache = {
         sha256: parsed.sha256,
         sha8: parsed.sha256.slice(0, 8),
+        published_sha8:
+          typeof parsed.published_sha8 === 'string' && parsed.published_sha8
+            ? parsed.published_sha8
+            : parsed.sha256.slice(0, 8),
         item_count: parsed.item_count,
         generated_at:
           typeof parsed.generated_at === 'string' && parsed.generated_at

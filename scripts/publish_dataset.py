@@ -93,6 +93,12 @@ def atomic_write_text(path: Path, text: str) -> None:
     atomic_write_bytes(path, text.encode("utf-8"))
 
 
+def canonical_json_bytes(obj: object) -> bytes:
+    """Canonicalize JSON for comparison: compact separators, LF normalized."""
+    canonical = json.dumps(obj, separators=(",", ":"), ensure_ascii=False) + "\n"
+    return canonical.encode("utf-8")
+
+
 def run_step(cmd: list[str], label: str) -> subprocess.CompletedProcess:
     print(f"[publish] {label}: {' '.join(cmd)}")
     proc = subprocess.run(cmd, cwd=str(PROJECT_ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -308,6 +314,11 @@ def main() -> int:
         print("[publish] ERROR: canonical dataset must be a JSON array (§11.2)", file=sys.stderr)
         return 1
 
+    # Compute hashes from canonicalized JSON (LF-normalized)
+    canonical_bytes = canonical_json_bytes(items)
+    sha256 = hashlib.sha256(canonical_bytes).hexdigest()
+    sha8 = sha256[:8]
+
     # --- a. validate-before-publish (control #4) --------------------------
     if args.skip_validator:
         validation_result = "SKIPPED (--skip-validator)"
@@ -347,10 +358,7 @@ def main() -> int:
             return 1
         gate_result = "PASSED"
 
-    # --- c. sha256 of the exact canonical bytes + idempotence check -------
-    sha256 = hashlib.sha256(raw).hexdigest()
-    sha8 = sha256[:8]
-
+    # --- c. idempotence check based on canonicalized hash -------------------
     prev_manifest: dict | None = None
     if MANIFEST_FILE.is_file():
         try:
@@ -360,6 +368,14 @@ def main() -> int:
 
     if prev_manifest and prev_manifest.get("sha256") == sha256:
         print(f"no changes — publish skipped (sha256 {sha8})")
+        # Still run verifier even on early/idempotent return
+        if VERIFY_PUBLISHED_DATA.is_file():
+            proc = run_step([sys.executable, str(VERIFY_PUBLISHED_DATA)], "verify published data integrity")
+            if proc.returncode != 0:
+                print("[publish] ERROR: post-skip data integrity verification failed", file=sys.stderr)
+                return 2
+        else:
+            print("[publish] WARNING: verify_published_data.py not found, skipping verification", file=sys.stderr)
         return 0
 
     type_hist = dict(sorted(Counter(str(i.get("type", "")) for i in items).items()))
@@ -383,9 +399,10 @@ def main() -> int:
     }
 
     # --- d. atomic writes: manifest + published asset + public manifest ---
-    manifest_bytes = (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    # Write canonicalized form
+    manifest_bytes = canonical_json_bytes(manifest)
     atomic_write_bytes(MANIFEST_FILE, manifest_bytes)
-    atomic_write_bytes(PUBLIC_DATA_DIR / manifest["published_file"], raw)   # byte-identical (control #12)
+    atomic_write_bytes(PUBLIC_DATA_DIR / manifest["published_file"], canonical_bytes)  # byte-identical canonicalized
     atomic_write_bytes(PUBLIC_DATA_DIR / "manifest.json", manifest_bytes)
     print(f"[publish] wrote data/manifest.json (sha256 {sha8}, {manifest['item_count']} items)")
     print(f"[publish] wrote public/data/{manifest['published_file']} + public/data/manifest.json")
@@ -398,6 +415,8 @@ def main() -> int:
         if proc.returncode != 0:
             print("[publish] ERROR: post-write data integrity verification failed", file=sys.stderr)
             return 2
+    else:
+        print("[publish] WARNING: verify_published_data.py not found, skipping post-write verification", file=sys.stderr)
 
     # --- f. backup rotation (invokes companion #1's rotator, never reimpl) -
     if ROTATE_BACKUPS.is_file():
@@ -415,6 +434,36 @@ def main() -> int:
         rotation_result = "SKIPPED — scripts/rotate_backups.py not found (companion #1 owns it)"
         rotation_failed = False
         print("[publish] WARNING: backup rotation skipped — scripts/rotate_backups.py not present yet")
+
+    # --- prune snapshots: keep last 7 opportunities.*.json files not referenced by current manifest ---
+    try:
+        manifest_ref = manifest.get("published_file", "") if 'manifest' in locals() else ""
+        keep_names = set()
+        if manifest_ref:
+            keep_names.add(manifest_ref)
+        # Also keep public/data/manifest.json and any other files manifest might reference
+        # Keep last 7 by mtime
+        candidates = []
+        if PUBLIC_DATA_DIR.exists():
+            for p in PUBLIC_DATA_DIR.glob("opportunities.*.json"):
+                try:
+                    candidates.append((p.stat().st_mtime, p.name))
+                except Exception:
+                    continue
+        candidates.sort(reverse=True)
+        # Keep up to 7 total, but always keep referenced
+        for _, name in candidates[:7]:
+            keep_names.add(name)
+        # Delete older ones not referenced
+        for p in PUBLIC_DATA_DIR.glob("opportunities.*.json"):
+            if p.name not in keep_names:
+                try:
+                    p.unlink()
+                    print(f"[publish] pruned old snapshot: {p.name}")
+                except Exception as e:
+                    print(f"[publish] failed to prune {p.name}: {e}")
+    except Exception as e:
+        print(f"[publish] snapshot pruning skipped due to error: {e}")
 
     # --- g. optional bundled-snapshot regeneration (never in dev waves) ---
     if args.with_seeds:

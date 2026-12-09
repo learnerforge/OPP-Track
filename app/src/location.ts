@@ -79,10 +79,184 @@ export function isNonPhysical(location?: string): boolean {
   const bare = n.replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
   if (NON_PHYSICAL.has(bare)) return true;
   // "Online / Remote", "Virtual (worldwide)" etc.
-  return n
+  const parts = n
     .split(/[,\s/|]+/)
-    .filter(Boolean)
-    .every((part) => NON_PHYSICAL.has(part));
+    .filter(Boolean);
+  if (parts.length === 0) return true;
+  return parts.every((part) => NON_PHYSICAL.has(part));
+}
+
+const INDIA_CITIES_STATES = new Set([
+  "india",
+  "bharat",
+  "delhi",
+  "new delhi",
+  "mumbai",
+  "bombay",
+  "bengaluru",
+  "bangalore",
+  "hyderabad",
+  "chennai",
+  "madras",
+  "kolkata",
+  "calcutta",
+  "pune",
+  "ahmedabad",
+  "jaipur",
+  "surat",
+  "lucknow",
+  "kanpur",
+  "nagpur",
+  "indore",
+  "thane",
+  "bhopal",
+  "visakhapatnam",
+  "vizag",
+  "patna",
+  "vadodara",
+  "ghaziabad",
+  "ludhiana",
+  "agra",
+  "nashik",
+  "faridabad",
+  "meerut",
+  "rajkot",
+  "varanasi",
+  "banaras",
+  "kashi",
+  "srinagar",
+  "aurangabad",
+  "dhanbad",
+  "amritsar",
+  "allahabad",
+  "prayagraj",
+  "ranchi",
+  "howrah",
+  "coimbatore",
+  "jabalpur",
+  "gwalior",
+  "vijayawada",
+  "jodhpur",
+  "madurai",
+  "raipur",
+  "kota",
+  "chandigarh",
+  "gujarat",
+  "karnataka",
+  "maharashtra",
+  "tamil nadu",
+  "telangana",
+  "andhra pradesh",
+  "kerala",
+  "uttar pradesh",
+  "madhya pradesh",
+  "rajasthan",
+  "west bengal",
+  "punjab",
+  "haryana",
+  "bihar",
+  "jharkhand",
+  "odisha",
+  "orissa",
+  "assam",
+  "chhattisgarh",
+  "uttarakhand",
+  "himachal pradesh",
+  "goa",
+  "jammu and kashmir",
+  "jammu kashmir",
+  "noida",
+  "gurugram",
+  "gurgaon",
+  "kochi",
+  "cochin",
+  "kozhikode",
+  "calicut",
+  "dehradun",
+  "trivandrum",
+  "thiruvananthapuram",
+  "mysuru",
+  "mysore",
+  "mangaluru",
+  "mangalore",
+  "bhubaneswar",
+  "guwahati",
+  "tiruchirappalli",
+  "salem",
+  "warangal",
+  "guntur",
+  "tirupati",
+  "udaipur",
+  "jalandhar",
+  "shimla",
+  "siliguri",
+  "amroha",
+  "bilaspur",
+  "haldwani",
+  "kharar",
+  "sonipat",
+  "patiala",
+  "vellore",
+  "myladi",
+  "new chandigarh",
+]);
+
+export function isIndia(location?: string): boolean {
+  if (!location) return false;
+  const n = norm(location);
+  if (!n) return false;
+  if (n.includes("+91")) return true;
+  if (/\bindia\b/.test(n) || /\bbharat\b/.test(n)) return true;
+  if (INDIA_CITIES_STATES.has(n)) return true;
+  const bare = n.replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
+  if (INDIA_CITIES_STATES.has(bare)) return true;
+  const parts = n.split(/[,\s/|]+/).filter(Boolean);
+  for (const part of parts) {
+    if (INDIA_CITIES_STATES.has(part)) return true;
+  }
+  return false;
+}
+
+export const isBharat = isIndia;
+
+export function getLocationMode(location?: string): "online" | "hybrid" | "in-person" | "unknown" {
+  if (!location) return "unknown";
+  const n = norm(location);
+  if (!n) return "unknown";
+  if (/\bhybrid\b/.test(n)) return "hybrid";
+  if (/\b(onsite|on site|in person|in-person|offline)\b/.test(n)) return "in-person";
+  if (/\b(various|multiple|tbd|tba|unknown|n\/a|na)\b/.test(n)) return "unknown";
+  if (isNonPhysical(location)) return "online";
+  if (/\bonline\b|\bremote\b|\bvirtual\b/.test(n)) return "online";
+  return "in-person";
+}
+
+const FREE_KEYWORDS = /\b(free|no fee|free to apply|gratis)\b/i;
+const PAID_KEYWORDS = /\b(paid|course fee|registration fee|entry fee|tuition fee|fee required|buy|purchase)\b/i;
+
+/**
+ * Infer whether participating costs money.
+ *
+ * A prize pool is a *reward*, not an entry fee, so it is deliberately not a
+ * signal here. Hackathons/competitions/internships are free to enter unless the
+ * text says otherwise; certifications/courses are `unknown` unless they say
+ * "free" or state a fee, because guessing "paid" for every course would be
+ * just as wrong as guessing "free".
+ */
+export function getCost(
+  item: { prize_pool?: string; title?: string; type?: string; notes?: string } | string,
+): "free" | "paid" | "unknown" {
+  const text =
+    typeof item === "string"
+      ? item
+      : `${item.title || ""} ${item.notes || ""} ${item.prize_pool || ""}`;
+  if (PAID_KEYWORDS.test(text) && !FREE_KEYWORDS.test(text)) return "paid";
+  if (FREE_KEYWORDS.test(text)) return "free";
+
+  const type = typeof item === "string" ? "" : item.type || "";
+  const kind = `${type} ${typeof item === "string" ? item : item.title || ""}`;
+  if (/(hackathon|competition|contest|challenge|internship)/i.test(kind)) return "free";
+  return "unknown";
 }
 
 /**

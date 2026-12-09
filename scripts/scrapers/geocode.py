@@ -148,12 +148,7 @@ def geocode(address: str, cache: dict[str, dict | None] | None = None) -> dict |
     return result
 
 
-# Strings that name no place at all. Deliberately NOT `classify_location`:
-# that function returns "Online" as its *default* for any unrecognised text
-# (see base.py — "Mumbai, Maharashtra, India" classifies as "Online" because
-# "Mumbai" is not an offline keyword), so it cannot tell a city from a webinar.
-# This check asks the narrower question the geocoder actually cares about:
-# "could this string possibly denote a physical place?"
+# Strings that name no place at all. Aligned with new classification logic.
 _NON_PLACE_RE = re.compile(
     r"^\s*$"
     r"|^\s*(online|remote|virtual|anywhere|worldwide|global|hybrid|wfh|"

@@ -26,10 +26,16 @@ def fail(message: str) -> int:
     return 1
 
 
+def canonical_json_bytes(obj: object) -> bytes:
+    """Canonicalize JSON for comparison: compact separators, LF normalized."""
+    canonical = json.dumps(obj, separators=(",", ":"), ensure_ascii=False) + "\n"
+    return canonical.encode("utf-8")
+
+
 def load_manifest(path: Path) -> dict[str, object] | None:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError, json.JSONDecodeError, UnicodeDecodeError) as exc:
         print(f"DATA INTEGRITY: FAIL - cannot read {path}: {exc}", file=sys.stderr)
         return None
     if not isinstance(data, dict):
@@ -38,42 +44,78 @@ def load_manifest(path: Path) -> dict[str, object] | None:
     return data
 
 
-def main() -> int:
+def load_canonical_list(path: Path) -> tuple[list | None, bytes | None]:
     try:
-        raw = CANONICAL.read_bytes()
-        items = json.loads(raw)
-    except (OSError, json.JSONDecodeError) as exc:
-        return fail(f"cannot read canonical dataset: {exc}")
+        raw = path.read_bytes()
+        try:
+            items = json.loads(raw)
+        except UnicodeDecodeError:
+            items = json.loads(raw.decode("utf-8", errors="replace"))
+    except (OSError, ValueError, json.JSONDecodeError, UnicodeDecodeError) as exc:
+        print(f"DATA INTEGRITY: FAIL - cannot read canonical dataset {path}: {exc}", file=sys.stderr)
+        return None, None
     if not isinstance(items, list):
-        return fail("canonical dataset must be a JSON array")
+        print("DATA INTEGRITY: FAIL - canonical dataset must be a JSON array", file=sys.stderr)
+        return None, None
+    return items, canonical_json_bytes(items)
+
+
+def main() -> int:
+    items, canonical_bytes = load_canonical_list(CANONICAL)
+    if items is None or canonical_bytes is None:
+        return 1
 
     manifest = load_manifest(MANIFEST)
     public_manifest = load_manifest(PUBLIC_MANIFEST)
     if manifest is None or public_manifest is None:
         return 1
 
-    digest = hashlib.sha256(raw).hexdigest()
-    expected_file = f"opportunities.{digest[:8]}.json"
-    if manifest.get("sha256") != digest:
-        return fail("data/manifest.json sha256 does not match canonical dataset")
-    if manifest.get("published_sha8") != digest[:8]:
-        return fail("data/manifest.json published_sha8 does not match canonical dataset")
+    canonical_digest = hashlib.sha256(canonical_bytes).hexdigest()
+    expected_file = f"opportunities.{canonical_digest[:8]}.json"
+
+    # Verify manifest fields match canonicalized dataset
+    if manifest.get("sha256") != canonical_digest:
+        return fail("data/manifest.json sha256 does not match canonicalized dataset")
+    if manifest.get("published_sha8") != canonical_digest[:8]:
+        return fail("data/manifest.json published_sha8 does not match canonicalized dataset")
     if manifest.get("published_file") != expected_file:
-        return fail("data/manifest.json published_file does not match canonical dataset")
+        return fail("data/manifest.json published_file does not match canonicalized dataset")
     if manifest.get("item_count") != len(items):
         return fail("data/manifest.json item_count does not match canonical dataset")
-    if public_manifest != manifest:
-        return fail("public/data/manifest.json differs from data/manifest.json")
 
+    # Verify public manifest equals data manifest canonically
+    manifest_canon = canonical_json_bytes(manifest)
+    public_manifest_canon = canonical_json_bytes(public_manifest)
+    if manifest_canon != public_manifest_canon:
+        return fail("public/data/manifest.json differs from data/manifest.json (canonical)")
+
+    # Verify published asset exists under the name the manifest advertises.
     published = PUBLIC / expected_file
     try:
         public_raw = published.read_bytes()
     except OSError as exc:
         return fail(f"published asset missing: {exc}")
-    if public_raw != raw:
-        return fail("published asset is not byte-identical to canonical dataset")
 
-    print(f"DATA INTEGRITY: PASS - {len(items)} items, sha256 {digest}")
+    # Canonicalized comparison between canonical and public snapshot. This is
+    # line-ending safe: pretty-printed or CRLF snapshots still verify as long
+    # as their parsed content is identical.
+    try:
+        try:
+            public_items = json.loads(public_raw)
+        except UnicodeDecodeError:
+            public_items = json.loads(public_raw.decode("utf-8", errors="replace"))
+    except (ValueError, UnicodeDecodeError) as exc:
+        return fail(f"published asset not valid JSON: {exc}")
+    if not isinstance(public_items, list):
+        return fail("published asset must be a JSON array")
+    if canonical_json_bytes(public_items) != canonical_bytes:
+        return fail("canonicalized(canonical) != canonicalized(public snapshot)")
+
+    # Verify manifest.sha256 == sha256(canonicalized canonical)
+    if manifest.get("sha256") != canonical_digest:
+        return fail("manifest.sha256 == sha256(canonicalized canonical) failed")
+
+    print(f"DATA INTEGRITY: PASS - {len(items)} items, sha256 {canonical_digest}")
     return 0
 
 

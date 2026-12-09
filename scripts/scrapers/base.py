@@ -7,7 +7,7 @@ from __future__ import annotations
 import hashlib
 import re
 from dataclasses import dataclass, field, asdict
-from datetime import datetime, date
+from datetime import datetime, date, timedelta
 from typing import Optional
 
 
@@ -25,10 +25,15 @@ class ScrapeItem:
     notes: str = ""
     date_added: str = field(default_factory=lambda: date.today().isoformat())
     location: str = ""  # Online / Hybrid / Offline
+    location_mode: str = ""  # inferred mode / raw mode
     prize_pool: str = ""
     participants: str = ""
     organizer: str = ""
     duration: str = ""
+    first_seen: str = ""
+    last_seen: str = ""
+    last_verified: str = ""
+    missing_runs: int = 0
 
     @property
     def fingerprint(self) -> str:
@@ -71,7 +76,7 @@ def parse_deadline(raw: str) -> str:
     - "15-08-2026"
     - "Ended" / "Past" / empty → returns empty string
     """
-    if not raw or raw.lower() in ("ended", "past", "expired", "closed", "n/a", "tba", "tbh"):
+    if not raw or raw.strip().lower() in ("ended", "past", "expired", "closed", "n/a", "tba", "tbh", "tbd"):
         return ""
 
     raw = raw.strip()
@@ -79,9 +84,18 @@ def parse_deadline(raw: str) -> str:
     # Normalize abbreviated month names that differ from the standard 3-letter
     # ``%b`` tokens so that strptime can parse them (e.g. "Sept" -> "Sep").
     _MONTH_ALIASES = {
-        "jan": "Jan", "feb": "Feb", "mar": "Mar", "apr": "Apr", "may": "May",
-        "jun": "Jun", "jul": "Jul", "aug": "Aug", "sept": "Sep", "sep": "Sep",
-        "oct": "Oct", "nov": "Nov", "dec": "Dec",
+        "jan": "Jan", "january": "January",
+        "feb": "Feb", "february": "February",
+        "mar": "Mar", "march": "March",
+        "apr": "Apr", "april": "April",
+        "may": "May",
+        "jun": "Jun", "june": "June",
+        "jul": "Jul", "july": "July",
+        "aug": "Aug", "august": "August",
+        "sept": "Sep", "sep": "Sep", "september": "September",
+        "oct": "Oct", "october": "October",
+        "nov": "Nov", "november": "November",
+        "dec": "Dec", "december": "December",
     }
     def _map_month(match: "re.Match") -> str:
         word = match.group(1)
@@ -103,24 +117,28 @@ def parse_deadline(raw: str) -> str:
 
     for fmt in formats:
         try:
-            return datetime.strptime(raw, fmt).strftime("%Y-%m-%d")
+            dt_parsed = datetime.strptime(raw, fmt)
+            return dt_parsed.strftime("%Y-%m-%d")
         except ValueError:
             continue
 
-    # Try month-day patterns without year (assume current year)
-    year = datetime.now().year
-    month_day_formats = [
-        "%b %d",
-        "%B %d",
-        "%d %b",
-        "%d %B",
-    ]
-    for fmt in month_day_formats:
+    # Try month-day patterns without year. Assume the current year, but if that
+    # lands in the past, roll forward one year: a page that says "Jan 5" seen in
+    # December almost certainly means the *next* Jan 5, not one eleven months
+    # ago. Without this, year-less deadlines are silently dropped as stale.
+    today = date.today()
+    for fmt in ("%b %d", "%B %d", "%d %b", "%d %B"):
         try:
-            dt = datetime.strptime(raw, fmt).replace(year=year)
-            return dt.strftime("%Y-%m-%d")
+            dt = datetime.strptime(raw, fmt).replace(year=today.year)
         except ValueError:
             continue
+        if dt.date() < today:
+            try:
+                dt = dt.replace(year=today.year + 1)
+            except ValueError:
+                # 29 Feb on a non-leap year — keep the original parse.
+                pass
+        return dt.strftime("%Y-%m-%d")
 
     # Try to extract a date pattern from free text
     match = re.search(r'(\w+ \d{1,2},?\s*\d{4})', raw)
@@ -143,13 +161,16 @@ def clean_text(text) -> str:
 _OLD_YEAR_RE = re.compile(r'(?<!\d)20(?:0\d|1\d|2[0-3])(?!\d)')
 
 
-def filter_stale(items: list[ScrapeItem]) -> list[ScrapeItem]:
+def filter_stale(items: list[ScrapeItem], missing_runs_threshold: int = 3, grace_days: int = 0) -> list[ScrapeItem]:
     """Drop items that are expired or reference pre-2024 years.
 
-    - Items whose deadline has already passed are dropped.
+    - Items whose deadline has already passed are dropped (with grace period).
     - Items with no deadline (rolling/evergreen) are kept.
     - Items whose URL or title contains a standalone 2000-2023 year
       (e.g. dead 2021-2023 challenge pages) are dropped.
+    - For items being tracked across runs, don't delete just because missing;
+      track missing_runs; delete only if missing_runs >= missing_runs_threshold
+      OR deadline truly passed and grace expired.
     """
     today = date.today()
     kept: list[ScrapeItem] = []
@@ -161,8 +182,21 @@ def filter_stale(items: list[ScrapeItem]) -> list[ScrapeItem]:
             except ValueError:
                 deadline_date = None
             if deadline_date and deadline_date < today:
+                # Apply grace period if needed
+                if grace_days > 0 and (today - deadline_date).days <= grace_days:
+                    kept.append(item)
+                    continue
                 dropped += 1
                 continue
+        # Check missing_runs if set (for items carried over)
+        try:
+            missing_runs = getattr(item, 'missing_runs', 0) or 0
+            if missing_runs >= missing_runs_threshold and not item.deadline:
+                # Only drop if no deadline and missing too long
+                dropped += 1
+                continue
+        except Exception:
+            pass
         if _OLD_YEAR_RE.search(f"{item.link} {item.title}"):
             dropped += 1
             continue
@@ -313,25 +347,99 @@ def normalize_link(url: str) -> str:
 
 
 _OFFLINE_KEYWORDS = re.compile(
-    r'\b(in[- ]?person|on[- ]?site|campus|onsite|physical|venue)\b', re.I
+    r'\b(in[- ]?person|on[- ]?site|campus|onsite|physical|venue|location|city|state|country|address)\b', re.I
 )
 _ONLINE_KEYWORDS = re.compile(
-    r'\b(virtual|remote|online|digital|anywhere|worldwide)\b', re.I
+    r'\b(virtual|remote|online|digital|anywhere|worldwide|global|webinar|zoom|meet|discord)\b', re.I
 )
+
+# Common city/country patterns that suggest offline presence even if not explicitly marked
+_CITY_PATTERNS = re.compile(
+    r'\b(mumbai|delhi|bangalore|bengaluru|hyderabad|chennai|kolkata|pune|ahmedabad|jaipur|lucknow|'
+    r'gurgaon|gurugram|noida|goa|kochi|chandigarh|india|bharat|usa|uk|london|singapore|dubai|'
+    r'new york|san francisco|boston|seattle|austin|toronto|sydney|berlin|paris|amsterdam|'
+    r'tokyo|beijing|shanghai|seoul|bangkok|jakarta|manila|nairobi|cape town)\b', re.I
+)
+
+_HYBRID_KEYWORDS = re.compile(r'\b(hybrid|both|mix|blended)\b', re.I)
+
+# India/Bharat signals. Deliberately does NOT match the bare word "in" (which
+# would make "in person" and "in 2026" look Indian). Covers the country names,
+# major cities, and state names that show up in this dataset.
+_INDIA_PATTERNS = re.compile(
+    r'\b(india|bharat|indian|delhi|new delhi|mumbai|bombay|bengaluru|bangalore|'
+    r'hyderabad|chennai|madras|kolkata|calcutta|pune|ahmedabad|jaipur|lucknow|'
+    r'gurgaon|gurugram|noida|greater noida|goa|kochi|cochin|chandigarh|'
+    r'visakhapatnam|vizag|patna|bhopal|indore|nagpur|surat|vadodara|rajkot|'
+    r'coimbatore|madurai|trivandrum|thiruvananthapuram|mysore|mysuru|'
+    r'guwahati|bhubaneswar|ranchi|raipur|jodhpur|udaipur|agra|varanasi|'
+    r'allahabad|prayagraj|kanpur|meerut|faridabad|ghaziabad|ludhiana|'
+    r'amritsar|dehradun|shimla|srinagar|jammu|imphal|shillong|gangtok|'
+    r'andhra pradesh|arunachal pradesh|assam|bihar|chhattisgarh|goa|gujarat|'
+    r'haryana|himachal pradesh|jharkhand|karnataka|kerala|madhya pradesh|'
+    r'maharashtra|manipur|meghalaya|mizoram|nagaland|odisha|orissa|punjab|'
+    r'rajasthan|sikkim|tamil nadu|telangana|tripura|uttar pradesh|uttarakhand|'
+    r'west bengal|andaman|nicobar|chandigarh|dadra|daman|diu|lakshadweep|'
+    r'puducherry|pondicherry|ladakh)\b',
+    re.I,
+)
+
+
+
+def is_india(text: str) -> bool:
+    """True when text names India/Bharat or an Indian city or state."""
+    if not text:
+        return False
+    return bool(_INDIA_PATTERNS.search(text))
+
+
+def is_bharat(text: str) -> bool:
+    """Alias for is_india."""
+    return is_india(text)
+
+
+def infer_location_mode(text: str) -> str:
+    """Infer 'online' | 'hybrid' | 'offline' | 'unknown' from free text.
+
+    Unlike the old behaviour, an unrecognised string is *unknown*, not online.
+    Treating every unrecognised label (including a bare city name) as online is
+    what made physical events sort and filter as remote.
+    """
+    if not text or not text.strip():
+        return "unknown"
+    text_lower = text.lower()
+    if _HYBRID_KEYWORDS.search(text_lower):
+        return "hybrid"
+    has_online = bool(_ONLINE_KEYWORDS.search(text_lower))
+    has_offline = bool(_OFFLINE_KEYWORDS.search(text_lower)) or bool(
+        _CITY_PATTERNS.search(text_lower)
+    )
+    if has_online and has_offline:
+        return "hybrid"
+    if has_offline:
+        return "offline"
+    if has_online:
+        return "online"
+    return "unknown"
 
 
 def classify_location(text: str) -> str:
-    """Map free-text to one of Online / Hybrid / Offline."""
-    if not text:
-        return "Online"
-    text_lower = text.lower()
-    has_online = bool(_ONLINE_KEYWORDS.search(text_lower))
-    has_offline = bool(_OFFLINE_KEYWORDS.search(text_lower))
-    if has_online and has_offline:
+    """Map free-text to one of Online / Hybrid / Offline / Unknown."""
+    if not text or not text.strip():
+        return "Unknown"
+    mode = infer_location_mode(text)
+    if mode == "hybrid":
         return "Hybrid"
-    if has_offline:
+    if mode == "offline":
         return "Offline"
-    return "Online"
+    if mode == "online":
+        return "Online"
+    if re.search(
+        r"\b(venue|address|hall|auditorium|college|university|institute|iit|nit)\b",
+        text.lower(),
+    ):
+        return "Offline"
+    return "Unknown"
 
 
 def quality_score(item: ScrapeItem) -> int:

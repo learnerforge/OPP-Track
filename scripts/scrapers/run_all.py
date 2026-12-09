@@ -28,6 +28,7 @@ import json
 import logging
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 # Add project root to path
@@ -40,8 +41,10 @@ from scripts.scrapers.base import (
     deduplicate,
     deduplicate_by_link,
     filter_stale,
+    normalize_link,
     quality_score,
     classify_location,
+    infer_location_mode,
 )
 from scripts.scrapers.devfolio import scrape_devfolio
 from scripts.scrapers.devpost import scrape_devpost
@@ -378,12 +381,102 @@ def run_multi_source_scraper(source_id: str, source_config: dict) -> tuple[list[
 
 
 def score_items(items: list[ScrapeItem]) -> list[ScrapeItem]:
-    """Calculate quality scores and classify locations for all items."""
+    """Fill in location + location_mode and return the same list."""
     for item in items:
-        item.location = item.location or classify_location(
-            f"{item.title} {item.eligibility} {item.notes}"
-        )
+        raw_location = (item.location or "").strip()
+        context = f"{item.title} {item.eligibility} {item.notes} {raw_location}"
+        if not raw_location:
+            item.location = classify_location(context)
+        if not (item.location_mode or "").strip():
+            item.location_mode = infer_location_mode(f"{item.title} {item.location} {item.notes}")
     return items
+
+
+def _item_from_previous(previous: dict) -> ScrapeItem | None:
+    """Rebuild a ScrapeItem from a previous canonical record, or None."""
+    try:
+        kwargs = {
+            k: v
+            for k, v in previous.items()
+            if k in ScrapeItem.__dataclass_fields__ and k != "fingerprint"
+        }
+        return ScrapeItem(**kwargs)
+    except (TypeError, ValueError):
+        return None
+
+
+def merge_with_previous(
+    items: list[ScrapeItem],
+    previous_path: Path,
+    now_iso: str,
+) -> list[ScrapeItem]:
+    """Merge this run into the previous catalog so history is not erased.
+
+    The scraper rebuilds the catalog from scratch, which previously reset
+    ``date_added`` on every run and deleted any item a flaky source did not
+    return that day. This keeps:
+
+    * ``date_added`` / ``first_seen`` from the first time an item was seen;
+    * ``last_seen`` / ``last_verified`` for items present this run;
+    * ``missing_runs`` for items that vanished (they are only dropped after
+      ``filter_stale`` sees three consecutive misses).
+    """
+    previous_map: dict[str, ScrapeItem] = {}
+    previous_by_link: dict[str, ScrapeItem] = {}
+    if previous_path.is_file():
+        try:
+            with open(previous_path, "r", encoding="utf-8") as f:
+                for record in json.load(f):
+                    old = _item_from_previous(record)
+                    if old is None:
+                        continue
+                    previous_map[old.fingerprint] = old
+                    link_key = normalize_link(old.link)
+                    if link_key:
+                        previous_by_link[link_key] = old
+        except (OSError, ValueError) as exc:
+            logging.warning(f"Could not read previous data for merge: {exc}")
+
+    merged: list[ScrapeItem] = []
+    seen_fingerprints: set[str] = set()
+    seen_links: set[str] = set()
+
+    for item in items:
+        old = previous_map.get(item.fingerprint) or previous_by_link.get(
+            normalize_link(item.link)
+        )
+        if old is not None:
+            item.date_added = old.date_added or item.date_added
+            item.first_seen = old.first_seen or old.date_added or now_iso
+            if not item.location_mode:
+                item.location_mode = old.location_mode
+        else:
+            item.date_added = item.date_added or now_iso[:10]
+            item.first_seen = item.first_seen or now_iso
+        item.last_seen = now_iso
+        item.last_verified = now_iso
+        item.missing_runs = 0
+        merged.append(item)
+        seen_fingerprints.add(item.fingerprint)
+        seen_links.add(normalize_link(item.link))
+
+    for fingerprint, old in previous_map.items():
+        link_key = normalize_link(old.link)
+        if fingerprint in seen_fingerprints or (link_key and link_key in seen_links):
+            continue
+        old.missing_runs = int(old.missing_runs or 0) + 1
+        # Keep the previous last_seen/last_verified: we did not actually see it.
+        merged.append(old)
+        seen_fingerprints.add(fingerprint)
+        if link_key:
+            seen_links.add(link_key)
+
+    logging.info(
+        f"Merge: {len(merged) - len(items)} carried over, "
+        f"{sum(1 for i in merged if i.missing_runs)} missing this run"
+    )
+    return merged
+
 
 
 def enrich_low_quality(
@@ -658,8 +751,21 @@ def main():
     all_items = deduplicate_by_link(all_items)
     logging.info(f"After link dedup: {len(all_items)} items")
 
+    # ── Merge with previous data (preserve history) ─────────────────
+    now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    previous_path = OUTPUT_FILE if output_path.resolve() == OUTPUT_FILE.resolve() else None
+    if previous_path is not None:
+        all_items = merge_with_previous(all_items, previous_path, now_iso)
+    else:
+        # Scratch runs must not inherit history; still stamp the new records.
+        for item in all_items:
+            item.first_seen = item.first_seen or now_iso
+            item.last_seen = now_iso
+            item.last_verified = now_iso
+            item.missing_runs = 0
+
     # ── Filter stale / expired ──────────────────────────────────────
-    all_items = filter_stale(all_items)
+    all_items = filter_stale(all_items, missing_runs_threshold=3, grace_days=2)
     logging.info(f"After stale filter: {len(all_items)} items")
 
     # ── Quality score + location classification ────────────────────

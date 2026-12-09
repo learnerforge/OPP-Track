@@ -76,7 +76,13 @@ jobs:
         run: npm run validate
 
       - name: Published data integrity
-        run: npm run verify:data-integrity
+        shell: bash
+        run: |
+          if [ ! -f scripts/verify_published_data.py ]; then
+            echo "::error::scripts/verify_published_data.py is missing — data integrity cannot be verified"
+            exit 1
+          fi
+          npm run verify:data-integrity
 
       # Python 3.13's unittest exits 5 ("NO TESTS RAN") when no test file
       # matches, so only run discovery once E2's tests/test_*.py exists; the
@@ -94,13 +100,16 @@ jobs:
 
       # Sanity gate is BLOCKING (E2 CLI confirmed 2026-10-19: --current /
       # --previous / --allow-init all exercised against the real 2,588-item
-      # dataset during integration). The file-exists guard stays only so a
-      # partial checkout fails loudly instead of with a python traceback.
+      # dataset during integration). It must never be silently skipped: a
+      # missing script means a broken checkout, so fail loudly.
       - name: Python sanity gate
         shell: bash
         run: |
-          if [ -f scripts/sanity_gate.py ]; then
-            python scripts/sanity_gate.py --current data/scraped_opportunities.json --allow-init
-          else
-            echo "scripts/sanity_gate.py not present yet (milestone E2) - skipping."
+          if [ ! -f scripts/sanity_gate.py ]; then
+            echo "::error::scripts/sanity_gate.py is missing — the sanity gate cannot run"
+            exit 1
           fi
+          python scripts/sanity_gate.py \
+            --current data/scraped_opportunities.json \
+            --previous data/manifest.json \
+            --allow-init
