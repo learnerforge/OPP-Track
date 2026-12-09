@@ -110,3 +110,4 @@ frontend/
 | `row-level security policy` errors | Re-run `schema.sql` (policies are part of it). |
 | 404 on refresh at `/dashboard` | On Vercel, confirm `vercel.json` is present at the project root (`frontend/`). |
 | Email never arrives | Disable *Confirm email* in Supabase Auth settings for local prototyping. |
+| `You installed esbuild for another platform than the one you're currently using` | The platform binary is missing from `node_modules`. Run `npm install` again (or `npm rebuild esbuild`); if it persists, delete `node_modules/@esbuild/win32-x64` and reinstall. |

@@ -37,6 +37,8 @@ npm run preview    # serve the build locally
 
 Node is pinned to **22.22.3** (`.nvmrc`; `engines` enforces ≥22 <23).
 
+**If Vite fails with `You installed esbuild for another platform than the one you're currently using`:** the native esbuild binary is missing from `node_modules` (a partial/interrupted install). Fix with `npm install` at the repo root, or remove `node_modules/@esbuild/win32-x64` and install again.
+
 ## Data Pipeline
 
 The catalog lives in `data/scraped_opportunities.json` (canonical, committed). A scheduled engine refreshes it and the app redeploys — you never edit it by hand:

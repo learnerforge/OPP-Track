@@ -1,151 +1,151 @@
 {
-  "generated_at": "2026-10-21T20:18:43Z",
-  "total_items": 2887,
+  "generated_at": "2026-12-09T19:34:16Z",
+  "total_items": 3380,
   "sources": {
     "AIESEC": {
       "status": "ok",
       "items": 1,
-      "time_s": 0.0
+      "time_s": 0.1
     },
     "AIcrowd": {
       "status": "ok",
       "items": 18,
-      "time_s": 2.9
+      "time_s": 3.2
     },
     "AWS Training": {
       "status": "ok",
       "items": 10,
-      "time_s": 0.2
+      "time_s": 0.7
     },
     "Advent of Code": {
-      "status": "ok",
-      "items": 1,
-      "time_s": 0.1
+      "status": "empty",
+      "items": 0,
+      "time_s": 0.9
     },
     "Amazon Jobs": {
       "status": "ok",
       "items": 100,
-      "time_s": 0.7
+      "time_s": 2.0
     },
     "Analytics Vidhya": {
       "status": "empty",
       "items": 0,
-      "time_s": 2.2
+      "time_s": 0.5
     },
     "AngelHack": {
       "status": "ok",
       "items": 12,
-      "time_s": 2.0
+      "time_s": 0.6
     },
     "Apple Jobs": {
       "status": "ok",
       "items": 21,
-      "time_s": 0.4
+      "time_s": 2.0
     },
     "AtCoder": {
       "status": "ok",
-      "items": 6,
+      "items": 8,
       "time_s": 0.4
     },
     "Buddy4Study": {
       "status": "ok",
-      "items": 75,
-      "time_s": 7.6
+      "items": 76,
+      "time_s": 9.1
     },
     "Bugcrowd": {
       "status": "ok",
       "items": 24,
-      "time_s": 2.9
+      "time_s": 9.0
     },
     "CERN Internships": {
       "status": "ok",
       "items": 1,
-      "time_s": 1.1
+      "time_s": 1.8
     },
     "Challenge.gov": {
-      "status": "ok",
-      "items": 15,
-      "time_s": 3.2
+      "status": "empty",
+      "items": 0,
+      "time_s": 0.7
     },
     "CodaBench": {
       "status": "empty",
       "items": 0,
-      "time_s": 30.4
+      "time_s": 1.6
     },
     "CodeChef": {
-      "status": "empty",
-      "items": 0,
-      "time_s": 0.4
+      "status": "ok",
+      "items": 4,
+      "time_s": 0.7
     },
     "CodeGladiators": {
       "status": "empty",
       "items": 0,
-      "time_s": 1.1
+      "time_s": 0.7
     },
     "Codeforces": {
       "status": "ok",
-      "items": 6,
-      "time_s": 0.3
+      "items": 4,
+      "time_s": 0.7
     },
     "CodingNinjas": {
       "status": "ok",
       "items": 2,
-      "time_s": 0.5
+      "time_s": 0.2
     },
     "Console.dev": {
       "status": "ok",
-      "items": 7,
-      "time_s": 0.1
+      "items": 11,
+      "time_s": 0.2
     },
     "Coursera": {
       "status": "ok",
       "items": 9,
-      "time_s": 0.9
+      "time_s": 1.7
     },
     "DAAD RISE": {
       "status": "ok",
       "items": 1,
-      "time_s": 0.4
+      "time_s": 0.6
     },
     "Devfolio": {
       "status": "ok",
-      "items": 32,
-      "time_s": 167.4
+      "items": 34,
+      "time_s": 126.4
     },
     "Devpost": {
       "status": "ok",
       "items": 18,
-      "time_s": 108.5
+      "time_s": 153.8
     },
     "DoraHacks": {
       "status": "ok",
-      "items": 12,
-      "time_s": 1.4
+      "items": 7,
+      "time_s": 0.5
     },
     "DrivenData": {
       "status": "ok",
-      "items": 1,
-      "time_s": 0.9
+      "items": 2,
+      "time_s": 1.1
     },
     "ETHGlobal": {
-      "status": "ok",
-      "items": 1,
-      "time_s": 2.4
+      "status": "empty",
+      "items": 0,
+      "time_s": 0.1
     },
     "Fastweb": {
       "status": "ok",
       "items": 131,
-      "time_s": 0.3
+      "time_s": 1.6
     },
     "Flipkart": {
       "status": "ok",
       "items": 1,
-      "time_s": 0.4
+      "time_s": 0.2
     },
     "Forage": {
       "status": "ok",
       "items": 1,
-      "time_s": 1.9
+      "time_s": 1.7
     },
     "Goldman Sachs": {
       "status": "ok",
@@ -155,259 +155,257 @@
     "Google Careers": {
       "status": "ok",
       "items": 20,
-      "time_s": 2.9
+      "time_s": 5.3
     },
     "Google Cloud Skills": {
       "status": "ok",
       "items": 10,
-      "time_s": 0.4
+      "time_s": 1.9
     },
     "Google Summer of Code": {
-      "status": "empty",
-      "items": 0,
+      "status": "ok",
+      "items": 1,
       "time_s": 0.8
     },
     "Hack Club": {
       "status": "ok",
-      "items": 13,
-      "time_s": 2.6
+      "items": 14,
+      "time_s": 3.1
     },
     "Hack2Skill": {
       "status": "ok",
-      "items": 9,
-      "time_s": 7.4
+      "items": 14,
+      "time_s": 3.5
     },
     "HackIndia": {
       "status": "ok",
-      "items": 4,
-      "time_s": 3.2
+      "items": 18,
+      "time_s": 7.1
     },
     "HackWithInfy": {
       "status": "empty",
       "items": 0,
-      "time_s": 2.8
+      "time_s": 2.9
     },
     "Hackathon.com": {
-      "status": "ok",
-      "items": 4,
-      "time_s": 2.3
+      "status": "empty",
+      "items": 0,
+      "time_s": 3.7
     },
     "HackerEarth": {
-      "status": "blocked",
-      "items": 0,
-      "time_s": 0.8,
-      "detail": "HackerEarth probe returned HTTP 403 for https://www.hackerearth.com/challenges/ (forbidden/blocked)"
+      "status": "ok",
+      "items": 3,
+      "time_s": 57.4
     },
     "HackerOne": {
       "status": "ok",
-      "items": 15,
-      "time_s": 50.3
+      "items": 16,
+      "time_s": 10.9
     },
     "HackerRank": {
       "status": "ok",
-      "items": 1,
-      "time_s": 1.3
+      "items": 2,
+      "time_s": 2.6
     },
     "Handshake": {
       "status": "ok",
-      "items": 31,
-      "time_s": 0.1
+      "items": 32,
+      "time_s": 0.2
     },
     "Heap Heap Hurray": {
       "status": "ok",
-      "items": 323,
-      "time_s": 5.5
+      "items": 268,
+      "time_s": 13.8
     },
     "Himalayas": {
       "status": "ok",
       "items": 30,
-      "time_s": 0.4
+      "time_s": 0.9
     },
     "IBM Skills": {
       "status": "ok",
       "items": 50,
-      "time_s": 14.7
+      "time_s": 40.1
     },
     "Immunefi": {
       "status": "ok",
       "items": 10,
-      "time_s": 46.8
+      "time_s": 48.9
     },
     "Indeed": {
       "status": "ok",
-      "items": 1,
-      "time_s": 0.0
+      "items": 64,
+      "time_s": 1.1
     },
     "Internshala": {
       "status": "ok",
-      "items": 100,
-      "time_s": 489.1
+      "items": 99,
+      "time_s": 500.0
     },
     "InterviewBit": {
       "status": "ok",
       "items": 76,
-      "time_s": 1.2
+      "time_s": 1.0
     },
     "JPMorgan": {
       "status": "ok",
       "items": 58,
-      "time_s": 0.5
+      "time_s": 1.2
     },
     "Kaggle": {
       "status": "ok",
-      "items": 25,
-      "time_s": 3.4
+      "items": 23,
+      "time_s": 4.7
     },
     "LeetCode Contests": {
       "status": "ok",
-      "items": 4,
-      "time_s": 0.3
+      "items": 2,
+      "time_s": 1.0
     },
     "LeetCode Problems": {
       "status": "ok",
       "items": 101,
-      "time_s": 0.8
+      "time_s": 11.2
     },
     "LinkedIn Jobs": {
       "status": "ok",
-      "items": 60,
-      "time_s": 0.8
+      "items": 56,
+      "time_s": 0.9
     },
     "MLH": {
       "status": "ok",
-      "items": 68,
-      "time_s": 1.2
+      "items": 24,
+      "time_s": 1.8
     },
     "MLH Fellowship": {
       "status": "empty",
       "items": 0,
-      "time_s": 0.2
+      "time_s": 0.3
     },
     "MachineHack": {
       "status": "ok",
       "items": 1,
-      "time_s": 4.6
+      "time_s": 6.5
     },
     "Meta Careers": {
       "status": "ok",
       "items": 10,
-      "time_s": 3.4
+      "time_s": 5.3
     },
     "Meta Hacker Cup": {
       "status": "empty",
       "items": 0,
-      "time_s": 3.5
+      "time_s": 5.0
     },
     "Microsoft Careers": {
       "status": "ok",
-      "items": 81,
-      "time_s": 0.5
+      "items": 101,
+      "time_s": 1.5
     },
     "Mitacs": {
       "status": "ok",
       "items": 12,
-      "time_s": 0.4
+      "time_s": 1.1
     },
     "NASA Internships": {
       "status": "ok",
-      "items": 6,
-      "time_s": 0.9
+      "items": 7,
+      "time_s": 2.3
     },
     "NPTEL": {
-      "status": "ok",
-      "items": 500,
-      "time_s": 2.0
+      "status": "empty",
+      "items": 0,
+      "time_s": 0.4
     },
     "NSF REU": {
       "status": "ok",
       "items": 1,
-      "time_s": 0.2
+      "time_s": 0.6
     },
     "Outreachy": {
-      "status": "ok",
-      "items": 1,
-      "time_s": 0.3
-    },
-    "PrepBytes": {
-      "status": "empty",
-      "items": 0,
-      "time_s": 0.7
-    },
-    "Qureka": {
-      "status": "empty",
-      "items": 0,
-      "time_s": 1.2
-    },
-    "Remotive": {
-      "status": "ok",
-      "items": 10,
-      "time_s": 0.1
-    },
-    "Reskilll": {
-      "status": "empty",
-      "items": 0,
-      "time_s": 1.2
-    },
-    "SIGNATE": {
-      "status": "ok",
-      "items": 50,
-      "time_s": 9.2
-    },
-    "SWAYAM": {
-      "status": "ok",
-      "items": 99,
-      "time_s": 17.6
-    },
-    "ScholarshipOwl": {
-      "status": "ok",
-      "items": 1,
-      "time_s": 0.3
-    },
-    "SimplifyJobs": {
-      "status": "ok",
-      "items": 18,
-      "time_s": 0.1
-    },
-    "Smart India Hackathon": {
-      "status": "empty",
-      "items": 0,
-      "time_s": 1.1
-    },
-    "TCS CodeVita": {
       "status": "empty",
       "items": 0,
       "time_s": 1.3
     },
-    "TechGig": {
-      "status": "ok",
-      "items": 12,
-      "time_s": 5.1
-    },
-    "Topcoder": {
-      "status": "blocked",
+    "PrepBytes": {
+      "status": "empty",
       "items": 0,
-      "time_s": 0.1,
-      "detail": "Topcoder probe returned HTTP 404 (forbidden/blocked)"
+      "time_s": 2.1
     },
-    "Turing": {
+    "Qureka": {
+      "status": "empty",
+      "items": 0,
+      "time_s": 0.2
+    },
+    "Remotive": {
+      "status": "ok",
+      "items": 13,
+      "time_s": 0.1
+    },
+    "Reskilll": {
+      "status": "ok",
+      "items": 2,
+      "time_s": 0.4
+    },
+    "SIGNATE": {
       "status": "ok",
       "items": 50,
-      "time_s": 5.8
+      "time_s": 7.5
+    },
+    "SWAYAM": {
+      "status": "empty",
+      "items": 0,
+      "time_s": 2.0
+    },
+    "ScholarshipOwl": {
+      "status": "ok",
+      "items": 1,
+      "time_s": 2.3
+    },
+    "SimplifyJobs": {
+      "status": "ok",
+      "items": 18,
+      "time_s": 0.4
+    },
+    "Smart India Hackathon": {
+      "status": "ok",
+      "items": 1,
+      "time_s": 1.0
+    },
+    "TCS CodeVita": {
+      "status": "empty",
+      "items": 0,
+      "time_s": 0.2
+    },
+    "TechGig": {
+      "status": "empty",
+      "items": 0,
+      "time_s": 4.8
+    },
+    "Topcoder": {
+      "status": "empty",
+      "items": 0,
+      "time_s": 7.8
+    },
+    "Turing": {
+      "status": "empty",
+      "items": 0,
+      "time_s": 0.3
     },
     "USAJobs": {
       "status": "ok",
       "items": 1,
-      "time_s": 0.1
+      "time_s": 0.8
     },
     "Udacity": {
       "status": "ok",
       "items": 24,
-      "time_s": 0.3
+      "time_s": 0.4
     },
     "Unstop": {
       "status": "ok",
-      "items": 613,
-      "time_s": 27.7
+      "items": 719,
+      "time_s": 10.0
     },
     "Virtual Internships": {
       "status": "ok",
@@ -417,7 +415,7 @@
     "Wellfound": {
       "status": "ok",
       "items": 1,
-      "time_s": 0.3
+      "time_s": 0.7
     },
     "YC Jobs": {
       "status": "ok",
@@ -427,33 +425,17 @@
     "Zindi": {
       "status": "ok",
       "items": 20,
-      "time_s": 5.6
+      "time_s": 6.1
     },
     "edX": {
       "status": "ok",
       "items": 50,
-      "time_s": 17.2
-    },
-    "glassdoor": {
-      "status": "empty",
-      "items": 0,
-      "time_s": 1.3
+      "time_s": 35.6
     },
     "lablab.ai": {
-      "status": "ok",
-      "items": 2,
-      "time_s": 3.0
-    },
-    "leetcode": {
       "status": "empty",
       "items": 0,
-      "time_s": 0.0
-    },
-    "skillenza": {
-      "status": "error",
-      "items": 0,
-      "time_s": 0.0,
-      "detail": "Page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.skillenza.com/challenges\nCall log:\n  - navigating to \"https://www.skillenza.com/challenges\", waiting until \"load\"\n"
+      "time_s": 9.0
     }
   }
 }
