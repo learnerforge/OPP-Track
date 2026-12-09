@@ -35,6 +35,35 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
+# ── Interpreter guard ──────────────────────────────────────────────────
+# requirements.txt targets Python 3.13. On Windows, a *different* interpreter
+# can have a msgspec build that Application Control (Smart App Control / WDAC)
+# blocks: "ImportError: DLL load failed while importing _core: An Application
+# Control policy has blocked this file." That surfaces from scrapling's browser
+# engine and reads like a code bug. Check the same canary up front so the fix
+# is obvious. Uses the stdlib only — do this before importing the scrapers.
+try:
+    import msgspec  # noqa: F401  (canary for scrapling's compiled dependency)
+except ModuleNotFoundError:
+    sys.stderr.write(
+        "[run_all] Scraper dependencies are missing for this interpreter:\n"
+        f"          {sys.executable}\n"
+        "          Install them with: python -m pip install -r requirements.txt\n"
+    )
+    sys.exit(2)
+except ImportError as exc:
+    if "Application Control" in str(exc) or "blocked" in str(exc):
+        sys.stderr.write(
+            "[run_all] This interpreter's msgspec build is blocked by Windows\n"
+            "          Application Control, so scrapling's browser engine cannot\n"
+            "          load:\n"
+            f"            {sys.executable}\n"
+            "          Run the pipeline with the project's Python 3.13 instead:\n"
+            "            py -3.13 scripts/scrapers/run_all.py ...\n"
+        )
+        sys.exit(2)
+    raise
+
 from scripts.scrapers.base import (
     ScrapeItem,
     ScrapeBlocked,
