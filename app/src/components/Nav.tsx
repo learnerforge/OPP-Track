@@ -31,8 +31,8 @@ export default function Nav() {
                 Events
               </button>
               <button
-                onClick={() => {
-                  logout();
+                onClick={async () => {
+                  await logout();
                   navigate("/");
                 }}
                 className="rounded-md border border-rule-strong px-3 py-1.5 text-ink-soft hover:bg-paper"

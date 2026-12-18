@@ -23,15 +23,15 @@ The plan body above describes the *original* design (a deploy of the existing `s
 
 **6. The sanity gate is size‑aware.** `scripts/sanity_gate.py` now skips the per‑source ±50% rule when the baseline is below `MIN_SOURCE_BASELINE` (5) and emits a warning instead. A 2‑item source dropping to 0 is "−100%" but says nothing about scrape health; four consecutive scheduled runs were blocked by exactly that false positive while the run itself was healthy (2,577 vs 2,588 items, −0.4%, well inside ±20%).
 
-**7. `run_all.py` refuses to clobber the canonical dataset.** A single‑source run (`--source X`, or any of the legacy per‑site flags) that would write to `data/scraped_opportunities.json` now exits 2 and prints the fix. The dataset was silently overwritten three times by exactly that command.
+**7. Scrapers are candidate-only.** `run_all.py` writes to `data/candidates/scraped_opportunities.json` by default, preserves history from the last approved canonical dataset, and refuses any direct write to `data/scraped_opportunities.json`. The candidate is promoted only after Node validation and the Python regression gate pass. Failed candidates are uploaded as workflow artifacts and never replace the last approved catalogue.
 
 **8. Frontend sorting.** `/events` supports sorting by deadline (soonest/latest), prize (highest/lowest), recently added, title and source, plus the existing type filter and search. `app/src/data.ts` exports `parsePrize()`, which normalises free‑text prize strings (`$29,376`, `€12,000`, `₹1,00,000`, `10,000 AUD`, `R250 000 ZAR`, `1500万円` → ×10,000) and returns `null` for non‑cash prizes so they sort last rather than as zero. Currencies are compared within a currency only — no invented exchange rates.
 
-**9. Opportunities are editable, and edits persist to a real store.** Each row on `/events` has an **Edit** button that opens an inline form for `title`, `type`, `link`, `deadline`, `location`, `prize_pool`, `eligibility` and `notes`. Saving goes through the **only write path in the API**, `POST /api/edits`, which stores the override as a JSON document in **Vercel Blob** (`edits/catalog-edits.json`) — the option chosen over re‑introducing Postgres or a KV store. The scraped dataset is *never* modified: a published scrape overwrites `data/scraped_opportunities.json` every 8 hours, so edits live beside it and are merged over the catalog at read time (in `/api/opportunities`, `/api/opportunities/[id]` and in the app via `applyEdits`). This is what makes an edit survive the next publish. The route **fails closed**: with no `BLOB_READ_WRITE_TOKEN` it returns `503 edits_not_configured` rather than a fake success, and with no `EDITS_TOKEN` the write path is closed rather than left world‑writable. Credentials are Vercel env vars only, never committed. **Requires two env vars:** `BLOB_READ_WRITE_TOKEN` (from a Vercel Blob store) and `EDITS_TOKEN` (any shared secret), plus `VITE_EDITS_TOKEN` set to the same `EDITS_TOKEN` value so the browser can authenticate the write. Until they are set, the Edit button is disabled with an explanatory tooltip. Each record also accepts only the allow‑listed fields, so a hand‑crafted body cannot inject arbitrary keys.
+**9. Opportunities are editable, and edits persist to a private store.** Each row on `/events` has an **Edit** button for `title`, `type`, `link`, `deadline`, `location`, `prize_pool`, `eligibility` and `notes`. Saving uses `POST /api/edits`; reading the edit overlay uses authenticated `GET /api/edits`. Both require a server-verified signed session cookie and same-origin checks. Login is verified server-side with scrypt; the server issues a seven-day `HttpOnly; Secure; SameSite=Lax` cookie. No password digest or edit token is shipped to the browser. Private edits are stored in a **private Vercel Blob store** and are not merged into public opportunity API responses. The deployed project requires `OPP_TRACK_USERNAME`, `OPP_TRACK_PASSWORD_SALT`, `OPP_TRACK_PASSWORD_HASH`, and `OPP_TRACK_SESSION_SECRET`, plus a private Blob store connected through Vercel OIDC or a server-only `BLOB_READ_WRITE_TOKEN`. A public Blob store cannot be converted to private by changing a code option: create a new private store, migrate the existing edit document, verify it, then delete the old public blob and revoke its old token. Enable edge rate limiting for `POST /api/auth/login`.
 
 **10. Location sort uses proximity to the viewer.** Two new sort keys: **Location · nearest to me** and **Location · A–Z**. The nearest sort asks for the browser's geolocation (only when that option is selected, so the permission prompt follows a clear user action) and ranks items by great‑circle distance. Distance is shown per row (`12 km`, `1,240 km`). Because the scraped `location` field is free text, `app/src/location.ts` carries a bounded **gazetteer** (≈270 cities, 65 country centroids) plus alias handling for the several shapes actually observed — `"Bengaluru, India"`, `"Cincinnati, OH"`, `"US, WA, Seattle"`, `"MX, DIF, Mexico City"` — and deliberately places **online/remote and junk values** (`Online`, `Remote`, `Various`, `Offline`, `Prize`, `REGISTERING`) with no coordinates so they always sort last instead of claiming a false "nearest" position. No geocoding API is called at request time: it would add a network dependency and a key to every page load. Two‑letter codes are resolved by **position, not value**, because `CA`/`DE`/`ID`/`IL`/`IN`/`CO` are simultaneously country and US‑state codes — `"Calgary, CA"` resolves to Canada while `"Cincinnati, OH"` resolves to the USA. If the user declines geolocation the sort degrades to "placeable locations first, then A–Z" rather than becoming meaningless.
 
-**Still open (unchanged by the above):** fresh publishing is blocked by the gate on genuinely‑decaying sources, not by the false‑positive class (see §11.8); Vercel's GitHub App is not yet installed on `learnerforge/OPP-Track`, so data commits do not auto‑deploy; Topcoder and HackerEarth are both now **anti‑bot blocked on the headless path** while still answering plain HTTP — Topcoder's public challenge API has been retired (all `v4`/`v5` endpoints 404), and HackerEarth's reachable JSON endpoint (`/api/community/challenges/compete/`) returns a stale historical set, not a live listing. The edit store (§0.9) additionally needs `BLOB_READ_WRITE_TOKEN`, `EDITS_TOKEN` and `VITE_EDITS_TOKEN` set in Vercel before editing is enabled.
+**Still open (unchanged by the above):** fresh publishing is blocked by the gate on genuinely‑decaying sources, not by the false‑positive class (see §11.8); Vercel's GitHub App is not yet installed on `learnerforge/OPP-Track`, so data commits do not auto‑deploy; Topcoder and HackerEarth are both now **anti‑bot blocked on the headless path** while still answering plain HTTP — Topcoder's public challenge API has been retired (all `v4`/`v5` endpoints 404), and HackerEarth's reachable JSON endpoint (`/api/community/challenges/compete/`) returns a stale historical set, not a live listing. The edit store (§0.9) requires server-side auth configuration (`OPP_TRACK_USERNAME`, scrypt salt/hash, and `OPP_TRACK_SESSION_SECRET`) plus a private Vercel Blob store connected through OIDC or a server-only read-write token. No secret is exposed to the browser.
 
 ---
 
@@ -509,21 +509,26 @@ Three workflows in `.github/workflows/`, all on the repository's clock (UTC; IST
 
 > **⚠️ Budget check (the one open sub‑item on this decision):** 3 full runs/day × ~75 min ≈ **6,800 Actions minutes/month**. The repo is currently **private**, where the free tier allows **2,000**. One of these must hold before E5 goes live: **(i)** make the repo **public** at deploy — unlimited minutes, and recommended anyway for a public catalog; **(ii)** upgrade to a paid plan; or **(iii)** degrade the cadence to *every‑8‑h quick* + *weekly full* (~1,400 min/month). Default if nothing changes: the quota is hit mid‑month, remaining runs queue, and the E8 freshness watchdog fires — which is the intended alarm.
 
-Every scrape run is the same guarded sequence:
+Every scrape run uses the candidate-first guarded sequence:
 
 ```
-checkout → setup-python 3.13 (cached) → pip install -r requirements.txt
+checkout → setup Node 26 + Python 3.13 → install pinned dependencies
   → restore+install Chromium (ms-playwright cache)
-  → run the pipeline            → write data/scraped_opportunities.json (atomic)
-  → Python schema validation    → FAIL = stop, nothing is published
-  → sanity/regression gate      → FAIL = stop + refresh a tracking Issue
-  → write data/manifest.json (counts + sha256) + data/reports/publish-*.md
-  → regenerate the bundled snapshot (bump SEED_VERSION, same complete data)
-  → rotate backups → weekly tag / monthly Release
-  → commit & push (single writer, rebase-retry)        → triggers a Vercel rebuild
-  → upload artifacts (raw JSON + report, retention 90 days)
-  → GET https://<prod>/api/health → assert age < 12 h (8 h cadence + slack) and sha8 matches
+  → scrape into data/candidates/scraped_opportunities.json
+  → preserve history from the last approved canonical dataset
+  → write candidate-specific source health
+  → Node schema validation of candidate → FAIL = stop, no promotion
+  → sanity/regression gate of candidate → FAIL = stop + refresh tracking Issue
+  → promote candidate + health to canonical paths only after both gates pass
+  → publisher revalidates canonical data and writes manifest + immutable public snapshot
+  → regenerate bundled snapshot, rotate backups, write publish report
+  → full workflow: geocode published locations after publication
+  → commit approved files only (single writer, rebase-retry)
+  → upload candidate + reports as workflow artifacts (90-day retention)
+  → GET https://<prod>/api/health → assert age < 12 h and sha8 matches
 ```
+
+The candidate directory is git-ignored. A failed run leaves the canonical dataset, manifest, public snapshot, and public location sidecar unchanged.
 
 Guard rails: `timeout-minutes` 120 (scheduled full) / 30 (manual quick); `concurrency: {group: data-publish, cancel-in-progress: false}`; **per‑source minimum interval ≈ 4 h** (at 3 runs/day, skip a source whose last successful fetch is newer, and skip `--enrich` re‑work on unchanged items) so the cadence never degenerates into hammering; per‑source `continue-on-error` **inside** the pipeline so a dead source can't fail the job (B16), while the job itself fails on validation, sanity‑gate or post‑publish health‑check failure only. Failures open **one** tracking Issue (`data-pipeline-alert`) instead of spamming.
 

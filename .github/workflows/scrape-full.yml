@@ -79,22 +79,32 @@ jobs:
       # on stale data. --detailed already does post-scrape enrichment, and
       # validation re-runs below as the blocking npm gate.
       - name: "Scrape (full pass: multi + detailed)"
-        run: python scripts/scrapers/run_all.py --multi --detailed
+        run: python scripts/scrapers/run_all.py --multi --detailed --preserve-history --output data/candidates/scraped_opportunities.json --health-output data/candidates/scraper_health.json
 
       - name: Install npm dependencies
         run: npm ci
 
       - name: Node data validation (publish gate)
-        run: npm run validate
+        run: node scripts/validate-data.mjs data/candidates/scraped_opportunities.json
 
       # FAIL here = stop, nothing is published (§11.6 guarded sequence).
       - name: Sanity / regression gate (E2)
-        run: python scripts/sanity_gate.py --current data/scraped_opportunities.json --previous data/manifest.json
+        run: python scripts/sanity_gate.py --current data/candidates/scraped_opportunities.json --previous data/manifest.json --health data/candidates/scraper_health.json
+
+      # Promote only after both candidate validation gates pass. The last
+      # published catalogue remains untouched when either gate fails.
+      - name: Promote approved candidate
+        run: python scripts/promote_candidate.py --candidate data/candidates/scraped_opportunities.json --health data/candidates/scraper_health.json
 
       # manifest + sha256, public/data copy, seed regeneration (Exception A
       # write to src/lib/storage.ts), backup rotation, publish report.
       - name: Publish dataset
         run: python scripts/publish_dataset.py --with-seeds
+
+      # Candidate runs skip geocoding to protect the last published sidecar.
+      # Refresh coordinates only after the catalogue has passed all publish gates.
+      - name: Geocode published locations
+        run: npm run geocode:published
 
       # Single writer: explicit paths only (src/lib/storage.ts = Exception A,
       # generator-written). Skips the commit entirely when nothing changed so
@@ -163,6 +173,7 @@ jobs:
         with:
           name: dataset-${{ github.run_number }}
           path: |
+            data/candidates/
             data/scraped_opportunities.json
             data/reports/
           retention-days: 90
@@ -186,11 +197,11 @@ jobs:
           BODY="Scheduled full-pipeline run failed: ${RUN_URL}"
           # Append the blocked/errored source digest so triage does not require
           # opening the run log. run_all.py writes this on every scrape.
-          if [ -f data/scraper_health.json ]; then
+          if [ -f data/candidates/scraper_health.json ]; then
             DIGEST="$(python - <<'PYEOF'
           import json
           try:
-              with open("data/scraper_health.json", encoding="utf-8") as fh:
+              with open("data/candidates/scraper_health.json", encoding="utf-8") as fh:
                   h = json.load(fh)
           except Exception:
               raise SystemExit

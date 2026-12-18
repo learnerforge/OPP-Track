@@ -87,7 +87,7 @@ def scrape_mlh_fellowship() -> list[ScrapeItem]:
 
     item = ScrapeItem(
         title="MLH Fellowship",
-        type="Internship",
+        type="Fellowship",
         source="MLH Fellowship",
         link=MLH_APPLY_URL,
         deadline=deadline_found,

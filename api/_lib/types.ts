@@ -26,12 +26,21 @@ export interface ApiResponse {
   send(body: string): unknown;
 }
 
-/** The subset of an opportunity record the API reads (src/types/opportunity.ts). */
+/** Canonical category shared by ingestion, validation, and API filters. */
+export type OpportunityType =
+  | 'Hackathon'
+  | 'Internship'
+  | 'Certification'
+  | 'Competition'
+  | 'Scholarship'
+  | 'Fellowship';
+
+/** The subset of an opportunity record the API reads (app/src/data.ts). */
 export interface OpportunityRecord {
   id?: string;
   fingerprint?: string;
   title: string;
-  type: string;
+  type: OpportunityType;
   source: string;
   link: string;
   deadline: string;

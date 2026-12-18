@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import Nav from "../components/Nav";
-import { isLoggedIn } from "../auth";
+import { isLoggedIn, validateSession } from "../auth";
 import { navigate } from "../router";
 import {
   EDITABLE_FIELDS,
@@ -338,9 +338,15 @@ export default function Events() {
   const [origin, setOrigin] = useState<Coord | null>(null);
   const [geoState, setGeoState] = useState<"idle" | "asking" | "denied" | "ready">("idle");
 
-  // Gate: bounce to login when there is no session flag.
+  // The UI flag is not a security boundary; validate the HttpOnly server session.
   useEffect(() => {
-    if (!isLoggedIn()) navigate("/login");
+    let active = true;
+    validateSession().then((valid) => {
+      if (active && !valid) navigate("/login");
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {

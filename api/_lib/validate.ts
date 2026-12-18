@@ -1,7 +1,7 @@
 import type { OpportunityRecord } from './types.js';
 
 /** Query-param validation mirroring the data validator's rules (§11.4). */
-export const OPPORTUNITY_TYPES = ['Hackathon', 'Internship', 'Certification', 'Competition'] as const;
+export const OPPORTUNITY_TYPES = ['Hackathon', 'Internship', 'Certification', 'Competition', 'Scholarship', 'Fellowship'] as const;
 export const SORTS = ['deadline_asc', 'deadline_desc', 'relevance'] as const;
 
 export class ParamError extends Error {

@@ -1,6 +1,6 @@
 # OPP-Track
 
-A personal opportunity discovery and tracking dashboard for students. OppTrack automatically scrapes hackathons, internships, competitions, and certifications from 70+ platforms into a single JSON catalog, then lets you track your own progress on top of it — deadline sorting, urgency color-coding, countdown timers, status tracking, and browser reminders so nothing is ever missed.
+A student opportunity discovery and tracking platform. OPP-Track ingests listings from configured sources, validates and publishes a checksummed JSON catalogue, and provides search, filters, deadline sorting, location-aware discovery, and opportunity tracking. The canonical ingestion taxonomy now supports hackathons, internships, competitions, certifications, scholarships, and fellowships; the existing published snapshot remains on its previous four-category schema until the next audited, integrity-verified publication.
 
 **Last committed published catalog: 2,887 opportunities from 70 sources** (497 hackathons, 937 competitions, 656 internships, 797 certifications; 1,685 rolling + 1,202 with dated deadlines). Its manifest timestamp is 2026-10-23; newer scrape results remain unpublished until the regression gate passes.
 
@@ -41,34 +41,40 @@ Node.js is pinned to **26.15.1 LTS** (`.nvmrc`; `engines` enforces ≥26 <27).
 
 ## Data Pipeline
 
-The catalog lives in `data/scraped_opportunities.json` (canonical, committed). A scheduled engine refreshes it and the app redeploys — you never edit it by hand:
+The last approved catalogue is `data/scraped_opportunities.json`. Scrapers write to an ignored candidate file under `data/candidates/` by default; they never write directly to the canonical published file. A candidate is promoted only after validation and the source-growth regression gate pass.
 
 ```bash
-npm run scrape              # run all scrapers (writes the canonical JSON)
-npm run scrape:quick        # fast subset
-npm run validate            # schema/contract validation (exit 1 on errors)
-npm run validate:links      # additionally HTTP-checks every link (network)
-npm run publish:data        # guarded publish: validate → sanity gate →
-                            #   manifest+sha256 → public/data copy →
-                            #   seed regeneration → backup rotation → report
-npm run verify:all          # typecheck + tests + validate (CI gate)
-python scripts/check_freeze.py   # src/ freeze enforcement (see below)
+npm run scrape              # full candidate scrape (multi-source + enrichment)
+npm run scrape:quick        # fast candidate scrape
+node scripts/validate-data.mjs data/candidates/scraped_opportunities.json
+python scripts/sanity_gate.py \
+  --current data/candidates/scraped_opportunities.json \
+  --previous data/manifest.json \
+  --health data/candidates/scraper_health.json
+
+# Only after both gates pass:
+npm run promote:data -- --candidate data/candidates/scraped_opportunities.json --health data/candidates/scraper_health.json
+npm run publish:data
+npm run geocode:published
+npm run verify:all
 ```
 
-**Python version:** the scrapers require **Python 3.13** (`requirements.txt`). On a machine where bare `python` is older, Windows Application Control can block `scrapling`'s compiled `msgspec` dependency and the pipeline will stop with an explicit interpreter message. Run it with the 3.13 launcher instead:
+**Never copy a candidate into the canonical path when either gate fails.** Failed candidates remain workflow artifacts; the last approved catalogue remains available.
+
+**Python version:** scrapers require Python 3.13 (`requirements.txt`). On Windows, use the 3.13 launcher if the system Python is older:
 
 ```bash
-py -3.13 scripts/scrapers/run_all.py            # Windows
-python3.13 scripts/scrapers/run_all.py          # macOS / Linux
+py -3.13 scripts/scrapers/run_all.py
+python3.13 scripts/scrapers/run_all.py
 ```
 
-**Freshness:** `.github/workflows/scrape-full.yml` runs every 8 hours (00:00/08:00/16:00 UTC), scrapes all sources, runs the publish pipeline, commits the new dataset + regenerated seed bundle, and Vercel rebuilds. `scrape-quick.yml` is manual-only. `verify.yml` gates every push/PR (freeze check, typecheck, 23 migration tests, dataset validation, sanity gate).
+**Scheduled refresh:** `.github/workflows/scrape-full.yml` runs every 8 hours (00:00/08:00/16:00 UTC). `scrape-quick.yml` is manual-only. Both workflows validate and gate candidates before promotion, publish a manifest and immutable snapshot, and upload candidate artifacts on failure.
 
-**Integrity:** every publish records `sha256`, counts, and provenance in `data/manifest.json`, copies the byte-identical dataset to `public/data/opportunities.<sha8>.json` (immutable), and rotates backups into `data/backups/` (7 daily + 8 weekly). The sanity gate refuses to publish a dataset that collapsed >20% or lost >50% of any source.
+**Integrity:** every publish records SHA-256, counts, and provenance in `data/manifest.json`; `verify:data-integrity` checks that the canonical dataset, both manifests, and the immutable public snapshot all match.
 
-## Read-Only API
+## API
 
-Deployed as Vercel functions under `/api` (GET only, no writes):
+Public catalogue routes are read-only. Authentication and private edit routes are separate server-side endpoints:
 
 | Route | Serves |
 |---|---|
@@ -80,7 +86,11 @@ Deployed as Vercel functions under `/api` (GET only, no writes):
 | `/api/sources` | source registry + scraper health |
 | `/api/report/latest` | latest publish report |
 | `/api/og` | dynamic Open-Graph image |
-| `/api/export` | full export as `csv` / `ics` / `json` |
+| `/api/export` | full public catalogue export as `csv` / `ics` / `json` |
+| `/api/auth/login` | server-side credential verification; issues an HttpOnly session cookie |
+| `/api/auth/session` | validates the current session |
+| `/api/auth/logout` | clears the session cookie |
+| `/api/edits` | authenticated read/write access to the private edit overlay |
 
 See `docs/API.md` for parameters, cache policies, and error shapes.
 
@@ -88,10 +98,10 @@ See `docs/API.md` for parameters, cache policies, and error shapes.
 
 ```
 OPP-Track/
-├── api/                        # Vercel serverless functions (read-only)
-│   ├── _lib/                   #   shared loadDataset / respond / validate / types
-│   └── *.ts                    #   health, manifest, opportunities, stats, sources,
-│                               #   report/latest, og, export
+├── api/                        # Vercel serverless functions
+│   ├── _lib/                   #   shared dataset, validation, session, and edit helpers
+│   ├── auth/                   #   server-side login, session, and logout
+│   └── *.ts                    #   public catalogue reads + authenticated edit writes
 ├── data/
 │   ├── scraped_opportunities.json  # CANONICAL dataset (2,887 items, 70 sources)
 │   ├── manifest.json               # sha256 + counts + provenance (publish-written)
@@ -136,6 +146,9 @@ OPP-Track/
 | `docs/ARCHITECTURE.md` | system map: engine → data → SPA |
 | `docs/DATA_CONTRACT.md` | file inventory, field contracts, one-writer table |
 | `docs/API.md` | API routes, parameters, cache policies |
+| `docs/ENGINE.md` | operational runbook, CI, candidate-first publishing and failure handling |
+| `docs/SECURITY.md` | server-side auth, private Blob setup, credential rotation and migration |
+| `docs/FUTURE_CLASSIFICATION_AND_DATA_QUALITY_ROADMAP.md` | staged taxonomy, data-quality, and publication roadmap |
 | `docs/ENGINE.md` | scheduled-refresh runbook (ops: runs, restore, alerts) |
 | `docs/FREEZE_ALLOWLIST.md` | freeze policy + exceptions |
 

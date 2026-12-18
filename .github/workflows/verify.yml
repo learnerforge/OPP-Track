@@ -81,27 +81,19 @@ jobs:
       - name: Node data validation
         run: npm run validate
 
-      - name: Published data integrity
-        shell: bash
-        run: |
-          if [ ! -f scripts/verify_published_data.py ]; then
-            echo "::error::scripts/verify_published_data.py is missing — data integrity cannot be verified"
-            exit 1
-          fi
-          npm run verify:data-integrity
+      # Keep independent Python regression tests ahead of the publication-integrity
+      # check so a stale manifest cannot mask failures in the scraper contract.
+      # Tests must use unittest.TestCase for standard-library discovery.
+      - name: Python syntax checks
+        run: python -m compileall -q scripts tests
 
-      # Python 3.13's unittest exits 5 ("NO TESTS RAN") when no test file
-      # matches, so only run discovery once E2's tests/test_*.py exists; the
-      # command itself is exactly the planned one. NOTE: tests must be
-      # unittest.TestCase-based to be collected by discover (bare pytest
-      # functions are not collected by unittest).
       - name: Python tests (unittest discovery)
         shell: bash
         run: |
           if ls tests/test_*.py >/dev/null 2>&1; then
             python -m unittest discover -s tests -p "test_*.py"
           else
-            echo "No tests/test_*.py yet (milestone E2) - skipping unittest discovery."
+            echo "No tests/test_*.py found - skipping Python unittest discovery."
           fi
 
       # Sanity gate is BLOCKING (E2 CLI confirmed 2026-10-19: --current /
@@ -119,3 +111,13 @@ jobs:
             --current data/scraped_opportunities.json \
             --previous data/manifest.json \
             --allow-init
+
+      - name: Published data integrity
+        if: always()
+        shell: bash
+        run: |
+          if [ ! -f scripts/verify_published_data.py ]; then
+            echo "::error::scripts/verify_published_data.py is missing — data integrity cannot be verified"
+            exit 1
+          fi
+          npm run verify:data-integrity

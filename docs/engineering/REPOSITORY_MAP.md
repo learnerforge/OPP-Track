@@ -7,8 +7,9 @@ functions in `api/`. The deployed application reads the published static
 catalog from `public/data/` and falls back to `/api/opportunities`.
 
 ```
-scrapers -> data/scraped_opportunities.json -> publish_dataset.py
-         -> data/manifest.json + public/data/* -> app/ and api/
+scrapers -> data/candidates/* -> validate + regression gate
+         -> promote_candidate.py -> data/scraped_opportunities.json
+         -> publish_dataset.py -> manifest + immutable public/data/* -> app/ and api/
 ```
 
 ## Important directories
@@ -16,8 +17,8 @@ scrapers -> data/scraped_opportunities.json -> publish_dataset.py
 | Path | Purpose | Status |
 |---|---|---|
 | `app/` | Deployed React/Vite application (`/`, `/login`, `/events`) | Current deployment target |
-| `api/` | Vercel read/export/health/edit functions | Current deployment target |
-| `data/` | Canonical scraped catalog, manifest, health, publish reports | Pipeline source of truth |
+| `api/` | Vercel public reads plus server-authenticated edit/session functions | Current deployment target |
+| `data/` | Approved canonical catalog, candidate artifacts, manifest, health, publish reports | Pipeline source of truth |
 | `public/data/` | Static published catalog and manifest | Deployment artifact |
 | `scripts/` | Data validation, publication, backup, and scraper pipeline | Operational code |
 | `tests/` | Legacy storage migration and Python sanity-gate tests | Does not cover deployed UI/API |
@@ -28,6 +29,5 @@ scrapers -> data/scraped_opportunities.json -> publish_dataset.py
 
 - The root scripts and CI primarily test `src/`, not `app/` or `api/`.
 - The three frontend trees have divergent product assumptions.
-- The edit feature currently relies on browser-visible shared-secret auth and
-  must not be treated as access-controlled until replaced with server-side auth.
+- Server-side scrypt authentication and signed HttpOnly sessions are implemented in the feature branch; deployment still requires auth environment variables and migration to a private Blob store. See docs/SECURITY.md.
 

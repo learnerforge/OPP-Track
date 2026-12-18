@@ -17,6 +17,11 @@ import urllib.error
 import concurrent.futures
 from datetime import date, datetime
 from collections import Counter, defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from scripts.opportunity_taxonomy import CANONICAL_TYPES
 
 try:
     sys.stdout.reconfigure(encoding='utf-8')
@@ -25,8 +30,8 @@ except AttributeError:
     pass
 
 DATA = 'data/scraped_opportunities.json'
-TODAY = date(2026, 9, 12)
-VALID_TYPES = ('Hackathon', 'Internship', 'Certification', 'Competition')
+TODAY = date.today()
+VALID_TYPES = CANONICAL_TYPES
 
 
 def main():
