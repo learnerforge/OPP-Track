@@ -31,7 +31,7 @@ from scripts.scrapers.base import (
 logger = logging.getLogger(__name__)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
-DATA_FILE = PROJECT_ROOT / "data" / "scraped_opportunities.json"
+DATA_FILE = PROJECT_ROOT / "data" / "candidates" / "scraped_opportunities.json"
 
 REQUEST_DELAY = 2.0
 
@@ -475,16 +475,21 @@ def _needs_enrichment(item: dict, threshold: int) -> bool:
     return quality_score(sc) < threshold
 
 
-def enrich_items(dry_run: bool = False, threshold: int = 50) -> None:
-    """Main enrichment pipeline."""
-    if not DATA_FILE.exists():
-        logger.error(f"Data file not found: {DATA_FILE}")
+def enrich_items(
+    dry_run: bool = False,
+    threshold: int = 50,
+    data_path: Path | str | None = None,
+) -> None:
+    """Enrich one dataset in place; defaults to the unpublished candidate dataset."""
+    data_file = Path(data_path) if data_path is not None else DATA_FILE
+    if not data_file.exists():
+        logger.error(f"Data file not found: {data_file}")
         sys.exit(1)
 
-    with open(DATA_FILE, "r", encoding="utf-8") as f:
+    with open(data_file, "r", encoding="utf-8") as f:
         items: list[dict] = json.load(f)
 
-    logger.info(f"Loaded {len(items)} items from {DATA_FILE}")
+    logger.info(f"Loaded {len(items)} items from {data_file}")
 
     candidates = [
         (i, item) for i, item in enumerate(items)
@@ -565,9 +570,9 @@ def enrich_items(dry_run: bool = False, threshold: int = 50) -> None:
         return
 
     if enriched_count > 0:
-        with open(DATA_FILE, "w", encoding="utf-8") as f:
+        with open(data_file, "w", encoding="utf-8") as f:
             json.dump(items, f, indent=2, ensure_ascii=False)
-        logger.info(f"\nSaved enriched data to {DATA_FILE}")
+        logger.info(f"\nSaved enriched data to {data_file}")
     else:
         logger.info("\nNo items were enriched — file unchanged.")
 

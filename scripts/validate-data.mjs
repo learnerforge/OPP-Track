@@ -28,7 +28,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(__dirname, '..');
 
 const DEFAULT_DATASET = join(repoRoot, 'data', 'scraped_opportunities.json');
-const VALID_TYPES = ['Hackathon', 'Internship', 'Certification', 'Competition'];
+const VALID_TYPES = ['Hackathon', 'Internship', 'Certification', 'Competition', 'Scholarship', 'Fellowship'];
 const VALID_STATUS = ['Not Started', 'Applied', 'In Progress', 'Rejected', 'Completed'];
 const REQUIRED_STRING_FIELDS = ['title', 'type', 'source', 'link', 'deadline', 'eligibility', 'notes', 'date_added'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -154,15 +154,21 @@ function validateItems(items) {
       }
     }
 
-    // stale-data hint (warning only, and only when status is present)
+    // A passed deadline is stale even when raw scrape records have no user status.
     if (
-      typeof item.status === 'string' &&
       typeof item.deadline === 'string' &&
       isRealDate(item.deadline) &&
-      item.deadline < todayStr &&
-      item.status === 'Not Started'
+      item.deadline < todayStr
     ) {
-      warnings.push(`[${label}] deadline ${item.deadline} has passed but status is still 'Not Started' — likely stale`);
+      warnings.push(`[${label}] deadline ${item.deadline} has passed — verify that this listing is not being presented as active`);
+    }
+
+    // Verification metadata is not yet mandatory for legacy records, but missing
+    // values must remain visible in reports instead of silently disappearing.
+    if (typeof item.last_verified !== 'string' || item.last_verified.trim() === '') {
+      warnings.push(`[${label}] missing last_verified timestamp`);
+    } else if (Number.isNaN(Date.parse(item.last_verified))) {
+      errors.push(`[${label}] last_verified must be a parseable ISO timestamp`);
     }
   });
 

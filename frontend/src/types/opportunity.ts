@@ -23,7 +23,9 @@ export type OpportunityType =
   | 'Hackathon'
   | 'Internship'
   | 'Certification'
-  | 'Competition';
+  | 'Competition'
+  | 'Scholarship'
+  | 'Fellowship';
 
 export type OpportunityStatus =
   | 'Not Started'

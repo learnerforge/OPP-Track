@@ -76,3 +76,20 @@ _This section will be populated once OppTrack is actually implemented and used. 
 - Add a new entry to **Decision Log** whenever a non-trivial choice is made (naming a key, choosing a data shape, deciding to defer a feature).
 - Move items from **Open Questions** to **Decision Log** once resolved, keeping a short rationale.
 - Add to **Known Issues** as soon as a bug or limitation is discovered during real use — even minor ones, so patterns can be noticed over time.
+
+
+### D7 — Canonical categories and source-level mapping
+
+**Decision:** source-level `scholarship` and `fellowship` labels map to canonical `Scholarship` and `Fellowship` categories. Unknown source labels are not silently defaulted to `Hackathon`.
+
+**Rationale:** a source's configured category is a mapping hint, not a reliable classification for every listing. Silent fallback creates materially incorrect catalogue records.
+
+**Status:** Implemented for the generic multi-source scraper and aligned validators/API filters. Existing published records still require a separate record-level audit and migration; this change does not rewrite the published catalogue.
+
+### D8 — Closed deadlines are not rolling deadlines
+
+**Decision:** explicit closed/expired markers are represented internally by a non-date sentinel and removed by the stale-record filter. Empty, TBA, TBD, N/A, rolling, and ongoing values remain empty/unknown/rolling values.
+
+**Rationale:** converting "Ended" or "Closed" into an empty deadline made expired listings indistinguishable from evergreen opportunities.
+
+**Status:** Implemented in the shared scraper deadline parser and stale filter, with regression tests. The sentinel must never be persisted; `ScrapeItem.validate()` rejects it if it bypasses filtering.

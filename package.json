@@ -18,10 +18,10 @@
     "validate": "node scripts/validate-data.mjs",
     "verify:data-integrity": "python scripts/verify_published_data.py",
     "validate:links": "node scripts/validate-data.mjs --check-links",
-    "test": "node tests/migration.test.mjs",
-    "scrape": "python scripts/scrapers/run_all.py",
-    "scrape:quick": "python scripts/scrapers/run_all.py --quick",
-    "scrape:detailed": "python scripts/scrapers/run_all.py --detailed",
+    "test": "node tests/migration.test.mjs && node tests/session.test.mjs",
+    "scrape": "python scripts/scrapers/run_all.py --multi --detailed",
+    "scrape:quick": "python scripts/scrapers/run_all.py --multi --quick",
+    "scrape:detailed": "python scripts/scrapers/run_all.py --multi --detailed",
     "scrape:devfolio": "python scripts/scrapers/run_all.py --devfolio",
     "scrape:devpost": "python scripts/scrapers/run_all.py --devpost",
     "scrape:unstop": "python scripts/scrapers/run_all.py --unstop",
@@ -35,7 +35,11 @@
     "merge:seeds": "python scripts/merge_seeds.py",
     "check:freeze": "python scripts/check_freeze.py",
     "publish:data": "python scripts/publish_dataset.py --with-seeds",
-    "verify:all": "npm run typecheck && npm run typecheck:app && npm run typecheck:api && npm test && npm run validate && npm run verify:data-integrity"
+    "verify:all": "npm run typecheck && npm run typecheck:app && npm run typecheck:api && npm test && npm run build && npm run build:app && npm run validate && npm run check:python && npm run test:python && python scripts/sanity_gate.py --current data/scraped_opportunities.json --previous data/manifest.json --allow-init && npm run verify:data-integrity",
+    "test:python": "python -m unittest discover -s tests -p \"test_*.py\"",
+    "check:python": "python -m compileall -q scripts tests",
+    "geocode:published": "python scripts/geocode_published.py",
+    "promote:data": "python scripts/promote_candidate.py"
   },
   "dependencies": {
     "@vercel/blob": "^2.8.2",

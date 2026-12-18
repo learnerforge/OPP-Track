@@ -121,7 +121,7 @@ def scrape_buddy4study() -> list[ScrapeItem]:
 
         item = ScrapeItem(
             title=title,
-            type="Certification",
+            type="Scholarship",
             source="Buddy4Study",
             link=link,
             deadline=deadline,

@@ -3,7 +3,7 @@ import Nav from "../components/Nav";
 import { login } from "../auth";
 import { navigate } from "../router";
 
-/** Public login page — single user, digest-checked in the browser. */
+/** Login page backed by the server-side session endpoint. */
 export default function Login() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -19,7 +19,7 @@ export default function Login() {
     if (ok) {
       navigate("/events");
     } else {
-      setError("Invalid username or password.");
+      setError("Sign-in failed. Check your credentials and server authentication configuration.");
     }
   }
 

@@ -1,6 +1,8 @@
-# OPP-Track Scraping System — Definitive Reference
+# OPP-Track Scraping System — Historical Technical Reference
 
-> Version 1.0 | Last updated: August 2026
+> Historical reference: originally written in August 2026. Current operations, taxonomy, and release gates are defined by [SCRAPING_WORKFLOW.md](SCRAPING_WORKFLOW.md), [ENGINE.md](ENGINE.md), and [DATA_CONTRACT.md](DATA_CONTRACT.md). Any old example in this document that writes directly to `data/scraped_opportunities.json` is deprecated. Scrapers now write to `data/candidates/`; only the gated promotion helper may update the canonical dataset.
+>
+> Version 1.1 | Last reviewed: December 2026
 
 ---
 

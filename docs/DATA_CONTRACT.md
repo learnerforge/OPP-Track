@@ -8,21 +8,23 @@
 
 ## 1. The store — one JSON file, complete
 
-`data/scraped_opportunities.json` is **the only data store**: a plain **array**
-of opportunity objects — no wrapper object, so nothing about the current app
-breaks. All metadata (counts, histograms, checksum, provenance) lives in
-`data/manifest.json`, not in the data file. The canonical file is **tracked in
-git** (control #1): until E1 it was gitignored and existed on exactly one
-machine — that was the protection gap (B9/B26).
+`data/scraped_opportunities.json` is the **only approved canonical data store**: a
+plain **array** of opportunity objects — no wrapper object. All metadata
+(counts, histograms, checksum, provenance) lives in `data/manifest.json`.
+Unpublished scrape candidates live under the git-ignored `data/candidates/`
+directory and are uploaded as workflow artifacts. A candidate cannot replace
+the canonical file until validation and regression gates pass. The canonical
+file is tracked in git (control #1).
 
 ## 2. File inventory — one writer each (§14.3)
 
 | Path | Role | Sole writer | Readers | Git |
 |---|---|---|---|---|
-| `data/scraped_opportunities.json` | **canonical dataset — the only data store** | `run_all.py` (pipeline) | `publish_dataset.py`, `regenerate_seeds.py`, `api/_lib/loadDataset.ts` | **tracked** |
+| `data/candidates/` | unpublished candidate JSON + per-run source health | `run_all.py` | validators, regression gate, workflow artifact upload | **ignored** |
+| `data/scraped_opportunities.json` | **last approved canonical dataset** | `promote_candidate.py` after both gates pass | `publish_dataset.py`, `regenerate_seeds.py`, `api/_lib/loadDataset.ts` | **tracked** |
 | `data/manifest.json` | `schema_version`, counts, `type_histogram`, `per_source_counts`, `sha256`, `run_id`, `git_commit`, versions | `publish_dataset.py` | `verify.yml`, `/api/health`, the SPA | tracked |
 | `data/reports/publish-YYYYMMDD.md` | publish report: validation result + new/removed/changed diff | `publish_dataset.py` | humans, `/api/report/latest` | tracked (append-only) |
-| `data/scraper_health.json` | per-source health map (feeds `/api/sources`) — real filename is singular **`scraper_health`** | pipeline (`health_check.py` via `run_all.py`) | `/api/sources` | tracked |
+| `data/scraper_health.json` | last approved per-source health map (feeds `/api/sources`) | `promote_candidate.py` after candidate gate passes | `/api/sources` | tracked |
 | `public/data/manifest.json` | published pointer the app reads first (cache-busting) | `publish_dataset.py` | browser, monitors | generated at publish, ignored |
 | `public/data/opportunities.<sha8>.json` | published copy, **byte-identical**, immutable filename | `publish_dataset.py` | browser, monitors | generated at publish, ignored |
 | `data/backups/scraped_YYYYMMDD_HHMMSS.json` | rotation: newest per day × 7 + newest per ISO week × 8 | `scripts/rotate_backups.py` | restore drill | **ignored** |
@@ -42,11 +44,17 @@ Required fields:
 Optional fields:
 
 `location`, `prize_pool`, `participants`, `organizer`, `duration`,
-`quality_score`
+`quality_score`, `last_verified`, `first_seen`, `last_seen`, `missing_runs`,
+`location_mode`.
+
+`last_verified` records the last successful observation of the listing. It must
+not be advanced when a source request fails or when a record is merely carried
+over from a previous run. It is currently reported as a quality warning when
+missing; a later schema migration should make it required for active listings.
 
 ## 4. Contracts (hard rules — both sides must honour them)
 
-1. **Enum:** `type ∈ {Hackathon, Internship, Certification, Competition}`.
+1. **Enum:** `type ∈ {Hackathon, Internship, Certification, Competition, Scholarship, Fellowship}`.
    Validation rejects anything else.
 2. **`deadline: ''` means rolling/evergreen.** An empty deadline is a real,
    meaningful value (B2/F1) — **never fabricate a date** for an evergreen
@@ -57,21 +65,23 @@ Optional fields:
 4. **Identity = stable fingerprint-hash ids** (B6/B24). The `id` is the join
    key between the published JSON and a visitor's local state; it must not
    churn across refreshes unless the item's content fingerprint changes.
-5. **Integrity = `sha256` of the exact bytes**, computed **after** validation
-   (never before), recorded in `data/manifest.json`, verified by
-   `/api/health` and by the app when it fetches.
-6. **Completeness:** every copy of the data is the **COMPLETE** set (2,588
-   validated items as of 2026-10-19) — **never truncated, sampled or top-N**.
-   Bundled snapshot, browser cache, published asset and exports are all the
-   same complete set, so a visitor with no network still sees the whole
-   catalog.
+5. **Integrity = `sha256` of canonicalized JSON**, computed **after**
+   validation (never before), recorded in `data/manifest.json`, and verified
+   against the canonical dataset, public manifest, and immutable public
+   snapshot by CI and `/api/health`.
+6. **Completeness:** every published copy is the **COMPLETE** approved set
+   (2,887 records in the 2026-10-23 snapshot) — never truncated, sampled or
+   top-N. The published snapshot currently contains Hackathon, Internship,
+   Certification, and Competition records. Scholarship and Fellowship are
+   accepted by the new ingestion contract but are not present in that
+   snapshot until an audited candidate passes the publication gates.
 
 ## 5. Protection controls in E1 scope (§11.3)
 
 | # | Control | Where it lives |
 |---|---|---|
 | 1 | **Track the canonical JSON in git** | removed from `.gitignore`; acceptance: `git ls-files data/scraped_opportunities.json` is non-empty |
-| 3 | **Atomic writes** in every writer: temp file → `fsync` → `os.replace` | all writers, including `scripts/rotate_backups.py` |
+| 3 | **Atomic writes** in promotion and publication: temp file → `fsync` → `os.replace` | `scripts/promote_candidate.py`, `scripts/publish_dataset.py` |
 | 8 | **Backups + a tested restore drill** (revert commit → tag → artifact → Release) | `data/backups/` via `scripts/rotate_backups.py` |
 | 9 | **Bounded repo growth** | `data/*` ignored except canonical/manifest/reports; `linguist-generated` via `.gitattributes`; monthly squash decision point |
 

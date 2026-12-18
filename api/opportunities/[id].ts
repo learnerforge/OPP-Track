@@ -1,5 +1,5 @@
 import { loadDataset, DatasetError } from '../_lib/loadDataset.js';
-import { applyEdit, loadEdits, recordId } from '../_lib/edits.js';
+import { recordId } from '../_lib/edits.js';
 import { CACHE, datasetUnavailable, fail, json, requireGet } from '../_lib/respond.js';
 import type { ApiRequest, ApiResponse } from '../_lib/types.js';
 import { ParamError } from '../_lib/validate.js';
@@ -7,7 +7,7 @@ import { ParamError } from '../_lib/validate.js';
 /**
  * GET /api/opportunities/:id — single record by stable id (fingerprint hash, §11.2).
  * 404 `{error, code:'not_found'}` otherwise (§11.4).
- * Any stored user edit is merged over the record before it is returned.
+ * Private user edits are served only through the authenticated /api/edits route.
  */
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<unknown> {
   if (!requireGet(req, res)) return;
@@ -22,8 +22,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
       fail(res, 404, 'not_found', 'No opportunity with that id.', { cache: CACHE.record });
       return;
     }
-    const edits = await loadEdits();
-    json(res, 200, applyEdit(found, edits.edits[id]), { cache: CACHE.record });
+    json(res, 200, found, { cache: CACHE.record });
   } catch (err) {
     if (err instanceof ParamError) {
       fail(res, 400, err.code, err.message);

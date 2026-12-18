@@ -42,7 +42,12 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 
-VALID_TYPES = ("Hackathon", "Internship", "Certification", "Competition")
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+from scripts.opportunity_taxonomy import CANONICAL_TYPES
+
+VALID_TYPES = CANONICAL_TYPES
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 TOTAL_TOLERANCE = 0.20
 SOURCE_TOLERANCE = 0.50

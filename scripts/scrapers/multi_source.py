@@ -158,13 +158,10 @@ def _extract_items(card: Any, selector: str | None) -> list[str]:
 # Generic scrapers per method
 # ---------------------------------------------------------------------------
 
-_TYPE_MAP: dict[str, str] = {
-    "hackathon": "Hackathon",
-    "internship": "Internship",
-    "certification": "Certification",
-    "scholarship": "Hackathon",  # map to closest valid type
-    "fellowship": "Internship",  # map to closest valid type
-}
+from scripts.opportunity_taxonomy import SOURCE_TYPE_MAP
+
+# One canonical mapping is shared with the scraper model and regression tests.
+_TYPE_MAP: dict[str, str] = SOURCE_TYPE_MAP
 
 
 def _scrape_scrapling(source: dict) -> list[ScrapeItem]:
@@ -304,7 +301,10 @@ _SELECTOR_FIELD_MAP = {
 def _parse_cards(cards: list, source: dict, base_url: str) -> list[ScrapeItem]:
     """Extract ScrapeItem objects from CSS-matched card elements."""
     sel = source.get("selectors", {})
-    opp_type = _TYPE_MAP.get(source.get("type", "").lower(), "Hackathon")
+    opp_type = _TYPE_MAP.get(str(source.get("type", "")).strip().lower())
+    if opp_type is None:
+        logger.error("[%s] Unsupported source type %r; refusing to guess a category", source.get("id"), source.get("type"))
+        return []
     source_name = source["name"]
     items: list[ScrapeItem] = []
     seen_titles: set[str] = set()
@@ -364,7 +364,10 @@ def _parse_cards(cards: list, source: dict, base_url: str) -> list[ScrapeItem]:
 
 def _parse_api_items(items_list: list[dict], source: dict) -> list[ScrapeItem]:
     """Extract ScrapeItem objects from a list of JSON dicts (API response)."""
-    opp_type = _TYPE_MAP.get(source.get("type", "").lower(), "Hackathon")
+    opp_type = _TYPE_MAP.get(str(source.get("type", "")).strip().lower())
+    if opp_type is None:
+        logger.error("[%s] Unsupported source type %r; refusing to guess a category", source.get("id"), source.get("type"))
+        return []
     source_name = source["name"]
     base_url = source["url"]
     items: list[ScrapeItem] = []

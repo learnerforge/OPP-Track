@@ -12,6 +12,7 @@ import {
 import { CACHE, fail, json } from './_lib/respond.js';
 import type { ApiRequest, ApiResponse } from './_lib/types.js';
 import { OPPORTUNITY_TYPES, ParamError } from './_lib/validate.js';
+import { authConfigured, isAuthenticated, isSameOrigin } from './_lib/session.js';
 
 /**
  * /api/edits — the shared edit store for opportunities.
@@ -23,29 +24,12 @@ import { OPPORTUNITY_TYPES, ParamError } from './_lib/validate.js';
  * design (`requireGet`), and the scraped dataset itself is never modified —
  * edits are stored beside it and merged over it at read time.
  *
- * Auth: the shared secret in `EDITS_TOKEN` (set as a Vercel env var). The app
- * gates the edit UI behind its login screen, but a UI gate is not an access
- * control, so the write endpoint independently requires the same secret in the
- * `x-edits-token` header. When `EDITS_TOKEN` is unset the write path is closed
- * (503) rather than open — failing closed, never silently world-writable.
+ * Auth: the write endpoint requires a server-verified signed session cookie.
+ * Login credentials and the signing key are server-only environment variables;
+ * no edit secret is shipped to the browser.
  */
 
 const MAX_FIELD_LENGTH = 500;
-
-/** Constant-time-ish comparison so a token check does not leak by timing. */
-function tokenMatches(provided: string, expected: string): boolean {
-  if (provided.length !== expected.length) return false;
-  let diff = 0;
-  for (let i = 0; i < provided.length; i++) {
-    diff |= provided.charCodeAt(i) ^ expected.charCodeAt(i);
-  }
-  return diff === 0;
-}
-
-function header(req: ApiRequest, name: string): string {
-  const raw = req.headers?.[name] ?? req.headers?.[name.toLowerCase()];
-  return (Array.isArray(raw) ? raw[0] : raw) ?? '';
-}
 
 /** Validate and normalise the posted fields. Throws ParamError on bad input. */
 function parseFields(input: unknown): Partial<Record<EditableField, string>> {
@@ -92,6 +76,14 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
 
   try {
     if (method === 'GET' || method === 'HEAD') {
+      if (!authConfigured()) {
+        fail(res, 503, 'auth_not_configured', 'Server-side authentication is not configured.');
+        return;
+      }
+      if (!isAuthenticated(req)) {
+        fail(res, 401, 'unauthorized', 'A valid login session is required.');
+        return;
+      }
       const doc = await loadEdits();
       json(res, 200, { edits: doc.edits, updated_at: doc.updated_at, configured: blobConfigured() }, {
         cache: CACHE.health,
@@ -105,14 +97,17 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
       return;
     }
 
-    // Fail closed when the write secret is not configured.
-    const expected = process.env.EDITS_TOKEN;
-    if (!expected) {
-      fail(res, 503, 'edits_not_configured', 'Edit storage is not configured on this deployment.');
+    if (!isSameOrigin(req)) {
+      fail(res, 403, 'forbidden_origin', 'Cross-origin requests are not allowed.');
       return;
     }
-    if (!tokenMatches(header(req, 'x-edits-token'), expected)) {
-      fail(res, 401, 'unauthorized', 'A valid edit token is required.');
+    // Fail closed when server-side authentication is missing or the session is invalid.
+    if (!authConfigured()) {
+      fail(res, 503, 'auth_not_configured', 'Server-side authentication is not configured.');
+      return;
+    }
+    if (!isAuthenticated(req)) {
+      fail(res, 401, 'unauthorized', 'A valid login session is required.');
       return;
     }
 
@@ -146,7 +141,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
       return;
     }
     if (err instanceof EditsError) {
-      const status = err.code === 'edits_not_configured' ? 503 : 502;
+      const status = err.code === 'edits_not_configured' ? 503 : err.code === 'edit_conflict' ? 409 : 502;
       fail(res, status, err.code, err.message);
       return;
     }

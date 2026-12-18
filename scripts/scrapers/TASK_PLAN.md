@@ -1,6 +1,6 @@
-# TASK_PLAN.md — OPP-Track Scraper System Audit & Execution Plan
+# TASK_PLAN.md — Historical Scraper Audit Archive
 > Generated: 2026-08-19 23:58 IST
-> Methodology: Live-tested every scraper, inspected raw HTML, traced data flow end-to-end
+> Historical snapshot only: counts, source health, and findings below are from August 2026 and are not current. Use docs/SCRAPING_WORKFLOW.md and docs/ENGINE.md for the current candidate-first pipeline and tests. Direct writes to the canonical dataset are now refused by run_all.py.
 
 ---
 
