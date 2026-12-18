@@ -1,66 +1,74 @@
 # Hyderabad Student Events (Dec 2026–May 2027)
 
-**Last checked:** 17 December 2026 (IST)  
+**Last checked:** 18 December 2026, 16:20 IST  
 **Reference area:** Kokapet, Hyderabad  
-**Scope:** In-person Hyderabad events first; online/national opportunities are separated. Dates, fees and registration status are taken from organizer or registration-platform pages available on the check date. Distances are rough road-travel planning bands from Kokapet, not live route estimates; confirm in Maps before departure.
+**Scope:** Hyderabad in-person events first. Online and hybrid/national options are separated. Distances are approximate road-distance bands from Kokapet, not live route calculations. Reconfirm route, ticket availability and event status before travel/payment.
 
-## Ranked shortlist — attend / apply
+## Ranked shortlist — in-person
 
-Ranking weights practical participation and portfolio output most heavily, then access to mentors, founders and peers. Registration availability can change.
+Ranking prioritises hands-on learning and portfolio output, followed by access to mentors, founders and technical peers. Registration status is time-sensitive.
 
-| Rank | Event | Date / venue | Eligibility & format | Fee / deadline | Kokapet travel estimate | Why it is worth considering / status |
+| Rank | Event | Date / venue | Student eligibility & format | Fee / deadline | Approx. from Kokapet | Assessment / registration status |
 |---:|---|---|---|---|---|---|
-| 1 | **TEKZITHON 2027 — 36-hour Hardware Hackathon** | 22–23 Jan 2027; St. Peter's Engineering College, Maisammaguda, Hyderabad | Students from recognised engineering/technical institutions; solo or teams of 2–4; in-person hardware prototyping | Abstract submission free; ₹400/person only if shortlisted. Abstract deadline **31 Dec 2026** | Approx. 40–50 km | Best practical hardware/IoT/robotics build opportunity in this scan: circuits, PCB, firmware, sensors and prototype demonstration; ₹75,000+ stated prize pool. Abstracts under review; exact start time TBA. **Open for abstract submission on 17 Dec.** |
-| 2 | **GITAM Innovation Challenge 2026 — Senior Track** | Offline finale **12 Feb 2027**; GITAM Hyderabad Campus, Rudraram, Patancheru | UG/PG students and graduates from 2025 onwards; teams of 1–2; online screening/bootcamp then offline finale for finalists | ₹699/team; register and submit idea by **31 Dec 2026, 11:59 PM IST** | Approx. 25–30 km | Strongest venture-building option: idea/prototype/MVP, personal mentor for advancing teams, investor/founder jury, possible incubation. Only top 8 senior teams reach the physical finale; earlier rounds are online. **Open.** |
-| 3 | **ORIGINATE 2.0 / Hack-A-Thon 2.0** | Starts 7 Jan 2027, 9:00 AM; 36 hours; St. Peter's Engineering College, Hyderabad | B.Tech undergraduates; teams of 3–5; in-person; nine domains; abstract selection | Registration deadline **1 Jan 2027**. Fee discrepancy: Unstop listing says ₹499/person; event listing text elsewhere says ₹599/person after shortlisting. Confirm with organiser before paying. | Approx. 40–50 km | Strong software/prototype portfolio opportunity with multiple checkpoints, mentoring and jury evaluation; listed association with Microsoft AI Innovators Hub. **Open according to Unstop as checked 17 Dec; verify fee and exact venue details.** |
-| 4 | **PromptWars Hyderabad 2027 — AI & Prompt Engineering Competition** | 30 Jan 2027, 8:00 AM–5:30 PM; St. Peter's Engineering College, Hyderabad | College students and AI/technology enthusiasts; individual; mandatory physical attendance | Official entry free; separate ₹250 participant-services contribution for food/refreshments/logistics. Deadline **25 Jan 2027, 6:29 PM IST** | Approx. 40–50 km | Directly relevant to GenAI experimentation and rapid solution-building. Top 10 pitch to jury; submission requires public GitHub repo and deployed project. **Open; mandatory two-step registration.** |
-| 5 | **IMPULSE 2027 — Social Entrepreneurship Summit** | 8 Jan 2027, 8:30 AM–6:00 PM; Bala Vikasa CSRB Campus, Rampally Dayara, Ghatkesar | Students, social entrepreneurs, innovators and ecosystem participants; in-person summit | Participants Pass ₹1,200 (published offer price); registration closes **7 Jan 2027** per organizer page checked 17 Dec | Approx. 35–45 km | Best founder/investor/mentor networking event in this list: panels, two masterclasses, founder talks, Social Startup Expo and networking lounge; lunch and high tea included. Detailed programme still to be announced. **Tickets listed live.** |
-| 6 | **Global Career Summit 2027** | 22 Jan 2027; Sreenidhi Institute of Science & Technology, Yamnampet, Ghatkesar | UG/PG, final-year students, graduates and internship/job seekers; in-person | Student pass listed at ₹599 by event listing; organiser registration links are split by year of study. Deadline not stated on the event page. | Approx. 35–45 km | Potentially useful for internship and recruiter exposure; organiser advertises 30+ company interactions, recruitment, panels and networking. Treat specific recruiter attendance and outcomes as **organiser claims, not independently verified**. Confirm the correct year-specific pass and ticket price before paying. |
+| 1 | **ORIGINATE 2.0 — 36-hour hackathon** | **7–8 Jan 2027**, St. Peter's Engineering College, Hyderabad; check-in listed 8:00 AM, hacking starts 9:00 AM on 7 Jan | B.Tech undergraduates; teams of 3–5; on-campus prototype build, seven domains and four mentor/evaluation checkpoints | ₹499 per member, payable only after abstract selection. Registration/abstract deadline: **not stated on the official event page**; submit promptly and verify the portal is still accepting entries. | ~40–50 km (Maisammaguda) | Best near-term software/prototype build opportunity. Strong portfolio value if the team ships a working demo. Official organiser site confirms dates, venue, eligibility and fee. **Registration link is live on organiser page; availability should be checked directly.** |
+| 2 | **GITAM Innovation Challenge 2026 — Senior Track** | Offline senior-track finale **12 Feb 2027**, GITAM Hyderabad Campus, Rudraram, Patancheru; online screening, bootcamp and semi-finals precede it | Current UG/PG students and graduates from 2025 onwards; teams of 1–2; students from any Indian university; student ID/bonafide required at shortlist stage | **₹699 per team**. Registration and initial idea submission close **31 Dec 2026, 11:59 PM IST**. | ~25–30 km | Excellent venture-building pathway: submit idea/prototype/MVP, pitch deck and one-minute video; personal mentor for selected teams; top eight reach the in-person finale. High value for product thinking and founder network, but only finalists attend the finale physically. **Open.** |
+| 3 | **TEKZITHON 2027 — 36-hour hardware hackathon** | **22–23 Jan 2027**, St. Peter's Engineering College, Maisammaguda, Hyderabad; exact start time TBA | Engineering/technical students; teams of 1–4; inter-college and inter-year teams permitted; build and demonstrate a working hardware prototype on campus | Abstract submission free; ₹400 per person if shortlisted. **Deadline conflict:** organiser site currently says 31 Dec 2026; Unstop registration listing says **20 Dec 2026**. Use 20 Dec as the safe deadline unless organiser confirms otherwise. | ~40–50 km | Strongest hands-on hardware/IoT/robotics option found. Bring own hardware kits, components and tools. Shortlisting required; submission does not guarantee participation. **Registration page listed live; deadline is imminent and conflicting across sources.** |
+| 4 | **PromptWars Hyderabad 2027 — AI & Prompt Engineering Competition** | **30 Jan 2027, 8:00 AM–5:30 PM**, St. Peter's Engineering College, Hyderabad | College students and AI/technology enthusiasts; individual; mandatory physical attendance; student ID may be requested | Official entry/event pass free. Listing says a separate ₹250 participant-services contribution may be collected for food/logistics; it is not the entry fee. Deadline **25 Jan 2027, 6:29 PM IST**. | ~40–50 km | Good one-day GenAI execution challenge; challenge released on the day, with solution demonstration/pitch. Portfolio value depends on whether you build a substantive tool rather than a prompt-only demo. Event listing describes two-step registration; confirm both steps. **Open according to registration listing.** |
+| 5 | **IMPULSE 2027 — Social Entrepreneurship Summit** | **8 Jan 2027, 8:30 AM–6:00 PM**, Bala Vikasa CSRB Campus, Rampally Dayara, Ghatkesar, Hyderabad | Students, social entrepreneurs, innovators, impact investors, incubators and mentors; in-person summit | Participants Pass **₹1,500**; online registration closes **7 Jan 2027**. Innovator Expo Pass ₹7,500; Exhibitor Pass ₹15,000. | ~35–45 km | Strongest founder/impact-ecosystem networking option in the verified list: three panels, two masterclasses, founder talks, Social Startup Expo, networking lounge, lunch and high tea. 2027 speaker/programme details are still being announced. **Tickets live on organiser site.** |
+| 6 | **HSF-India workshop: Real-time Data Processing — ML on FPGAs and GPU** | **27 Jan–3 Feb 2027**, University of Hyderabad; specific room/building not identified in the registration listing | Technical/research audience; application is moderated and organiser approval is required. Student eligibility should be confirmed with organisers before applying. | Registration shown open until **31 Dec 2026**. Fee not stated on the registration page. | ~25–30 km | Potentially high technical value for ML systems, acceleration and deployment; more specialised than a general student workshop. Treat acceptance as selective, not guaranteed. **Registration open, subject to organiser approval.** |
 
-## Watchlist — worthwhile, but not a confirmed Hyderabad in-person attendance option
+## Online / hybrid / national watchlist
 
-| Opportunity | What is confirmed | Why it is not in the ranked in-person shortlist |
+| Opportunity | Confirmed details | Why separate |
 |---|---|---|
-| **ISRO START 2027 — Possibilities with the Moon** | ISRO's official notice dated 11 Dec 2026 confirms online space-science/technology lectures of about three weeks. Individual registration: **16 Jan–14 Feb 2027**, minimum age 17; nodal-centre student registration: 16 Jan–12 Feb. Participant portal: https://isrolms.iirs.gov.in/edusatregistration/student | **Online, not an in-person Hyderabad event.** Useful space-science learning; eligible UG/PG physical-sciences and technology students. No participation fee stated in ISRO notice. |
-| **Convolve 5.0 — Pan-IIT AI/ML Hackathon** | Official organiser page says January–February 2027, nine participating IITs, registration opening soon; tentative offline finals at IIT Guwahati, IIT Kanpur and IIT Roorkee. | National opportunity, but not a Hyderabad offline event; dates and registration are tentative/not yet open. Monitor official page. |
-| **MLDS 2027 — Machine Learning Developers Summit, Hyderabad** | Third-party event listings show 4–5 Mar 2027, venue TBA and ticket prices from ₹6,000 + GST. | No sufficiently clear official organiser registration/venue confirmation found in this check. Do not pay based only on an aggregator listing. |
-| **BioAsia 2027** | Government/industry calendar listings indicate 15–17 Feb 2027 in Hyderabad. | Could be valuable for health-tech/biotech innovation, but student access, registration price and venue were not sufficiently verified from an official event registration page in this check. |
+| **ISRO START 2027 — “Possibilities with the Moon”** | ISRO notice dated 11 Dec 2026: approximately three weeks of online space-science and technology lectures. Individual registration **16 Jan–14 Feb 2027**, minimum age 17; nodal-centre student registration **16 Jan–12 Feb**. No fee stated in the notice. | **Online, not a Hyderabad in-person event.** Relevant space-science learning for undergraduate/postgraduate students in physical sciences and technology. Individual portal: https://isrolms.iirs.gov.in/edusatregistration/student |
+| **IEEE workshop: AI-Enabled Smart Sensors and Edge Intelligence** | Listed for **4–8 Jan 2027** at VNR Vignana Jyothi Institute of Engineering and Technology, Hyderabad; topics include AI, edge intelligence, IoT, sensor analytics and sensor fusion. | Local and apparently in-person, but registration fee, student eligibility and application deadline were not available in the event listing I could verify. Contact organiser/IEEE branch before treating it as an actionable booking. |
+| **Convolve 5.0 — Pan-IIT AI/ML hackathon** | Organiser page describes a Jan–Feb 2027 programme involving nine IITs; registration was described as opening soon; offline finals are outside Hyderabad. | National opportunity, not a Hyderabad in-person event. Dates/registration should be rechecked on the organiser page. |
 
-## Not recommended as currently listed
+## Excluded / archive
 
-- **CMR HACKFEST 4.0:** event listing states registration closed (deadline 25 Nov 2026); do not plan around it unless the organiser officially reopens applications.
-- **ISRO/NRSC industrial visit listed for 1–8 Dec 2026:** dates have passed; archived, not upcoming.
-- **Indian Space Education Conference (ISEC) 2026:** its official page targets Grades 7–12, so it is not a suitable undergraduate opportunity.
+- **CMR HACKFEST 4.0:** event registration deadline was 26 Nov 2026. As of this check, it is closed; do not list as open.
+- **Global Career Summit 2027:** prior listing had a third-party event page and unverified recruiter/fee claims. Removed from ranked shortlist pending clearer organiser confirmation.
+- **MLDS 2027:** third-party listings mention Hyderabad dates/prices, but no sufficiently verified official student registration, venue and eligibility were established. Watch only; do not treat as confirmed.
+- **BioAsia 2027:** student access, ticket price and event registration details were not sufficiently verified from an official source; not ranked.
+- **ISRO/NRSC visit listings dated 1–8 Dec 2026:** dates have passed; archive.
+- **Indian Space Education Conference 2026:** target audience listed as Grades 7–12; not suitable for an undergraduate shortlist.
 
-## Immediate action order
+## Recommended action order (18 December check)
 
-1. **By 31 Dec:** submit a serious, buildable hardware abstract for TEKZITHON if you can arrange components/team.
-2. **By 31 Dec:** apply to GITAM Innovation Challenge Senior Track with a clear idea, pitch deck and one-minute pitch video.
-3. **By 1 Jan:** submit ORIGINATE 2.0 abstract with a 3–5 member team; resolve the fee discrepancy with the organiser before payment.
-4. **By 7 Jan:** decide whether IMPULSE's ₹1,200 participant pass is worth the founder-networking day.
-5. **By 25 Jan:** complete both required PromptWars registration steps; prepare a public GitHub repository and deployed demo.
+1. **TEKZITHON:** if interested, submit the abstract immediately and confirm the true deadline with the organiser because the official site and Unstop listing conflict (31 Dec vs 20 Dec).
+2. **ORIGINATE 2.0:** form a 3–5 person team and submit an abstract via the official organiser page; confirm the current submission cutoff.
+3. **GITAM Innovation Challenge:** prepare a credible problem statement, pitch deck and one-minute video before 31 Dec.
+4. **IMPULSE:** consider the ₹1,500 pass if founder/mentor networking is a priority; programme detail is not yet complete.
+5. **PromptWars:** register through the event listing and complete any linked secondary registration; build a deployed demo with a public repository.
+6. **HSF-India ML systems workshop:** apply only if the technical scope fits and you can meet its participation expectations; acceptance is moderated.
 
 ## Source register
 
-Official/organiser or event registration sources:
+Prefer the organiser or official registration platform. Registration status and details can change after this check.
 
-- TEKZITHON organiser site: https://tekzithon.vercel.app/
-- GITAM Innovation Challenge: https://gic.gitam.edu/
-- ORIGINATE 2.0 Unstop event page (organiser-listed): https://unstop.com/hackathons/originate-20-st-peters-engineering-college-spec-hyderabad-telangana-1835583
-- PromptWars Unstop event page and mandatory external steps: https://unstop.com/hackathons/promptwars-hyderabad-2026-ai-prompt-engineering-competition-st-peters-engineering-college-spec-hyderabad-tela-1765597 ; https://hack2skill.com/event/promptwars-x-innotech-hub ; https://ithforms.innotechhub.in/forms/promptwars-2026x125wcg-qbdxn004-w21hr2z2.html
-- IMPULSE 2027 organiser: https://bvcsrb.org/impulse-2027/
-- Global Career Summit host registration page: https://luma.com/vwz65ne7
-- ISRO START official notice: https://www.isro.gov.in/Callfor_Registration_ISRO_START_2027.html
+- ORIGINATE 2.0 organiser page: https://www.origin-dac.in/originate2.0/
+- GITAM Innovation Challenge organiser page: https://gic.gitam.edu/
+- GITAM Hyderabad event record: https://gevents.gitam.edu/event_details/ODkyMg..
+- TEKZITHON organiser page: https://tekzithon.vercel.app/
+- TEKZITHON registration listing (deadline discrepancy): https://unstop.com/hackathons/tekzithon-2027-national-level-36-hour-hardware-hackathon-st-peters-engineering-college-1829233
+- PromptWars event listing: https://unstop.com/hackathons/promptwars-hyderabad-2026-ai-prompt-engineering-competition-st-peters-engineering-college-spec-hyderabad-tela-1765597
+- PromptWars linked registration: https://hack2skill.com/event/promptwars-x-innotech-hub ; https://ithforms.innotechhub.in/forms/promptwars-2026x125wcg-qbdxn004-w21hr2z2.html
+- IMPULSE 2027 organiser page: https://bvcsrb.org/impulse-2027/
+- HSF-India workshop registration: https://indico.cern.ch/event/1737195/registrations/133018/
+- IEEE smart sensors workshop listing: https://events.vtools.ieee.org/m/580939
+- ISRO START 2027 official notice: https://www.isro.gov.in/Callfor_Registration_ISRO_START_2027.html
 - Convolve 5.0 organiser: https://caciitg.com/convolve/
 
 ## Change log
 
-- **17 Dec 2026 — Initial publication.** Added six ranked Hyderabad in-person opportunities and a separate online/national watchlist. Excluded past/closed events from the actionable shortlist. Flagged fee and venue uncertainties rather than treating third-party listings as confirmed facts.
+- **18 Dec 2026 — Verification refresh.** Corrected IMPULSE Participants Pass from ₹1,200 to ₹1,500; corrected ORIGINATE fee to ₹499/member based on organiser page; flagged TEKZITHON's conflicting abstract deadlines (organiser site: 31 Dec; Unstop: 20 Dec) and advised using the earlier deadline. Added the University of Hyderabad HSF-India ML-on-FPGA/GPU workshop and IEEE smart-sensors/edge-intelligence workshop. Removed Global Career Summit from the ranked shortlist because organiser/registration details were not sufficiently verified. Moved CMR Hackfest to closed/archive.
+- **17 Dec 2026 — Initial publication.** Created the curated Hyderabad student events tracker.
 
 ## Maintenance rules
 
-- Re-check official organiser/registration pages before each weekly update.
-- Move events to the archive after their date or when registration closes; restore only if an official reopening is confirmed.
-- Never invent dates, fees, venue, eligibility, registration links or availability.
-- Keep uncertain aggregator-only items in the watchlist until official confirmation.
-- Distances are indicative road-distance bands from Kokapet, not live navigation results.
+- Re-check organiser and registration pages before each weekly update.
+- Move events to archive after their event date or registration closure; restore only when an organiser confirms reopening.
+- Do not invent dates, fees, venues, eligibility, links or registration availability.
+- Keep aggregator-only or incomplete listings in watchlist until key details are confirmed.
+- Distances are approximate road-distance bands from Kokapet, not live route estimates.
