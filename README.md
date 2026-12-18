@@ -2,11 +2,11 @@
 
 A personal opportunity discovery and tracking dashboard for students. OppTrack automatically scrapes hackathons, internships, competitions, and certifications from 70+ platforms into a single JSON catalog, then lets you track your own progress on top of it — deadline sorting, urgency color-coding, countdown timers, status tracking, and browser reminders so nothing is ever missed.
 
-**Current catalog: 2,588 opportunities from 73 sources** (440 hackathons, 712 competitions, 642 internships, 794 certifications; 1,672 evergreen/rolling + 916 with hard deadlines).
+**Last committed published catalog: 2,887 opportunities from 70 sources** (497 hackathons, 937 competitions, 656 internships, 797 certifications; 1,685 rolling + 1,202 with dated deadlines). Its manifest timestamp is 2026-10-23; newer scrape results remain unpublished until the regression gate passes.
 
 ## Tech Stack
 
-- **React 19** + **TypeScript** (strict), bundled with **Vite 6**
+- **React 18** + **TypeScript** (strict), bundled with **Vite 6**
 - **Tailwind CSS v4** + **shadcn/ui** components
 - **No database** — JSON files are the single source of truth; the app is a self-contained SPA on Vercel
 - **Scheduled data engine** — GitHub Actions re-scrapes every 8 hours and publishes a fresh catalog
@@ -14,7 +14,7 @@ A personal opportunity discovery and tracking dashboard for students. OppTrack a
 
 ## Features
 
-- **Automatic catalog** — 2,588 seeded opportunities from 8 scrapers (Devpost, Devfolio, Unstop, HackerEarth, Internshala, and more), refreshed by the engine
+- **Automatic catalog** — 2,887 published opportunities from 70 source adapters (Devpost, Devfolio, Unstop, HackerEarth, Internshala, and more), refreshed by the engine
 - **Personal tracking layered on top** — status (Not Started → Applied → In Progress → Rejected/Completed), notes, manual add/edit/delete
 - **Deadline dashboard** — urgency color-coding (🔴 ≤2d, 🟡 3–7d, 🟢 8+d, ⚪ rolling/completed), countdowns, weekly review of closing-soon items
 - **Filters & search** — type, status, source, tag, title text; evergreen ("rolling") items handled as first-class
@@ -35,7 +35,7 @@ npm run build      # production build → dist/
 npm run preview    # serve the build locally
 ```
 
-Node is pinned to **22.22.3** (`.nvmrc`; `engines` enforces ≥22 <23).
+Node.js is pinned to **26.15.1 LTS** (`.nvmrc`; `engines` enforces ≥26 <27).
 
 **If Vite fails with `You installed esbuild for another platform than the one you're currently using`:** the native esbuild binary is missing from `node_modules` (a partial/interrupted install). Fix with `npm install` at the repo root, or remove `node_modules/@esbuild/win32-x64` and install again.
 
@@ -93,7 +93,7 @@ OPP-Track/
 │   └── *.ts                    #   health, manifest, opportunities, stats, sources,
 │                               #   report/latest, og, export
 ├── data/
-│   ├── scraped_opportunities.json  # CANONICAL dataset (2,588 items, 73 sources)
+│   ├── scraped_opportunities.json  # CANONICAL dataset (2,887 items, 70 sources)
 │   ├── manifest.json               # sha256 + counts + provenance (publish-written)
 │   ├── scraper_health.json         # per-source health map
 │   ├── reports/                    # one publish report per run
