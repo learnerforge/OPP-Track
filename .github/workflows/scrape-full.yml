@@ -33,18 +33,18 @@ jobs:
     steps:
       # fetch-depth: 0 so the bot push can rebase against the real remote history.
       - name: Checkout (full history)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: Setup Node (.nvmrc pin, B22)
-        uses: actions/setup-node@v4
+      - name: Setup Node (.nvmrc pin, B26)
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
 
       - name: Setup Python 3.13 (pip cache on requirements.txt)
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.13"
           cache: pip
@@ -56,7 +56,7 @@ jobs:
       # ~150 MB of browser binaries — the expensive download, cached on
       # requirements.txt (both engines share the ms-playwright directory).
       - name: Cache ms-playwright browser binaries
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: ms-playwright-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
@@ -159,7 +159,7 @@ jobs:
 
       - name: Upload run artifacts (raw JSON + reports, 90 days)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dataset-${{ github.run_number }}
           path: |

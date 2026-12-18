@@ -18,12 +18,12 @@ jobs:
     steps:
       # fetch-depth: 0 — scripts/check_freeze.py needs merge-base history.
       - name: Checkout (full history for the freeze check)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: Setup Node (.nvmrc pin, B22)
-        uses: actions/setup-node@v4
+      - name: Setup Node (.nvmrc pin, B26)
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -32,7 +32,7 @@ jobs:
       # and cache: pip errors in post-cleanup when the pip cache dir was
       # never created. The scrape workflows do pip-install, so theirs stands.
       - name: Setup Python 3.13
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.13"
 
