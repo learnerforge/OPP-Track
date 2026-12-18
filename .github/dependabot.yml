@@ -3,9 +3,8 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
-      day: monday
-    versioning-strategy: increase
+      interval: daily
+          versioning-strategy: increase
     open-pull-requests-limit: 10
     groups:
       npm-minor-patch:
@@ -23,9 +22,8 @@ updates:
   - package-ecosystem: npm
     directory: /frontend
     schedule:
-      interval: weekly
-      day: monday
-    versioning-strategy: increase
+      interval: daily
+          versioning-strategy: increase
     open-pull-requests-limit: 10
     groups:
       frontend-minor-patch:
@@ -43,9 +41,8 @@ updates:
   - package-ecosystem: pip
     directory: /
     schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 10
+      interval: daily
+          open-pull-requests-limit: 10
     groups:
       python-dependencies:
         patterns:
@@ -54,9 +51,8 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 10
+      interval: daily
+          open-pull-requests-limit: 10
     groups:
       github-actions:
         patterns:
