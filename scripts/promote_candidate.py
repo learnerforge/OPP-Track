@@ -18,6 +18,14 @@ CANONICAL = ROOT / "data" / "scraped_opportunities.json"
 CANONICAL_HEALTH = ROOT / "data" / "scraper_health.json"
 MANIFEST = ROOT / "data" / "manifest.json"
 
+# The frozen legacy seed model still exposes only these four categories.
+# New categories stay in candidate storage until the v2 app/seed migration lands.
+LEGACY_SEED_TYPES = {"Hackathon", "Internship", "Certification", "Competition"}
+
+
+def unsupported_legacy_types(records: list[dict]) -> list[str]:
+    return sorted({str(record.get("type", "")) for record in records if record.get("type") not in LEGACY_SEED_TYPES})
+
 
 def atomic_copy(source: Path, destination: Path) -> None:
     """Copy bytes to a same-directory temp file, fsync, then atomically replace."""
@@ -68,6 +76,14 @@ def main() -> int:
     health_data = json.loads(health.read_text(encoding="utf-8"))
     if not isinstance(candidate_data, list) or not isinstance(health_data, dict):
         parser.error("candidate must be a JSON array and health report must be an object")
+
+    unsupported = unsupported_legacy_types(candidate_data)
+    if unsupported:
+        parser.error(
+            "candidate contains categories not supported by the frozen v1 seed model: "
+            + ", ".join(unsupported)
+            + ". Keep this run unpublished until the v2 frontend/seed migration is complete."
+        )
 
     subprocess.run(
         ["node", "scripts/validate-data.mjs", str(candidate.relative_to(ROOT))],
