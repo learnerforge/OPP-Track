@@ -13,38 +13,49 @@ Checks run locally (updated after implementation):
 
 ## Must fix first
 
-### 1. The edit API secret is exposed to every browser user — critical security issue
+### 1. Edit API credentials and user notes were exposed — code remediation implemented; deployment migration required
 
-`app/src/data.ts` reads `VITE_EDITS_TOKEN` and sends it in the `x-edits-token` header. Every `VITE_*` variable is compiled into the public JavaScript bundle, so it cannot authenticate a write request. Anyone can inspect the bundle or browser network traffic, recover the token, and call `POST /api/edits` directly.
+The former frontend embedded `VITE_EDITS_TOKEN` in the public JavaScript bundle, the login password digest was client-side, and the public Blob document plus unauthenticated `GET /api/edits` exposed edit records and notes.
 
-The login gate is also explicitly client-side: its password digest is bundled, and `isLoggedIn()` accepts a locally constructed `localStorage` payload. This is not a security boundary, even for one user. The Vercel Blob edit document is written with `access: 'public'`, and `GET /api/edits` returns every edit (including notes) without authentication.
+Implemented on `feat/classification-integrity-hardening`:
+- Replaced browser-side password comparison with server-side scrypt verification.
+- Added signed HMAC sessions in HttpOnly, Secure, SameSite=Lax cookies.
+- Required valid sessions and same-origin requests for edit reads and writes.
+- Removed the edit token from the frontend bundle.
+- Removed private edit overlays from public opportunity API responses.
+- Changed the edit storage adapter to use private Vercel Blob APIs.
 
-Recommendation: remove the browser-shipped shared secret and choose a real server-verifiable identity/session mechanism (for example Vercel/third-party auth with an HttpOnly session cookie). Require authorization for both read and write access to edits. Store the Blob privately. If real authentication is out of scope, remove the edit endpoint and describe the catalog as fully public/read-only rather than presenting a login control.
+**Deployment blocker:** the existing public Blob store cannot be changed to private by code. Create a new private store, migrate `edits/catalog-edits.json`, verify it, then delete the old public blob/store and revoke the old token. Configure the server-side auth environment variables and enable edge rate limiting for login before deploying this branch.
 
-### 2. Published-data integrity metadata was false — fixed in this working tree
+### 2. Canonical dataset drifted away from the published snapshot — repaired in this feature branch
 
-The current files are internally inconsistent:
+The repository's canonical `data/scraped_opportunities.json` had been replaced with an unapproved candidate (3,380 records), while the manifest and public immutable snapshot still described the last approved 2,887-record catalogue. This made the integrity verifier fail and caused the regression gate to compare the wrong baseline.
 
-- `data/manifest.json` claims SHA-256 `d996cd93…` and names `opportunities.d996cd93.json`.
-- Both `data/scraped_opportunities.json` and that named published file contain 2,887 items and hash to `0072aef6…`.
+Implemented on `feat/classification-integrity-hardening`:
+- Restored the canonical dataset to the exact last approved public snapshot blob `opportunities.34630a54.json`.
+- Confirmed the canonical dataset, data manifest, public manifest, and immutable public snapshot agree on the 2,887-record snapshot and SHA-256 `34630a5447421e27e90c963b0d48c4e8157592814d19e323c9c0b80974450533`.
+- Added candidate-first scraper output under ignored `data/candidates/`.
+- Made `run_all.py` default to candidate output and refuse direct writes to the canonical file.
+- Added history-preserving candidate merges, candidate-specific health reports, and candidate-aware enrichment.
+- Added `promote_candidate.py`, which re-runs Node validation and the Python regression gate before atomically replacing the canonical dataset and promoted health report.
+- Updated full and quick workflows to upload failed candidates as artifacts and commit only after successful publication.
+- Added post-publish geocoding to the full workflow.
 
-This defeats the manifest’s purpose: clients and `/api/health` report a checksum that does not identify the bytes they serve. It can also make troubleshooting and cache invalidation misleading.
+**Status:** The published integrity check and canonical sanity gate passed on the feature branch before the latest workflow/test refinements. The candidate currently fails 10 source-level growth checks (3,380 vs 2,887, +17.1% overall); the new pipeline keeps that candidate out of the canonical path until those anomalies are reviewed.
 
-Implemented: regenerated the manifest and immutable asset under the actual hash,
-added `scripts/verify_published_data.py`, wired it into the guarded publisher
-and CI, and verified the current 2,887-item asset. The verifier checks the
-canonical hash, manifest fields, public-manifest equality, item count, and
-byte-for-byte identity of the public snapshot.
+### 3. Edit persistence and concurrent writes — code fix implemented; live Blob integration test pending
 
-### 3. Edit persistence could silently discard data — partially fixed
+The earlier read-modify-write path could discard previous field overrides, and a stale process-local cache could be used as a write baseline after a Blob outage.
 
-`saveEdit()` performs read-modify-write of one document and replaces an opportunity’s entire `fields` object with only the fields from the latest request. Editing title, then later editing deadline, causes the saved title override to disappear and revert to the scraped value. The 15-second process-local cache and concurrent serverless requests also permit lost updates. Worse, `loadEdits()` converts a Blob outage/read failure into an empty document; a subsequent save can overwrite the real document with that empty baseline.
+Implemented on `feat/classification-integrity-hardening`:
+- Every save reads the latest private Blob document directly; it never uses the process-local read cache as its write baseline.
+- Existing field overrides are merged rather than replaced.
+- The read returns the Blob ETag and writes use conditional `ifMatch` compare-and-swap.
+- A concurrent stale write returns HTTP 409 `edit_conflict`; the client must refresh and retry.
+- If the document is missing, the initial write uses `allowOverwrite: false`, preventing two first writers from silently replacing one another.
+- Blob read failures remain fail-closed and cannot overwrite the existing document with an empty baseline.
 
-Implemented: a write now uses a fresh, strict read and merges existing fields
-before persisting, so changing one field no longer removes earlier overrides.
-It refuses a save when the existing document cannot be read. Remaining: true
-multi-writer conflict protection still requires CAS/versioning or per-record
-storage, plus Blob-backed regression tests.
+**Remaining validation:** run a live private-Blob integration test after the private store is configured. Unit/static tests cover the session, private access, ETag option, and 409 response path.
 
 ## High-priority engineering improvements
 
