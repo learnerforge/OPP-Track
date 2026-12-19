@@ -24,7 +24,7 @@ export default function Index() {
 
         <div className="mt-8 flex flex-wrap gap-3">
           <button
-            onClick={() => navigate("/discover")}
+            onClick={() => navigate("/manage")}
             className="rounded-md bg-ink px-5 py-2.5 font-medium text-paper hover:opacity-90"
           >
             Explore opportunities
