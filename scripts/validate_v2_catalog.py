@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import re
 import sys
-from datetime import datetime
+from datetime import date, datetime, time, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -17,6 +17,7 @@ REGISTRATION = {"Open", "OpensSoon", "Closed", "Waitlist", "Unknown"}
 VERIFICATION = {"Verified", "PartiallyVerified", "Unverified", "NeedsReview"}
 DEADLINE_TYPES = {"Fixed", "Rolling", "NotAnnounced", "NotApplicable"}
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$")
+DATE_ONLY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 def _is_url(value: object) -> bool:
     if not isinstance(value, str):
@@ -24,16 +25,25 @@ def _is_url(value: object) -> bool:
     parsed = urlparse(value)
     return parsed.scheme in {"http", "https"} and bool(parsed.netloc)
 
+def _parse_temporal(value: object):
+    if not isinstance(value, str):
+        return None
+    if DATE_ONLY_RE.match(value):
+        try:
+            return datetime.combine(date.fromisoformat(value), time.min, tzinfo=timezone.utc)
+        except ValueError:
+            return None
+    if not DATE_RE.match(value):
+        return None
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
 def _is_datetime(value: object, nullable: bool = False) -> bool:
     if value is None:
         return nullable
-    if not isinstance(value, str) or not DATE_RE.match(value):
-        return False
-    try:
-        datetime.fromisoformat(value.replace("Z", "+00:00"))
-        return True
-    except ValueError:
-        return False
+    return _parse_temporal(value) is not None
 
 def validate_record(item: object, index: int = 0) -> list[str]:
     errors: list[str] = []
@@ -90,7 +100,7 @@ def validate_record(item: object, index: int = 0) -> list[str]:
             errors.append(f"{prefix} invalid deadline_type")
         start, end = dates.get("start_at"), dates.get("end_at")
         if start and end and _is_datetime(start) and _is_datetime(end):
-            if datetime.fromisoformat(end.replace("Z", "+00:00")) < datetime.fromisoformat(start.replace("Z", "+00:00")):
+            if _parse_temporal(end) < _parse_temporal(start):
                 errors.append(f"{prefix} end_at cannot precede start_at")
 
     location = item["location"]
