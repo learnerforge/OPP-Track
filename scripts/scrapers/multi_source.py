@@ -162,8 +162,9 @@ _TYPE_MAP: dict[str, str] = {
     "hackathon": "Hackathon",
     "internship": "Internship",
     "certification": "Certification",
-    "scholarship": "Hackathon",  # map to closest valid type
-    "fellowship": "Internship",  # map to closest valid type
+    "scholarship": "Scholarship",
+    "fellowship": "Fellowship",
+    "event": "Event",
 }
 
 
@@ -304,7 +305,10 @@ _SELECTOR_FIELD_MAP = {
 def _parse_cards(cards: list, source: dict, base_url: str) -> list[ScrapeItem]:
     """Extract ScrapeItem objects from CSS-matched card elements."""
     sel = source.get("selectors", {})
-    opp_type = _TYPE_MAP.get(source.get("type", "").lower(), "Hackathon")
+    opp_type = _TYPE_MAP.get(source.get("type", "").lower())
+    if not opp_type:
+        logger.warning("[%s] Unknown source category %r; skipping rather than guessing", source.get("id"), source.get("type"))
+        return []
     source_name = source["name"]
     items: list[ScrapeItem] = []
     seen_titles: set[str] = set()
