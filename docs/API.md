@@ -67,7 +67,7 @@ Editable fields: `title`, `type`, `link`, `deadline`, `location`, `prize_pool`, 
 Validation:
 - `id` must resolve to an existing opportunity.
 - Only allow-listed fields are accepted.
-- `type` must be one of Hackathon, Internship, Certification, Competition, Scholarship, or Fellowship.
+- `type` must be one of Hackathon, Internship, Certification, Competition, Scholarship, Fellowship, or Event.
 - `deadline` must be a valid `YYYY-MM-DD` date or empty for a rolling/undated opportunity.
 - `link` must be an HTTP(S) URL or empty.
 - `title` cannot be empty.
