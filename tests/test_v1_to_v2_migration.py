@@ -61,6 +61,19 @@ class V1ToV2MigrationTests(unittest.TestCase):
         self.assertEqual(migrated["location"]["mode"], "Online")
         self.assertIsNone(migrated["location"]["venue"])
 
+    def test_known_non_opportunity_source_pages_go_to_review(self):
+        cases = (
+            legacy(source="NASA Internships", title="[NASA] Frequently Asked Questions"),
+            legacy(source="Mitacs", title="[Mitacs] Program Details"),
+            legacy(source="Handshake", title="[Handshake] Your Privacy Choices"),
+            legacy(source="SimplifyJobs", title="[SimplifyJobs] See 782 more closed roles", link="https://github.com/SimplifyJobs/Summer2027-Internships/blob/dev/README-Inactive.md"),
+        )
+        for record in cases:
+            with self.subTest(title=record["title"]):
+                migrated, review = migrate_record(record, 0)
+                self.assertIsNone(migrated)
+                self.assertTrue(review["reasons"])
+
     def test_blank_deadline_is_not_assumed_to_be_rolling(self):
         migrated, review = migrate_record(legacy(deadline=""), 0)
         self.assertIsNone(review)
