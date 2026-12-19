@@ -2,36 +2,36 @@ import Nav from "../components/Nav";
 import { navigate } from "../router";
 import { isLoggedIn } from "../auth";
 
-/** Public landing page — visible to everyone. */
+/** Public landing page — discovery is available without signing in. */
 export default function Index() {
   const authed = isLoggedIn();
 
   return (
     <>
       <Nav />
-      <main className="mx-auto max-w-5xl px-6 py-20">
-        <p className="font-mono text-xs uppercase tracking-widest text-ink-muted">
-          Public catalog
+      <main className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
+        <p className="font-mono text-xs uppercase tracking-widest text-accent">
+          India opportunity index
         </p>
-        <h1 className="mt-3 font-display text-5xl font-bold tracking-tight text-ink">
-          Opportunities, sorted.
+        <h1 className="mt-3 max-w-4xl font-display text-4xl font-bold tracking-tight text-ink sm:text-6xl">
+          Find opportunities worth your time.
         </h1>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft">
-          A live catalog of hackathons, internships, competitions and
-          certifications for students — refreshed automatically by a scheduled
-          pipeline, checksummed, and served straight from JSON.
+          Discover hackathons, internships, competitions, scholarships,
+          fellowships, certifications and technology events. Browse verified
+          source links, filter the catalogue and track what matters.
         </p>
 
         <div className="mt-8 flex flex-wrap gap-3">
           <button
-            onClick={() => navigate("/manage")}
+            onClick={() => navigate("/events")}
             className="rounded-md bg-ink px-5 py-2.5 font-medium text-paper hover:opacity-90"
           >
             Explore opportunities
           </button>
           {authed ? (
             <button
-              onClick={() => navigate("/events")}
+              onClick={() => navigate("/manage")}
               className="rounded-md border border-rule-strong px-5 py-2.5 font-medium text-ink-soft hover:bg-paper-raised"
             >
               Manage catalogue
@@ -52,11 +52,11 @@ export default function Index() {
           </a>
         </div>
 
-        <dl className="mt-16 grid gap-6 sm:grid-cols-3">
+        <dl className="mt-16 grid gap-4 sm:grid-cols-3">
           {[
-            ["Scheduled engine", "Full scrape every 8 hours, published with a sha256 manifest."],
-            ["Read-only API", "Filtered reads, stats and CSV export — no write surface at all."],
-            ["Complete catalog", "Every item is shown; nothing is truncated or sampled."],
+            ["Source-linked catalogue", "Listings keep their original organiser or source URL; missing facts are not invented."],
+            ["Structured classification", "Category, event format, topic, delivery mode and cost are separate data dimensions."],
+            ["Quality-gated publishing", "Candidate data must pass validation and integrity checks before publication."],
           ].map(([title, body]) => (
             <div key={title} className="rounded-lg border border-rule bg-surface p-5">
               <dt className="font-display font-semibold text-ink">{title}</dt>
