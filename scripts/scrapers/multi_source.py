@@ -158,16 +158,10 @@ def _extract_items(card: Any, selector: str | None) -> list[str]:
 # Generic scrapers per method
 # ---------------------------------------------------------------------------
 
-_TYPE_MAP: dict[str, str] = {
-    "hackathon": "Hackathon",
-    "internship": "Internship",
-    "certification": "Certification",
-    "competition": "Competition",
-    "contest": "Competition",
-    "scholarship": "Scholarship",
-    "fellowship": "Fellowship",
-    "event": "Event",
-}
+from scripts.opportunity_taxonomy import SOURCE_TYPE_MAP
+
+# One canonical mapping is shared with the scraper model and regression tests.
+_TYPE_MAP: dict[str, str] = SOURCE_TYPE_MAP
 
 
 def _scrape_scrapling(source: dict) -> list[ScrapeItem]:
@@ -307,9 +301,9 @@ _SELECTOR_FIELD_MAP = {
 def _parse_cards(cards: list, source: dict, base_url: str) -> list[ScrapeItem]:
     """Extract ScrapeItem objects from CSS-matched card elements."""
     sel = source.get("selectors", {})
-    opp_type = _TYPE_MAP.get(source.get("type", "").lower())
-    if not opp_type:
-        logger.warning("[%s] Unknown source category %r; skipping rather than guessing", source.get("id"), source.get("type"))
+    opp_type = _TYPE_MAP.get(str(source.get("type", "")).strip().lower())
+    if opp_type is None:
+        logger.error("[%s] Unsupported source type %r; refusing to guess a category", source.get("id"), source.get("type"))
         return []
     source_name = source["name"]
     items: list[ScrapeItem] = []
@@ -370,9 +364,9 @@ def _parse_cards(cards: list, source: dict, base_url: str) -> list[ScrapeItem]:
 
 def _parse_api_items(items_list: list[dict], source: dict) -> list[ScrapeItem]:
     """Extract ScrapeItem objects from a list of JSON dicts (API response)."""
-    opp_type = _TYPE_MAP.get(source.get("type", "").lower())
-    if not opp_type:
-        logger.warning("[%s] Unknown source category %r; skipping rather than guessing", source.get("id"), source.get("type"))
+    opp_type = _TYPE_MAP.get(str(source.get("type", "")).strip().lower())
+    if opp_type is None:
+        logger.error("[%s] Unsupported source type %r; refusing to guess a category", source.get("id"), source.get("type"))
         return []
     source_name = source["name"]
     base_url = source["url"]
