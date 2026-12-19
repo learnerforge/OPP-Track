@@ -21,7 +21,7 @@ class ScrapeItem:
     """Normalized scraped opportunity — matches the Opportunity TypeScript type."""
 
     title: str
-    type: str  # 'Hackathon' | 'Internship' | 'Certification'
+    type: str  # canonical primary category from scripts/opportunity_taxonomy.py
     source: str
     link: str
     deadline: str  # YYYY-MM-DD
