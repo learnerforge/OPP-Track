@@ -126,13 +126,13 @@ class SanityGateTest(unittest.TestCase):
 
     def test_unknown_type_rejected(self):
         items = make_items(40)
-        items[7]["type"] = "Scholarship"
+        items[7]["type"] = "NotARealCategory"
         self.write_current(items)
         self.write_manifest(items)
 
         result = self.gate()
         self.assertFalse(result.ok)
-        self.assertTrue(any("invalid type 'Scholarship'" in e for e in result.errors), msg=result.errors)
+        self.assertTrue(any("invalid type 'NotARealCategory'" in e for e in result.errors), msg=result.errors)
 
     def test_malformed_deadline_rejected(self):
         items = make_items(40)
@@ -220,7 +220,7 @@ class SanityGateTest(unittest.TestCase):
         self.assertEqual(self.cli("--allow-init"), 0)
 
         # ...but absolute failures still fail the gate under --allow-init
-        items[0]["type"] = "Fellowship"
+        items[0]["type"] = "NotARealCategory"
         self.write_current(items)
         result = self.gate(allow_init=True)
         self.assertFalse(result.ok)
