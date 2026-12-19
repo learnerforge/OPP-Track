@@ -25,7 +25,8 @@ export type OpportunityType =
   | 'Certification'
   | 'Competition'
   | 'Scholarship'
-  | 'Fellowship';
+  | 'Fellowship'
+  | 'Event';
 
 export type OpportunityStatus =
   | 'Not Started'
