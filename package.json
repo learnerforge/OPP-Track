@@ -35,12 +35,14 @@
     "merge:seeds": "python scripts/merge_seeds.py",
     "check:freeze": "python scripts/check_freeze.py",
     "publish:data": "python scripts/publish_dataset.py --with-seeds",
-    "verify:all": "npm run typecheck && npm run typecheck:app && npm run typecheck:api && npm test && npm run test:python && npm run check:python && npm run validate && npm run verify:data-integrity && npm run storage:report",
+    "verify:all": "npm run typecheck && npm run typecheck:app && npm run typecheck:api && npm test && npm run test:python && npm run check:python && npm run validate && npm run verify:data-integrity && npm run storage:report && npm run migrate:v2 && npm run validate:v2",
     "test:python": "python -m unittest discover -s tests -p 'test_*.py'",
     "check:python": "python -m compileall -q scripts tests",
     "promote:data": "python scripts/promote_candidate.py",
     "geocode:published": "python scripts/geocode_published.py",
-    "storage:report": "python scripts/storage_report.py"
+    "storage:report": "python scripts/storage_report.py",
+    "migrate:v2": "python scripts/migrate_v1_to_v2.py",
+    "validate:v2": "python scripts/validate_v2_catalog.py data/candidates/v2_opportunities.json"
   },
   "dependencies": {
     "@vercel/blob": "^2.8.2",
