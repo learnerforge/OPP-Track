@@ -41,6 +41,7 @@ export interface OpportunityRecord {
   notes: string;
   date_added: string;
   location?: string;
+  location_mode?: string;
   prize_pool?: string;
   participants?: string;
   organizer?: string;
