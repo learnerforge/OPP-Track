@@ -102,10 +102,17 @@ def validate_record(item: object, index: int = 0) -> list[str]:
     cost = item["cost"]
     if not isinstance(cost, dict) or not isinstance(cost.get("type"), str) or cost.get("type") not in COSTS:
         errors.append(f"{prefix} cost.type is invalid")
-    elif cost.get("type") == "Paid":
+    else:
         amount = cost.get("amount")
-        if amount is not None and (not isinstance(amount, (int, float)) or amount < 0):
-            errors.append(f"{prefix} paid amount must be null or non-negative")
+        if amount is not None and (
+            not isinstance(amount, (int, float)) or isinstance(amount, bool) or amount < 0
+        ):
+            errors.append(f"{prefix} cost amount must be null or non-negative")
+        currency = cost.get("currency")
+        if currency is not None and (
+            not isinstance(currency, str) or not re.fullmatch(r"[A-Z]{3}", currency)
+        ):
+            errors.append(f"{prefix} cost currency must be null or a three-letter uppercase code")
 
     eligibility = item["eligibility"]
     if not isinstance(eligibility, dict):
@@ -119,7 +126,52 @@ def validate_record(item: object, index: int = 0) -> list[str]:
     verification = item["verification"]
     if not isinstance(verification, dict) or not isinstance(verification.get("status"), str) or verification.get("status") not in VERIFICATION:
         errors.append(f"{prefix} verification.status is invalid")
-    elif not isinstance(verification.get("confidence"), (int, float)) or isinstance(verification.get("confidence"), bool) or not 0 <= verification["confidence"] <= 1:
+    else:
+        if verification.get("method") not in {"official_page", "official_registration", "trusted_partner", "aggregator", "manual", "unknown"}:
+            errors.append(f"{prefix} verification.method is invalid")
+        if not isinstance(verification.get("confidence"), (int, float)) or isinstance(verification.get("confidence"), bool) or not 0 <= verification["confidence"] <= 1:
+            errors.append(f"{prefix} verification.confidence must be between 0 and 1")
+        else:
+            if not _is_datetime(verification.get("first_seen_at")):
+                errors.append(f"{prefix} verification.first_seen_at is invalid")
+            if not _is_datetime(verification.get("last_seen_at")):
+                errors.append(f"{prefix} verification.last_seen_at is invalid")
+            if not _is_datetime(verification.get("last_verified_at"), nullable=True):
+                errors.append(f"{prefix} verification.last_verified_at is invalid")
+    return errors
+
+def validate_catalog(payload: object) -> list[str]:
+    if not isinstance(payload, list):
+        return ["catalog root must be a JSON array"]
+    errors: list[str] = []
+    seen: set[str] = set()
+    for index, item in enumerate(payload):
+        errors.extend(validate_record(item, index))
+        if isinstance(item, dict) and isinstance(item.get("id"), str):
+            if item["id"] in seen:
+                errors.append(f"[record {index}] duplicate id: {item['id']}")
+            seen.add(item["id"])
+    return errors
+
+def main() -> int:
+    path = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "data" / "v2" / "opportunities.json"
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"FAIL: cannot read valid JSON from {path}: {exc}", file=sys.stderr)
+        return 1
+    errors = validate_catalog(payload)
+    if errors:
+        for error in errors[:200]:
+            print(f"ERROR {error}")
+        print(f"FAIL: {len(errors)} validation error(s)")
+        return 1
+    print(f"PASS: {len(payload)} v2 record(s) validated")
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
         errors.append(f"{prefix} verification.confidence must be between 0 and 1")
     else:
         if not _is_datetime(verification.get("first_seen_at")):
