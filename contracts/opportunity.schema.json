@@ -30,6 +30,7 @@
       "enum": ["Hackathon", "Internship", "Certification", "Competition", "Scholarship", "Fellowship", "Event"]
     },
     "format": {
+      "type": ["string", "null"],
       "enum": ["Meetup", "Conference", "Workshop", "Webinar", "Bootcamp", "Summit", "Networking", "CareerFair", "DemoDay", "Other"]
     },
     "topics": {
