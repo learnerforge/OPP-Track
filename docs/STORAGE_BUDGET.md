@@ -5,7 +5,9 @@
 The approved v1 catalogue was restored from the immutable published snapshot on 2026-12-19:
 
 - Records: 2,887
-- Snapshot payload: approximately 1.74 MB of compact JSON before transfer compression.
+- Raw snapshot: 1,744,106 bytes (about 1.74 MB); gzip payload: 215,633 bytes (about 216 KB).
+- Unique IDs: 2,887; duplicate IDs: 0; valid canonical links: 2,869; repeated canonical-link occurrences: 18; missing/invalid links: 0.
+- The 18 repeated-link occurrences were inspected separately; see `docs/DATA_QUALITY_FINDINGS.md`. They are not all duplicate opportunities.
 - Raw HTML, browser captures and scrape candidates are not part of the published catalogue.
 - Candidate files live under `data/candidates/` and are git-ignored.
 
