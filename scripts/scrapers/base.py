@@ -56,6 +56,14 @@ class ScrapeItem:
         errors = []
         if not self.title.strip():
             errors.append("title is empty")
+        title_key = re.sub(r"^\\[[^\\]]+\\]\\s*", "", self.title).strip().casefold()
+        if re.fullmatch(
+            r"(?:skip to content|your privacy choices|privacy policy|terms of service|"
+            r"cookie settings|frequently asked questions|faq|faqs|"
+            r"see \\d+ more closed roles)",
+            title_key,
+        ):
+            errors.append("title is a navigation, FAQ, or inactive-list placeholder")
         if self.type not in CANONICAL_TYPES:
             errors.append(f"invalid type: {self.type}")
         if not self.source.strip():
