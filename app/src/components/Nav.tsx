@@ -23,7 +23,7 @@ export default function Nav() {
             Home
           </button>
           <button
-            onClick={() => navigate("/discover")}
+            onClick={() => navigate("/manage")
             className="text-ink-soft hover:text-ink"
           >
             Discover
