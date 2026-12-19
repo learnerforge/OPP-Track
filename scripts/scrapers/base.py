@@ -56,7 +56,7 @@ class ScrapeItem:
         errors = []
         if not self.title.strip():
             errors.append("title is empty")
-        title_key = re.sub(r"^\\[[^\\]]+\\]\\s*", "", self.title).strip().casefold()
+        title_key = re.sub(r"^\[[^\]]+\]\s*", "", self.title).strip().casefold()
         if re.fullmatch(
             r"(?:skip to content|your privacy choices|privacy policy|terms of service|"
             r"cookie settings|frequently asked questions|faq|faqs|"
