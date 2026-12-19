@@ -56,9 +56,9 @@ def validate_record(item: object, index: int = 0) -> list[str]:
         errors.append(f"{prefix} id must be a stable string of at least 8 characters")
     if not isinstance(item["title"], str) or not 3 <= len(item["title"].strip()) <= 240:
         errors.append(f"{prefix} title must contain 3–240 characters")
-    if item["category"] not in CATEGORIES:
+    if not isinstance(item["category"], str) or item["category"] not in CATEGORIES:
         errors.append(f"{prefix} invalid category: {item['category']!r}")
-    if item["format"] is not None and item["format"] not in FORMATS:
+    if item["format"] is not None and (not isinstance(item["format"], str) or item["format"] not in FORMATS):
         errors.append(f"{prefix} invalid format: {item['format']!r}")
     for field in ("topics", "tags"):
         value = item[field]
@@ -86,7 +86,7 @@ def validate_record(item: object, index: int = 0) -> list[str]:
         for field in ("start_at", "end_at", "registration_opens_at", "application_deadline"):
             if not _is_datetime(dates.get(field), nullable=True):
                 errors.append(f"{prefix} dates.{field} must be an RFC3339 timestamp or null")
-        if dates.get("deadline_type") not in DEADLINE_TYPES:
+        if not isinstance(dates.get("deadline_type"), str) or dates.get("deadline_type") not in DEADLINE_TYPES:
             errors.append(f"{prefix} invalid deadline_type")
         start, end = dates.get("start_at"), dates.get("end_at")
         if start and end and _is_datetime(start) and _is_datetime(end):
@@ -94,13 +94,13 @@ def validate_record(item: object, index: int = 0) -> list[str]:
                 errors.append(f"{prefix} end_at cannot precede start_at")
 
     location = item["location"]
-    if not isinstance(location, dict) or location.get("mode") not in MODES:
+    if not isinstance(location, dict) or not isinstance(location.get("mode"), str) or location.get("mode") not in MODES:
         errors.append(f"{prefix} location.mode is invalid")
     elif location.get("mode") == "Online" and location.get("venue"):
         errors.append(f"{prefix} online records must not claim a physical venue")
 
     cost = item["cost"]
-    if not isinstance(cost, dict) or cost.get("type") not in COSTS:
+    if not isinstance(cost, dict) or not isinstance(cost.get("type"), str) or cost.get("type") not in COSTS:
         errors.append(f"{prefix} cost.type is invalid")
     elif cost.get("type") == "Paid":
         amount = cost.get("amount")
@@ -113,13 +113,13 @@ def validate_record(item: object, index: int = 0) -> list[str]:
     elif eligibility.get("student_only") not in (True, False, None):
         errors.append(f"{prefix} eligibility.student_only must be boolean or null")
 
-    if item["registration_status"] not in REGISTRATION:
+    if not isinstance(item["registration_status"], str) or item["registration_status"] not in REGISTRATION:
         errors.append(f"{prefix} registration_status is invalid")
 
     verification = item["verification"]
-    if not isinstance(verification, dict) or verification.get("status") not in VERIFICATION:
+    if not isinstance(verification, dict) or not isinstance(verification.get("status"), str) or verification.get("status") not in VERIFICATION:
         errors.append(f"{prefix} verification.status is invalid")
-    elif not isinstance(verification.get("confidence"), (int, float)) or not 0 <= verification["confidence"] <= 1:
+    elif not isinstance(verification.get("confidence"), (int, float)) or isinstance(verification.get("confidence"), bool) or not 0 <= verification["confidence"] <= 1:
         errors.append(f"{prefix} verification.confidence must be between 0 and 1")
     else:
         if not _is_datetime(verification.get("first_seen_at")):
