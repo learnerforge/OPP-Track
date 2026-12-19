@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://learnerforge.github.io/opp-track/contracts/opportunity.schema.json",
+  "title": "OPP-Track Opportunity",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "title",
+    "category",
+    "format",
+    "topics",
+    "source",
+    "urls",
+    "dates",
+    "location",
+    "cost",
+    "eligibility",
+    "registration_status",
+    "verification",
+    "tags"
+  ],
+  "properties": {
+    "schema_version": { "const": 2 },
+    "id": { "type": "string", "minLength": 8, "maxLength": 128 },
+    "title": { "type": "string", "minLength": 3, "maxLength": 240 },
+    "summary": { "type": ["string", "null"], "maxLength": 2000 },
+    "category": {
+      "enum": ["Hackathon", "Internship", "Certification", "Competition", "Scholarship", "Fellowship", "Event"]
+    },
+    "format": {
+      "enum": ["Meetup", "Conference", "Workshop", "Webinar", "Bootcamp", "Summit", "Networking", "CareerFair", "DemoDay", "Other"]
+    },
+    "topics": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 2, "maxLength": 40 },
+      "maxItems": 20
+    },
+    "organizer": { "type": ["string", "null"], "maxLength": 160 },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "url", "record_id"],
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "url": { "type": "string", "format": "uri" },
+        "record_id": { "type": ["string", "null"], "maxLength": 160 }
+      }
+    },
+    "urls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["canonical", "registration", "organizer"],
+      "properties": {
+        "canonical": { "type": "string", "format": "uri" },
+        "registration": { "type": ["string", "null"], "format": "uri" },
+        "organizer": { "type": ["string", "null"], "format": "uri" }
+      }
+    },
+    "dates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start_at", "end_at", "registration_opens_at", "application_deadline", "deadline_type", "timezone"],
+      "properties": {
+        "start_at": { "type": ["string", "null"], "format": "date-time" },
+        "end_at": { "type": ["string", "null"], "format": "date-time" },
+        "registration_opens_at": { "type": ["string", "null"], "format": "date-time" },
+        "application_deadline": { "type": ["string", "null"], "format": "date-time" },
+        "deadline_type": { "enum": ["Fixed", "Rolling", "NotAnnounced", "NotApplicable"] },
+        "timezone": { "type": ["string", "null"], "maxLength": 64 }
+      }
+    },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "venue", "city", "state", "country", "latitude", "longitude"],
+      "properties": {
+        "mode": { "enum": ["InPerson", "Online", "Hybrid", "Unknown"] },
+        "venue": { "type": ["string", "null"], "maxLength": 240 },
+        "city": { "type": ["string", "null"], "maxLength": 100 },
+        "state": { "type": ["string", "null"], "maxLength": 100 },
+        "country": { "type": ["string", "null"], "maxLength": 100 },
+        "latitude": { "type": ["number", "null"], "minimum": -90, "maximum": 90 },
+        "longitude": { "type": ["number", "null"], "minimum": -180, "maximum": 180 }
+      }
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "amount", "currency", "note"],
+      "properties": {
+        "type": { "enum": ["Free", "Paid", "FreeWithOptionalCost", "Unknown"] },
+        "amount": { "type": ["number", "null"], "minimum": 0 },
+        "currency": { "type": ["string", "null"], "pattern": "^[A-Z]{3}$" },
+        "note": { "type": ["string", "null"], "maxLength": 300 }
+      }
+    },
+    "eligibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["student_only", "education_levels", "regions", "description"],
+      "properties": {
+        "student_only": { "type": ["boolean", "null"] },
+        "education_levels": { "type": "array", "uniqueItems": true, "items": { "type": "string", "maxLength": 60 } },
+        "regions": { "type": "array", "uniqueItems": true, "items": { "type": "string", "maxLength": 80 } },
+        "description": { "type": ["string", "null"], "maxLength": 1200 }
+      }
+    },
+    "registration_status": { "enum": ["Open", "OpensSoon", "Closed", "Waitlist", "Unknown"] },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "first_seen_at", "last_seen_at", "last_verified_at", "method", "confidence", "notes"],
+      "properties": {
+        "status": { "enum": ["Verified", "PartiallyVerified", "Unverified", "NeedsReview"] },
+        "first_seen_at": { "type": "string", "format": "date-time" },
+        "last_seen_at": { "type": "string", "format": "date-time" },
+        "last_verified_at": { "type": ["string", "null"], "format": "date-time" },
+        "method": { "enum": ["official_page", "official_registration", "trusted_partner", "aggregator", "manual", "unknown"] },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "notes": { "type": "array", "items": { "type": "string", "maxLength": 240 }, "maxItems": 20 }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "maxLength": 40 },
+      "maxItems": 30
+    }
+  }
+}
