@@ -14,7 +14,7 @@ A personal opportunity discovery and tracking dashboard for students. OppTrack a
 
 ## Features
 
-- **Automatic catalog** — 2,887 published opportunities from 70 source adapters (Devpost, Devfolio, Unstop, HackerEarth, Internshala, and more), refreshed by the engine
+- **Automatic catalog** — the approved 2,887-record snapshot, with 60 registered source definitions plus dedicated scrapers (Devpost, Devfolio, Unstop, HackerEarth, Internshala, and more), refreshed by the engine
 - **Personal tracking layered on top** — status (Not Started → Applied → In Progress → Rejected/Completed), notes, manual add/edit/delete
 - **Deadline dashboard** — urgency color-coding (🔴 ≤2d, 🟡 3–7d, 🟢 8+d, ⚪ rolling/completed), countdowns, weekly review of closing-soon items
 - **Filters & search** — type, status, source, tag, title text; evergreen ("rolling") items handled as first-class
@@ -41,30 +41,24 @@ Node.js is pinned to **26.15.1 LTS** (`.nvmrc`; `engines` enforces ≥26 <27).
 
 ## Data Pipeline
 
-The catalog lives in `data/scraped_opportunities.json` (canonical, committed). A scheduled engine refreshes it and the app redeploys — you never edit it by hand:
+The published catalogue is `data/scraped_opportunities.json`. Scrapers never write to it directly. They write an unpublished candidate first; only a candidate that passes validation and regression checks can be promoted.
 
 ```bash
-npm run scrape              # run all scrapers (writes the canonical JSON)
-npm run scrape:quick        # fast subset
-npm run validate            # schema/contract validation (exit 1 on errors)
-npm run validate:links      # additionally HTTP-checks every link (network)
-npm run publish:data        # guarded publish: validate → sanity gate →
-                            #   manifest+sha256 → public/data copy →
-                            #   seed regeneration → backup rotation → report
-npm run verify:all          # typecheck + tests + validate (CI gate)
-python scripts/check_freeze.py   # src/ freeze enforcement (see below)
+npm run scrape              # writes data/candidates/scraped_opportunities.json
+node scripts/validate-data.mjs data/candidates/scraped_opportunities.json
+python scripts/sanity_gate.py \
+  --current data/candidates/scraped_opportunities.json \
+  --previous data/manifest.json \
+  --health data/candidates/scraper_health.json
+npm run promote:data        # atomically promote the approved candidate
+npm run publish:data        # manifest, checksum, immutable snapshot and seed
+npm run geocode:published   # update location sidecar after publication
+npm run verify:all          # typecheck, builds/tests, data and Python gates
 ```
 
-**Python version:** the scrapers require **Python 3.13** (`requirements.txt`). On a machine where bare `python` is older, Windows Application Control can block `scrapling`'s compiled `msgspec` dependency and the pipeline will stop with an explicit interpreter message. Run it with the 3.13 launcher instead:
+**Never bypass the candidate gates** or manually overwrite the canonical catalogue. Failed candidates remain unpublished. The previous approved snapshot remains the rollback point. See `docs/SCRAPING_WORKFLOW.md` and `docs/ENGINE.md` for the operational runbook.
 
-```bash
-py -3.13 scripts/scrapers/run_all.py            # Windows
-python3.13 scripts/scrapers/run_all.py          # macOS / Linux
-```
-
-**Freshness:** `.github/workflows/scrape-full.yml` runs every 8 hours (00:00/08:00/16:00 UTC), scrapes all sources, runs the publish pipeline, commits the new dataset + regenerated seed bundle, and Vercel rebuilds. `scrape-quick.yml` is manual-only. `verify.yml` gates every push/PR (freeze check, typecheck, 23 migration tests, dataset validation, sanity gate).
-
-**Integrity:** every publish records `sha256`, counts, and provenance in `data/manifest.json`, copies the byte-identical dataset to `public/data/opportunities.<sha8>.json` (immutable), and rotates backups into `data/backups/` (7 daily + 8 weekly). The sanity gate refuses to publish a dataset that collapsed >20% or lost >50% of any source.
+**Python version:** scrapers target Python 3.13 (see `requirements.txt`).
 
 ## Read-Only API
 
