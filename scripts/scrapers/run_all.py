@@ -1,5 +1,5 @@
 """
-run_all.py — Orchestrator that runs all scrapers and outputs scraped_opportunities.json.
+run_all.py — Orchestrator that writes unpublished scrape candidates by default.
 
 Pipeline:
     1. Scrape (existing 5 scrapers + multi-source if --multi)
@@ -18,7 +18,12 @@ Usage:
     python scripts/scrapers/run_all.py --quality        # Run quality scoring on existing data
     python scripts/scrapers/run_all.py --multi          # Include multi-source scrapers from sources.json
     python scripts/scrapers/run_all.py --source devfolio  # Run only a specific source
-    python scripts/scrapers/run_all.py --validate       # Validate existing JSON only
+    python scripts/scrapers/run_all.py --validate       # Validate the default candidate only
+
+Default output is data/candidates/scraped_opportunities.json. Direct writes to
+`data/scraped_opportunities.json` are refused; promote only after validation
+and regression gates pass.
+    python scripts/scrapers/run_all.py --output data/candidates/run.json --preserve-history  # Safe candidate run
 """
 
 from __future__ import annotations
@@ -173,10 +178,11 @@ from scripts.scrapers.reskilll import scrape_reskilll
 from scripts.scrapers.heapheaphurray import scrape_heapheaphurray
 
 OUTPUT_FILE = PROJECT_ROOT / "data" / "scraped_opportunities.json"
+CANDIDATE_FILE = PROJECT_ROOT / "data" / "candidates" / "scraped_opportunities.json"
+CANDIDATE_HEALTH_FILE = PROJECT_ROOT / "data" / "candidates" / "scraper_health.json"
 SOURCES_FILE = PROJECT_ROOT / "scripts" / "scrapers" / "sources.json"
-# Per-source health/status report written every run (and committed by the CI
-# workflows, which already `git add` it). Previously nothing generated this
-# file — the tracked copy was a stale artefact of a manual local script.
+# Last approved source-health report. Candidate runs write a separate health
+# report under data/candidates/; this file is promoted only after both gates pass.
 HEALTH_FILE = PROJECT_ROOT / "data" / "scraper_health.json"
 ENRICH_THRESHOLD = 50
 # Back-off before retrying a blocked source, multiplied by the attempt number.
@@ -515,26 +521,12 @@ def enrich_low_quality(
 ) -> list[ScrapeItem]:
     """Enrich items below the quality threshold by visiting detail pages.
 
-    Saves current items to disk, runs enrich_items, then reloads.
-
-    ``enrich_items`` only ever reads and writes the canonical ``OUTPUT_FILE``,
-    so enrichment is bound to the canonical path. When this run targets a
-    different ``--output`` (a scratch/partial run), writing our items to the
-    canonical file first would clobber production data — so enrichment is
-    skipped for scratch runs instead.
+    Saves current items to the selected output path, enriches that exact file,
+    then reloads it. Candidate enrichment never touches the canonical dataset.
     """
     output_path = target_path or OUTPUT_FILE
-    if output_path.resolve() != OUTPUT_FILE.resolve():
-        logging.warning(
-            "Skipping enrichment: this run targets %s but the enricher only "
-            "operates on the canonical dataset %s. Re-run without --output to "
-            "enrich, or use a scratch run for a raw listing pass.",
-            output_path,
-            OUTPUT_FILE,
-        )
-        return items
 
-    # Save current items so enrich can read them
+    # Save current items so the enricher can read the exact candidate path.
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with open(output_path, "w", encoding="utf-8") as f:
         json.dump([item.to_dict() for item in items], f, indent=2, ensure_ascii=False)
@@ -544,7 +536,7 @@ def enrich_low_quality(
 
     try:
         from scripts.scrapers.enrich import enrich_items
-        enrich_items(dry_run=False, threshold=threshold)
+        enrich_items(dry_run=False, threshold=threshold, data_path=output_path)
     except Exception as e:
         logging.error(f"Enrichment failed: {e}")
 
@@ -612,7 +604,9 @@ def main():
     parser.add_argument("--validate", action="store_true", help="Validate existing JSON only")
 
     # General
-    parser.add_argument("--output", type=str, default=str(OUTPUT_FILE), help="Output JSON path")
+    parser.add_argument("--output", type=str, default=str(CANDIDATE_FILE), help="Output candidate JSON path (default: data/candidates/scraped_opportunities.json)")
+    parser.add_argument("--preserve-history", action=argparse.BooleanOptionalAction, default=True, help="Merge with the last published dataset to preserve first/last-seen history (default: enabled)")
+    parser.add_argument("--health-output", type=str, default=None, help="Optional source-health JSON path (useful for candidate runs)")
     parser.add_argument("--verbose", "-v", action="store_true", help="Verbose logging")
     args = parser.parse_args()
 
@@ -625,22 +619,13 @@ def main():
     output_path = Path(args.output)
     pipeline_start = time.time()
 
-    # ── Refuse to clobber the canonical dataset with a partial run ──
-    # A single-source (or single-flag) run produces a subset of the catalog;
-    # writing it to the canonical path silently destroys every other source's
-    # items. Require an explicit --output for any partial run.
-    partial_run = bool(
-        args.source or args.devfolio or args.devpost or args.unstop
-        or args.hackerearth or args.internshala
-    )
-    if partial_run and output_path.resolve() == OUTPUT_FILE.resolve():
+    # Scrapers are candidate producers only. The canonical file is promoted
+    # after validation and regression gates by the publication workflow.
+    if output_path.resolve() == OUTPUT_FILE.resolve():
         logging.error(
-            "Refusing to write a partial run to the canonical dataset:\n"
-            f"  output path: {output_path}\n"
-            "A single-source run would replace all other sources' items.\n"
-            "Pass an explicit --output, e.g.:\n"
-            f"  python scripts/scrapers/run_all.py --source {args.source or '<flag>'} "
-            "--output data/_scratch.json"
+            "Refusing to write directly to the canonical dataset. "
+            "Write a candidate under data/candidates/ and promote it only "
+            "after Node validation and the Python regression gate pass."
         )
         sys.exit(2)
 
@@ -782,11 +767,11 @@ def main():
 
     # ── Merge with previous data (preserve history) ─────────────────
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    previous_path = OUTPUT_FILE if output_path.resolve() == OUTPUT_FILE.resolve() else None
+    previous_path = OUTPUT_FILE if args.preserve_history else None
     if previous_path is not None:
         all_items = merge_with_previous(all_items, previous_path, now_iso)
     else:
-        # Scratch runs must not inherit history; still stamp the new records.
+        # Scratch runs without --preserve-history do not inherit history.
         for item in all_items:
             item.first_seen = item.first_seen or now_iso
             item.last_seen = now_iso
@@ -824,46 +809,16 @@ def main():
 
     logging.info(f"\nSaved {len(valid_items)} items to {output_path}")
 
-    # ── Geocode locations (OpenStreetMap) ──────────────────────────
-    # Writes public/data/locations.json so the frontend can sort by true
-    # distance. Only a canonical run may rewrite it — a scratch `--output`
-    # run must not clobber the published coordinates (same rule as the
-    # health file below). Skipped by --quick, which must stay fast.
-    if output_path.resolve() == OUTPUT_FILE.resolve() and not args.quick:
-        try:
-            from scripts.scrapers.geocode import (
-                geocode_dataset,
-                load_cache,
-                save_cache,
-                write_locations_file,
-            )
-
-            cache = load_cache()
-            resolved = geocode_dataset(output_data, cache)
-            save_cache(cache)
-            path = write_locations_file(resolved)
-            logging.info(f"Wrote {len(resolved)} location(s) to {path}")
-        except Exception as exc:  # never let geocoding break a publish
-            logging.warning(f"Geocoding skipped: {exc}")
-
-    # ── Summary ────────────────────────────────────────────────────
-    by_source: dict[str, int] = {}
-    by_type: dict[str, int] = {}
-    for item in valid_items:
-        by_source[item.source] = by_source.get(item.source, 0) + 1
-        by_type[item.type] = by_type.get(item.type, 0) + 1
-
-    logging.info("\nBy source:")
-    for src, count in sorted(by_source.items()):
-        logging.info(f"  {src}: {count}")
-    logging.info("\nBy type:")
-    for t, count in sorted(by_type.items()):
-        logging.info(f"  {t}: {count}")
+    # Location sidecar is refreshed only after the publisher succeeds via
+    # scripts/geocode_published.py; candidate runs never alter public locations.
 
     # ── Source-health report (committed by CI) ─────────────────────
-    # Only a run that produced the canonical dataset may rewrite the tracked
-    # health file; a scratch `--output` run must not clobber it.
-    if output_path.resolve() == OUTPUT_FILE.resolve():
+    # Candidate runs write their own health report so the regression gate
+    # never consumes a stale report from a previous published scrape.
+    health_path = Path(args.health_output) if args.health_output else (
+        CANDIDATE_HEALTH_FILE if output_path.resolve() == CANDIDATE_FILE.resolve() else None
+    )
+    if health_path is not None:
         health = {
             "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "total_items": len(valid_items),
@@ -877,10 +832,10 @@ def main():
                 for name, st in sorted(source_status.items())
             },
         }
-        HEALTH_FILE.parent.mkdir(parents=True, exist_ok=True)
-        with open(HEALTH_FILE, "w", encoding="utf-8") as f:
+        health_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(health_path, "w", encoding="utf-8") as f:
             json.dump(health, f, indent=2, ensure_ascii=False)
-        logging.info(f"\nWrote source health for {len(source_status)} sources to {HEALTH_FILE}")
+        logging.info(f"\nWrote source health for {len(source_status)} sources to {health_path}")
 
     # Quality summary
     print_quality_summary(valid_items)
