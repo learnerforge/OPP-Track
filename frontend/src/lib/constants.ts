@@ -7,6 +7,7 @@ export const TYPE_OPTIONS: readonly OpportunityType[] = [
   'Competition',
   'Scholarship',
   'Fellowship',
+  'Event',
 ] as const;
 
 export const STATUS_OPTIONS: readonly OpportunityStatus[] = [
