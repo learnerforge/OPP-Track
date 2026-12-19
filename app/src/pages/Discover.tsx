@@ -122,6 +122,8 @@ export default function Discover() {
 
   const count = catalog?.total ?? 0;
   const totalPages = catalog?.total_pages ?? 1;
+  const snapshotTime = manifest?.generated_at ? Date.parse(manifest.generated_at) : Number.NaN;
+  const snapshotIsStale = Number.isFinite(snapshotTime) && Date.now() - snapshotTime > 7 * 24 * 60 * 60 * 1000;
 
   return (
     <>
@@ -161,9 +163,16 @@ export default function Discover() {
               </div>
             </div>
             {manifest?.generated_at && (
-              <p className="mt-5 text-xs text-ink-faint">
-                Catalogue snapshot: {formatDate(manifest.generated_at)}
-              </p>
+              <div className="mt-5">
+                <p className="text-xs text-ink-faint">
+                  Catalogue snapshot: {formatDate(manifest.generated_at)}
+                </p>
+                {snapshotIsStale && (
+                  <p role="status" className="mt-2 inline-flex rounded-md border border-warning/30 bg-warning-soft px-3 py-2 text-xs text-warning">
+                    This catalogue snapshot is more than 7 days old. Confirm dates and registration status on the source page before acting.
+                  </p>
+                )}
+              </div>
             )}
           </div>
         </section>
