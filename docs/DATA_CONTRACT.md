@@ -1,4 +1,4 @@
-# Data Contract — OPP-Track
+# Data Contract — OPP-Track (legacy v1)\n\n> **Version note:** This file documents the legacy v1 flat-record contract. The new normalized discovery contract is v2 in `docs/OPPORTUNITY_DATA_CONTRACT_V2.md` and `contracts/opportunity.schema.json`. Do not extend v1 by overloading `type`; migrate records explicitly. V1 ingestion now recognizes Scholarship, Fellowship and Event in addition to the original four categories, while v2 separates category, format and topic.
 
 > Distilled from `fullstack.md` §11.2 (the data contract), §11.3 (protection
 > controls **#1, #3, #8, #9**), §14.2 (target layout) and §14.3 (ownership).
