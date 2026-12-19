@@ -15,7 +15,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from scripts.opportunity_taxonomy import normalize_category, normalize_topics
-from scripts.scrapers.base import infer_location_mode
+from scripts.scrapers.base import infer_location_mode, normalize_link
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_INPUT = ROOT / "data" / "scraped_opportunities.json"
@@ -26,8 +26,11 @@ KNOWN_COUNTRIES = {"india", "usa", "united states", "canada", "uk", "united king
 def valid_http_url(value: object) -> bool:
     if not isinstance(value, str):
         return False
-    parsed = urlparse(value.strip())
-    return parsed.scheme in {"http", "https"} and bool(parsed.netloc)
+    try:
+        parsed = urlparse(value.strip())
+        return parsed.scheme in {"http", "https"} and bool(parsed.netloc)
+    except ValueError:
+        return False
 
 def valid_date(value: object) -> str | None:
     if not isinstance(value, str) or not value.strip():
@@ -55,6 +58,8 @@ def normalize_mode(record: dict, location_text: str) -> str:
         }
         if key in aliases:
             return aliases[key]
+    if location_text.strip().casefold() in {"various", "various (us)", "unknown", "n/a"}:
+        return "Unknown"
     inferred = infer_location_mode(location_text)
     return {"online": "Online", "offline": "InPerson", "hybrid": "Hybrid"}.get(inferred, "Unknown")
 
@@ -101,6 +106,23 @@ def migrate_record(record: object, index: int) -> tuple[dict | None, dict | None
     source_name = record.get("source")
     if not isinstance(source_name, str) or not source_name.strip():
         reasons.append("source name is missing")
+
+    title_key = title.strip().casefold() if isinstance(title, str) else ""
+    source_key = source_name.strip().casefold() if isinstance(source_name, str) else ""
+    link_key = str(link).casefold() if isinstance(link, str) else ""
+    if title_key in {"skip to content", "your privacy choices", "frequently asked questions", "faq", "faqs"}:
+        reasons.append("navigation or FAQ content is not an opportunity")
+    if source_key == "nasa internships" and ("?" in title_key or "frequently asked" in title_key):
+        reasons.append("NASA FAQ/help content is not an internship opportunity")
+    if source_key == "mitacs" and title_key.removeprefix("[mitacs] ").strip() in {
+        "program details", "funding", "eligibility", "how to apply",
+        "program administration", "responsibilities", "faqs",
+    }:
+        reasons.append("Mitacs information-page section is not a distinct opportunity")
+    if source_key == "simplifyjobs" and ("readme-inactive" in link_key or "readme.md" in link_key):
+        reasons.append("SimplifyJobs index/closed-role README is not a direct opportunity listing")
+    if source_key == "handshake" and any(term in title_key for term in ("skip to content", "privacy choices")):
+        reasons.append("Handshake navigation/footer content is not an opportunity")
 
     deadline_raw = record.get("deadline")
     application_deadline = valid_date(deadline_raw)
@@ -234,12 +256,24 @@ def main() -> int:
     migrated: list[dict] = []
     review: list[dict] = []
     seen_ids: set[str] = set()
+    seen_links: set[str] = set()
     for index, row in enumerate(legacy):
         record, rejected = migrate_record(row, index)
         if rejected:
             review.append(rejected)
             continue
         assert record is not None
+        link_key = normalize_link(record["urls"]["canonical"])
+        if link_key in seen_links:
+            review.append({
+                "index": index,
+                "legacy_id": record["id"],
+                "title": record["title"],
+                "reasons": ["canonical URL is shared by multiple legacy records; review identity before publication"],
+                "original": row,
+            })
+            continue
+        seen_links.add(link_key)
         if record["id"] in seen_ids:
             review.append({
                 "index": index,
