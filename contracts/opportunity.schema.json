@@ -79,7 +79,7 @@
       "required": ["mode", "venue", "city", "state", "country", "latitude", "longitude"],
       "properties": {
         "mode": { "enum": ["InPerson", "Online", "Hybrid", "Unknown"] },
-        "venue": { "type": ["string", "null"], "maxLength": 240 },
+        "venue": { "type": ["string", "null"], "maxLength": 800 },
         "city": { "type": ["string", "null"], "maxLength": 100 },
         "state": { "type": ["string", "null"], "maxLength": 100 },
         "country": { "type": ["string", "null"], "maxLength": 100 },
