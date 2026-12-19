@@ -54,6 +54,8 @@ npm run promote:data        # atomically promote the approved candidate
 npm run publish:data        # manifest, checksum, immutable snapshot and seed
 npm run geocode:published   # update location sidecar after publication
 npm run verify:all          # typecheck, builds/tests, data and Python gates
+npm run migrate:v2          # create an unpublished v2 migration candidate
+npm run validate:v2         # validate the v2 candidate against its schema
 ```
 
 **Never bypass the candidate gates** or manually overwrite the canonical catalogue. Failed candidates remain unpublished. The previous approved snapshot remains the rollback point. See `docs/SCRAPING_WORKFLOW.md` and `docs/ENGINE.md` for the operational runbook.
