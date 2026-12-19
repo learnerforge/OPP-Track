@@ -65,10 +65,10 @@
       "additionalProperties": false,
       "required": ["start_at", "end_at", "registration_opens_at", "application_deadline", "deadline_type", "timezone"],
       "properties": {
-        "start_at": { "type": ["string", "null"], "format": "date-time" },
-        "end_at": { "type": ["string", "null"], "format": "date-time" },
-        "registration_opens_at": { "type": ["string", "null"], "format": "date-time" },
-        "application_deadline": { "type": ["string", "null"], "format": "date-time" },
+        "start_at": { "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "string", "format": "date" }, { "type": "null" }] },
+        "end_at": { "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "string", "format": "date" }, { "type": "null" }] },
+        "registration_opens_at": { "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "string", "format": "date" }, { "type": "null" }] },
+        "application_deadline": { "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "string", "format": "date" }, { "type": "null" }] },
         "deadline_type": { "enum": ["Fixed", "Rolling", "NotAnnounced", "NotApplicable"] },
         "timezone": { "type": ["string", "null"], "maxLength": 64 }
       }
@@ -116,9 +116,9 @@
       "required": ["status", "first_seen_at", "last_seen_at", "last_verified_at", "method", "confidence", "notes"],
       "properties": {
         "status": { "enum": ["Verified", "PartiallyVerified", "Unverified", "NeedsReview"] },
-        "first_seen_at": { "type": "string", "format": "date-time" },
-        "last_seen_at": { "type": "string", "format": "date-time" },
-        "last_verified_at": { "type": ["string", "null"], "format": "date-time" },
+        "first_seen_at": { "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "string", "format": "date" }] },
+        "last_seen_at": { "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "string", "format": "date" }, { "type": "null" }] },
+        "last_verified_at": { "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "string", "format": "date" }, { "type": "null" }] },
         "method": { "enum": ["official_page", "official_registration", "trusted_partner", "aggregator", "manual", "unknown"] },
         "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
         "notes": { "type": "array", "items": { "type": "string", "maxLength": 240 }, "maxItems": 20 }
