@@ -24,7 +24,7 @@ LEGACY_SEED_TYPES = {"Hackathon", "Internship", "Certification", "Competition"}
 
 
 def unsupported_legacy_types(records: list[dict]) -> list[str]:
-    return sorted({str(record.get("type", "")) for record in records if record.get("type") not in LEGACY_SEED_TYPES})
+    return sorted({str(record.get("type", "")) for record in records if isinstance(record, dict) and record.get("type") not in LEGACY_SEED_TYPES})
 
 
 def atomic_copy(source: Path, destination: Path) -> None:
