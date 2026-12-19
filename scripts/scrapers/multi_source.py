@@ -162,6 +162,8 @@ _TYPE_MAP: dict[str, str] = {
     "hackathon": "Hackathon",
     "internship": "Internship",
     "certification": "Certification",
+    "competition": "Competition",
+    "contest": "Competition",
     "scholarship": "Scholarship",
     "fellowship": "Fellowship",
     "event": "Event",
