@@ -6,7 +6,8 @@ import type { OpportunityRecord } from './types.js';
  * The scraped dataset is read-only JSON in the repo — the pipeline overwrites
  * it every 8 hours. User edits therefore live *beside* it, keyed by the
  * opportunity's stable identity, and are merged over the catalog at read time.
- * A published scrape never destroys them, which is the whole point.
+ * A published scrape never destroys them. This document is private and is only
+ * returned to a caller with a valid server-side session.
  *
  * Storage shape (one blob, `edits/catalog-edits.json`):
  *
@@ -18,10 +19,8 @@ import type { OpportunityRecord } from './types.js';
  *     }
  *   }
  *
- * Access is via `@vercel/blob` using the `BLOB_READ_WRITE_TOKEN` environment
- * variable (set in Vercel, never committed). When the token is absent the
- * module degrades to an empty, non-writable store so local dev and any
- * deployment without Blob configured still serves the catalog correctly.
+ * Access is via a private Vercel Blob store. Vercel OIDC is preferred; a
+ * server-only `BLOB_READ_WRITE_TOKEN` is supported for non-Vercel environments.
  */
 
 export const EDITS_BLOB_PATH = 'edits/catalog-edits.json';
@@ -63,9 +62,19 @@ export class EditsError extends Error {
   }
 }
 
+export class EditsConflictError extends EditsError {
+  constructor() {
+    super('The edit document changed during this save. Refresh and retry.', 'edit_conflict');
+    this.name = 'EditsConflictError';
+  }
+}
+
 /** True when Blob credentials are configured for this deployment. */
 export function blobConfigured(): boolean {
-  return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+  return Boolean(
+    process.env.BLOB_READ_WRITE_TOKEN ||
+    (process.env.BLOB_STORE_ID && process.env.VERCEL_OIDC_TOKEN),
+  );
 }
 
 const EMPTY: EditDocument = { version: 1, updated_at: '', edits: {} };
@@ -91,16 +100,14 @@ export async function loadEdits(): Promise<EditDocument> {
   if (!blobConfigured()) return EMPTY;
 
   try {
-    const { list } = await import('@vercel/blob');
-    const { blobs } = await list({ prefix: EDITS_BLOB_PATH, limit: 1 });
-    const match = blobs.find((b) => b.pathname === EDITS_BLOB_PATH);
-    if (!match) {
+    const { get } = await import('@vercel/blob');
+    const blob = await get(EDITS_BLOB_PATH, { access: 'private', useCache: false });
+    if (!blob) {
       cache = { doc: EMPTY, at: Date.now() };
       return EMPTY;
     }
-    const res = await fetch(match.url, { cache: 'no-store' });
-    if (!res.ok) throw new EditsError(`blob fetch failed (${res.status})`);
-    const parsed = (await res.json()) as Partial<EditDocument>;
+    if (blob.statusCode !== 200 || !blob.stream) throw new EditsError('private blob read failed');
+    const parsed = JSON.parse(await new Response(blob.stream).text()) as Partial<EditDocument>;
     const doc: EditDocument = {
       version: typeof parsed.version === 'number' ? parsed.version : 1,
       updated_at: typeof parsed.updated_at === 'string' ? parsed.updated_at : '',
@@ -123,31 +130,36 @@ export async function loadEdits(): Promise<EditDocument> {
  * Read endpoints may degrade to an empty overlay during a Blob outage. A save
  * must not: writing that empty overlay back would erase all prior edits.
  */
-async function loadEditsForWrite(): Promise<EditDocument> {
+type WriteBaseline = { doc: EditDocument; etag: string | null };
+
+/**
+ * Read the latest private document and its ETag for a conditional write.
+ * A save must not degrade to an empty overlay during a Blob outage.
+ */
+async function loadEditsForWrite(): Promise<WriteBaseline> {
   if (!blobConfigured()) {
-    throw new EditsError(
-      'Edit storage is not configured (BLOB_READ_WRITE_TOKEN is unset).',
-      'edits_not_configured',
-    );
+    throw new EditsError('Private edit storage is not configured.', 'edits_not_configured');
   }
 
   try {
-    const { list } = await import('@vercel/blob');
-    const { blobs } = await list({ prefix: EDITS_BLOB_PATH, limit: 1 });
-    const match = blobs.find((b) => b.pathname === EDITS_BLOB_PATH);
-    if (!match) return EMPTY;
-    const res = await fetch(match.url, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`blob fetch failed (${res.status})`);
-    const parsed = (await res.json()) as Partial<EditDocument>;
+    const { get } = await import('@vercel/blob');
+    const blob = await get(EDITS_BLOB_PATH, { access: 'private', useCache: false });
+    if (!blob) return { doc: EMPTY, etag: null };
+    if (blob.statusCode !== 200 || !blob.stream) throw new Error('private blob read failed');
+    const parsed = JSON.parse(await new Response(blob.stream).text()) as Partial<EditDocument>;
     if (parsed.edits !== undefined && (!parsed.edits || typeof parsed.edits !== 'object')) {
       throw new Error('blob document has an invalid edits field');
     }
     return {
-      version: typeof parsed.version === 'number' ? parsed.version : 1,
-      updated_at: typeof parsed.updated_at === 'string' ? parsed.updated_at : '',
-      edits: (parsed.edits as Record<string, StoredEdit> | undefined) ?? {},
+      doc: {
+        version: typeof parsed.version === 'number' ? parsed.version : 1,
+        updated_at: typeof parsed.updated_at === 'string' ? parsed.updated_at : '',
+        edits: (parsed.edits as Record<string, StoredEdit> | undefined) ?? {},
+      },
+      etag: blob.blob.etag,
     };
   } catch (err) {
+    if (err instanceof EditsError) throw err;
     throw new EditsError(
       `Could not read existing edits before saving: ${String((err as Error)?.message ?? err)}`,
     );
@@ -155,12 +167,8 @@ async function loadEditsForWrite(): Promise<EditDocument> {
 }
 
 /**
- * Persist a single edit and return the full updated document.
- *
- * Read-modify-write against one blob. Two simultaneous editors can therefore
- * lose one update; for a single-admin tool that is an acceptable trade-off
- * against the cost of a real transactional store, and it is called out here so
- * the limitation is explicit rather than discovered later.
+ * Persist one edit using an ETag compare-and-swap. Concurrent writers cannot
+ * silently overwrite one another; a stale write returns an explicit conflict.
  */
 export async function saveEdit(
   id: string,
@@ -168,14 +176,12 @@ export async function saveEdit(
   updatedBy: string,
 ): Promise<EditDocument> {
   if (!blobConfigured()) {
-    throw new EditsError(
-      'Edit storage is not configured (BLOB_READ_WRITE_TOKEN is unset).',
-      'edits_not_configured',
-    );
+    throw new EditsError('Private edit storage is not configured.', 'edits_not_configured');
   }
 
   const { put } = await import('@vercel/blob');
-  const current = await loadEditsForWrite();
+  const baseline = await loadEditsForWrite();
+  const current = baseline.doc;
   const now = new Date().toISOString();
 
   const next: EditDocument = {
@@ -191,12 +197,21 @@ export async function saveEdit(
     },
   };
 
-  await put(EDITS_BLOB_PATH, JSON.stringify(next, null, 2), {
-    access: 'public',
-    contentType: 'application/json',
-    addRandomSuffix: false,
-    allowOverwrite: true,
-  });
+  try {
+    await put(EDITS_BLOB_PATH, JSON.stringify(next, null, 2), {
+      access: 'private',
+      contentType: 'application/json',
+      addRandomSuffix: false,
+      allowOverwrite: baseline.etag !== null,
+      ...(baseline.etag ? { ifMatch: baseline.etag } : {}),
+    });
+  } catch (error) {
+    const candidate = error as { name?: string; statusCode?: number };
+    if (candidate.name === 'BlobPreconditionFailedError' || candidate.statusCode === 412) {
+      throw new EditsConflictError();
+    }
+    throw error;
+  }
 
   cache = { doc: next, at: Date.now() };
   return next;
@@ -213,7 +228,7 @@ export function applyEdit<T extends OpportunityRecord>(
   edit: StoredEdit | undefined,
 ): T {
   if (!edit || !edit.fields) return item;
-  const merged: OpportunityRecord = { ...item };
+  const merged: Record<string, unknown> = { ...item };
   for (const field of EDITABLE_FIELDS) {
     const value = edit.fields[field];
     if (typeof value === 'string') merged[field] = value;
@@ -231,9 +246,9 @@ export function recordId(item: OpportunityRecord): string {
 /**
  * Apply every stored edit over a list of records.
  *
- * Used by the read endpoints so an edit is visible everywhere the catalog is
- * served, not only inside the edit UI. Returns the original array untouched
- * (same references) when there are no edits at all.
+ * Use only when building an authenticated response. Public catalogue endpoints
+ * must never merge this private document into their responses. Returns the
+ * original array untouched when there are no edits at all.
  */
 export function applyEdits<T extends OpportunityRecord>(
   items: T[],
