@@ -19,8 +19,9 @@ export default function App() {
     <Routes path={path}>
       <Route path="/" element={<Index />} />
       <Route path="/discover" element={<Discover />} />
+      <Route path="/events" element={<Discover />} />
       <Route path="/login" element={<Login />} />
-      <Route path="/events" element={<Events />} />
+      <Route path="/manage" element={<Events />} />
       <Route path="*" element={<Index />} />
     </Routes>
   );
