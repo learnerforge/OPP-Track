@@ -927,7 +927,7 @@
       "id": "daad_rise",
       "name": "DAAD RISE",
       "url": "https://www.daad.de/en/study-and-research-in-germany/scholarships/daad-scholarships/",
-      "type": "fellowship",
+      "type": "internship",
       "category": "government",
       "scrape_method": "httpx",
       "selectors": {
@@ -951,7 +951,7 @@
       "id": "mitacs",
       "name": "Mitacs",
       "url": "https://www.mitacs.ca/en/programs/globalink",
-      "type": "fellowship",
+      "type": "internship",
       "category": "government",
       "scrape_method": "httpx",
       "selectors": {
