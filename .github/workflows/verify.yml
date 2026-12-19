@@ -125,3 +125,8 @@ jobs:
       - name: Catalogue storage budget
         if: always()
         run: npm run storage:report
+
+      - name: V1 to v2 migration dry validation
+        run: |
+          npm run migrate:v2
+          npm run validate:v2
