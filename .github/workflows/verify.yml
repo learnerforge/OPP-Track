@@ -121,3 +121,7 @@ jobs:
             exit 1
           fi
           npm run verify:data-integrity
+
+      - name: Catalogue storage budget
+        if: always()
+        run: npm run storage:report
