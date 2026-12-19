@@ -17,7 +17,7 @@ export default function Login() {
     const ok = await login(username, password);
     setBusy(false);
     if (ok) {
-      navigate("/events");
+      navigate("/manage");
     } else {
       setError("Invalid username or password.");
     }
