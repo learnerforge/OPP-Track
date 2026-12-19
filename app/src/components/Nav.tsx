@@ -29,8 +29,7 @@ export default function Nav() {
               </button>
               <button
                 onClick={() => {
-                  logout();
-                  navigate("/");
+                  void logout().finally(() => navigate("/"));
                 }}
                 className="rounded-md border border-rule-strong px-3 py-1.5 text-ink-soft hover:bg-paper"
               >
