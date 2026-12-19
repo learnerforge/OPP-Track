@@ -1,210 +1,135 @@
-# ENGINE — runbook for the scheduled data engine (milestone E5)
+# Engineering operations runbook
 
-Operational reference for the three GitHub Actions workflows in
-`.github/workflows/`, the publish/restore procedures, and the `src/` freeze.
-Sources of record: `fullstack.md` §6.3, §11.6, §14.1. Everything below describes
-what these files do today — nothing aspirational.
+**Last reviewed:** 2026-12-18  
+**Runtimes:** Node.js 26.15.1, Python 3.13  
+**Canonical publisher:** `scripts/publish_dataset.py`
 
----
+## 1. GitHub Actions workflows
 
-## 1. What runs, and when
+| Workflow | Trigger | Purpose |
+|---|---|---|
+| `verify.yml` | push, pull request, manual | Freeze check, root/app/API type checks, tests, builds, data validation, Python syntax/tests, sanity gate, published-data integrity |
+| `scrape-full.yml` | every 8 hours at 00:00/08:00/16:00 UTC + manual | Full scrape, candidate enrichment, validation, regression gate, guarded publish, post-publish geocoding |
+| `scrape-quick.yml` | manual only | Faster scrape without enrichment/geocoding, using the same candidate and publish gates |
 
-| Workflow | Trigger | Scrape command | Timeout |
-|---|---|---|---|
-| `verify.yml` | `push`, `pull_request`, `workflow_dispatch` | — (freeze check + typecheck + test + build + validate + Python tests) | 15 min |
-| `scrape-full.yml` | `schedule: "0 */8 * * *"` (**00:00 / 08:00 / 16:00 UTC** = 05:30 / 13:30 / 21:30 IST, decided 2026-10-19) + manual | `run_all.py --multi --detailed --enrich --validate` | 120 min |
-| `scrape-quick.yml` | `workflow_dispatch` **only** (no schedule) | `run_all.py --multi --validate` | 30 min |
+Both scrape workflows share the `data-publish` concurrency group with `cancel-in-progress: false`. They cannot publish concurrently. Their GitHub token has only the permissions required to commit published files and update the single data-pipeline alert issue.
 
-Shared guard rails on both scrape workflows:
+## 2. Candidate-first publication — critical invariant
 
-- `concurrency: {group: data-publish, cancel-in-progress: false}` — the two can
-  never overlap, so there is exactly **one writer** at any time.
-- `env: TZ: UTC` — all date handling on the runner is UTC.
-- `permissions: contents: write` (commit/push) **+ `issues: write`** (the single
-  failure alert — GitHub grants the token no issue access otherwise, and the
-  no-secrets rule rules out alternatives).
-- Caches: pip (`requirements.txt`), npm (`package-lock.json`), and
-  `~/.cache/ms-playwright` (browser binaries, keyed on `requirements.txt`).
+**A scrape must never replace the last approved catalogue until every gate passes.**
 
-`verify.yml` details: checkout with `fetch-depth: 0` (the freeze checker needs
-merge-base history), Node pinned from `.nvmrc` (22.22.3), Python 3.13 with pip
-cache, then in order: `npm ci` → `scripts/check_freeze.py` → `npm run typecheck`
-→ `npm test` → `npm run build` → `npm run validate` → Python unittest discovery
-→ `scripts/sanity_gate.py --current … --allow-init` (best-effort,
-`continue-on-error: true` until the E2 CLI is confirmed — delete that flag to
-make it blocking). The freeze check compares `--base origin/<base_ref>` on pull
-requests and `--base <push-before-SHA>` on pushes; other events use the default
-`origin/main` with an in-script fallback chain.
+The workflows use this sequence:
 
-Schedules only fire from the repository's **default branch** (`master`). GitHub
-also disables scheduled workflows after ~60 days without repository activity —
-re-enable under the workflow's "..." menu if the schedule goes quiet.
+1. Scrape into ignored `data/candidates/scraped_opportunities.json`.
+2. Merge history from the last approved `data/scraped_opportunities.json` using `--preserve-history`.
+3. Write per-run source health to `data/candidates/scraper_health.json`.
+4. Run Node validation against the candidate.
+5. Run the Python sanity/regression gate against the candidate and its candidate health report.
+6. Only after both gates pass, copy the candidate to `data/scraped_opportunities.json` and promote its health report.
+7. Run `scripts/publish_dataset.py --with-seeds`, which independently revalidates and reruns the regression gate before writing the manifest and public immutable snapshot.
+8. On the full workflow, refresh the public location sidecar only after publication succeeds.
+9. Commit only the approved canonical dataset, manifest, reports, health, public snapshots, location cache, and generated seed file.
+10. Upload the candidate and reports as workflow artifacts (90-day retention).
 
-### ⚠️ Actions-minutes budget — OPEN DECISION
+If scraping, validation, the regression gate, publishing, or post-publish work fails, the bot commit step does not run. The last approved catalogue remains unchanged. Failed candidate data is available as a workflow artifact and is not committed.
 
-| | |
-|---|---|
-| Chosen cadence costs | 3 full runs/day × ~75 min ≈ **6,800 Actions min/month** |
-| Repo is **private** → free tier | **2,000 min/month** |
-| Options (§11.6) | **(i)** make the repo **public** at deploy (recommended anyway for a public catalog, unlimited minutes) · **(ii)** pay for a larger plan · **(iii)** degrade to every-8-h *quick* + *weekly full* (~1,400 min/month) |
-| If nothing changes | the quota is hit mid-month, remaining runs **queue**, and the E8 freshness watchdog fires — that is the intended alarm |
+The `data/candidates/` directory is git-ignored by design. Do not add it to the bot commit allow-list.
 
-This must be settled before E5 goes live; until then, treat scheduled-run
-failures with a `cancel`/`queued` status as the budget, not as pipeline breakage.
+## 3. Running a candidate locally
 
----
+Install dependencies first:
 
-## 2. The publish sequence (what `scrape-full.yml` / `scrape-quick.yml` do)
-
-Both workflows run the identical guarded sequence (only the scrape flags and
-timeout differ):
-
-1. `pip install -r requirements.txt` → cached Chromium via
-   `python -m patchright install --with-deps chromium` **and**
-   `python -m playwright install --with-deps chromium` (scrapling's
-   `StealthyFetcher` drives **patchright**; the two pin different chromium
-   revisions, so both are installed into the shared ms-playwright cache).
-2. Scrape → writes `data/scraped_opportunities.json` (atomic).
-3. `npm run validate` — publish gate; **fail = stop, nothing is published.**
-4. `python scripts/sanity_gate.py --current data/scraped_opportunities.json
-   --previous data/manifest.json` — regression gate (±20 % totals, per-source
-   bounds); fail = stop.
-5. `python scripts/publish_dataset.py --with-seeds` — manifest + `sha256`,
-   `public/data/` copy, seed regeneration (the only allowed write to
-   `src/lib/storage.ts`), backup rotation, publish report.
-6. **Commit, only if there is something to commit:** skipped entirely when
-   `git status --porcelain` is empty *or* when the explicit file set
-   (`data/scraped_opportunities.json data/manifest.json data/scraper_health.json
-   data/reports public/data src/lib/storage.ts`) has no diff. Identity:
-   `github-actions[bot]`; message:
-   `data: publish <sha8> (<count> items) [skip ci]`. Push is retried up to
-   3× with `git pull --rebase` (single-writer discipline).
-7. Upload artifacts: raw JSON + `data/reports/`, `retention-days: 90`,
-   named `dataset-<run number>`.
-8. `curl -fsS "$PROD_URL/api/health"` — only when the repository variable
-   `PROD_URL` is set (Settings → Secrets and variables → Actions → Variables);
-   the step is skipped otherwise. An HTTP failure fails the job.
-9. On job failure **only**: one issue titled **`data-pipeline-alert`** is
-   created — or, if one is already open, the run URL is commented onto it.
-   Never more than one open alert issue.
-
-A `[skip ci]` marker keeps Actions from re-running on the bot commit.
-**Watch-out:** Vercel's Git integration also honours `[skip ci]` (it can skip
-the rebuild the stage-1 freshness model depends on) — confirm on first publish
-that the data commit still triggers a Vercel deployment; if it does not, drop
-the marker (GITHUB_TOKEN pushes already do not re-trigger Actions workflows).
-
----
-
-## 3. Running the pipeline locally (Windows)
-
-Prerequisites: Python 3.13 (`python --version` → 3.13.x), Node 22.22.3
-(`nvm use` reads `.nvmrc`), git.
-
-```bat
-:: one-time setup
-pip install -r requirements.txt
-python -m patchright install chromium
-python -m playwright install chromium
+```bash
 npm ci
-
-:: full pass (same flags as scrape-full)
-python scripts/scrapers/run_all.py --multi --detailed --enrich --validate
-npm run validate
-
-:: publish half (E2/E3 scripts; present after those milestones land)
-python scripts/sanity_gate.py --current data/scraped_opportunities.json --previous data/manifest.json
-python scripts/publish_dataset.py --with-seeds
+python -m pip install -r requirements.txt
 ```
 
-`npm ci` and `npm run build` need the committed `package.json` /
-`package-lock.json` to be in sync — if `npm ci` fails locally, fix the
-lockfile before blaming the pipeline.
+Run a full candidate pass without touching the canonical dataset:
 
-## 4. Manual quick pass
+```bash
+python scripts/scrapers/run_all.py --multi --detailed \
+  --preserve-history \
+  --output data/candidates/scraped_opportunities.json \
+  --health-output data/candidates/scraper_health.json
+```
 
-- **Via Actions (preferred):** repo → *Actions* → *scrape-quick* → *Run
-  workflow* → branch `master`. 10–20 min, publishes exactly like the scheduled
-  run. This is the recovery tool when one source went stale — the first run
-  after enabling workflows should be this (§11.8 step 3).
-- **Locally:** `python scripts/scrapers/run_all.py --multi --validate`, then the
-  publish half from §3.
+Validate and compare it to the last published manifest:
 
----
+```bash
+node scripts/validate-data.mjs data/candidates/scraped_opportunities.json
+python scripts/sanity_gate.py \
+  --current data/candidates/scraped_opportunities.json \
+  --previous data/manifest.json \
+  --health data/candidates/scraper_health.json
+```
 
-## 5. Verifying integrity
+Only if both commands pass, promote and publish:
 
-| Check | How |
+```bash
+npm run promote:data -- --candidate data/candidates/scraped_opportunities.json --health data/candidates/scraper_health.json
+python scripts/publish_dataset.py --with-seeds
+python scripts/geocode_published.py
+```
+
+Do not use `--skip-validator` or `--skip-gate` in CI or for a production publish. Do not manually edit a manifest or public snapshot to force the integrity check green.
+
+## 4. Verification workflow
+
+The verification workflow runs independent checks before the publication integrity check so one failure does not hide another:
+
+1. Install dependencies.
+2. Check the frozen legacy `src/` tree.
+3. Type-check root, deployed app, and API.
+4. Run migration and server-session security tests.
+5. Build root and deployed app.
+6. Run Node data validation.
+7. Compile Python sources and run Python unittest discovery.
+8. Run the Python sanity/regression gate.
+9. Run published-data integrity even if an earlier data gate failed.
+
+`npm run verify:all` is the local aggregate command. It includes all three type checks, tests, both builds, Node validation, Python compile/tests, the sanity gate, and published-data integrity.
+
+## 5. Regression gate policy
+
+The sanity gate is intentionally strict:
+
+- Total item count: within ±20% of the previous manifest.
+- Per-source counts: within ±50%, with small-source noise handled separately.
+- Absolute checks: non-empty array, valid dates/types/links, unique IDs, and non-degenerate type distribution.
+
+Do not relax thresholds just to publish. A large source-level increase must be explained by a source-specific diff, valid official listings, correct classification, no duplicate records, and acceptable freshness. A blocked source is a transport problem, not permission to accept arbitrary growth.
+
+## 6. Published-data integrity
+
+The following must all describe the same parsed dataset:
+
+- `data/scraped_opportunities.json`
+- `data/manifest.json`
+- `public/data/manifest.json`
+- The immutable file named by `published_file`
+
+The verifier checks canonical SHA-256, short hash, filename, item count, public manifest equality, and canonical equality with the immutable public snapshot. A mismatch is a release blocker.
+
+## 7. Failure handling
+
+- The scrape workflow uploads the candidate and reports even when a gate fails.
+- The failure rail creates or comments on one `data-pipeline-alert` issue.
+- The alert uses the candidate's own source-health report, not the previous published health report.
+- Investigate source-specific failures and candidate diffs before retrying.
+- Do not push a failed candidate to the canonical data path.
+
+## 8. Authentication and private edit storage
+
+See [SECURITY.md](SECURITY.md) before deploying server-side authentication. The app requires server-side scrypt credential configuration and a private Vercel Blob store. The previous public edit blob must be migrated, deleted, and its old token revoked before the new private-store code is deployed. Enable Vercel Firewall rate limiting for `POST /api/auth/login`.
+
+## 9. Operational commands
+
+| Command | Purpose |
 |---|---|
-| Byte integrity | `sha256` of `data/scraped_opportunities.json` must equal `manifest.json.sha256`: `python -c "import hashlib,pathlib;print(hashlib.sha256(pathlib.Path('data/scraped_opportunities.json').read_bytes()).hexdigest())"` |
-| Live health | `GET <PROD_URL>/api/health` — 200, fresh `age_hours`, `sha8` matching the manifest (E4) |
-| Live manifest | `GET <PROD_URL>/data/manifest.json` — counts sane (E3+) |
-| Idempotence | Re-run publish on unchanged data → no diff → **no commit** (the porcelain guard). A second identical quick run must produce no data commit. |
-| Audit trail | every publish writes `data/reports/publish-*.md`; every run uploads `dataset-<run>` artifacts (90 days) even when it fails |
-| Freeze | `python scripts/check_freeze.py` — see §7 |
-
----
-
-## 6. Restore drill
-
-Goal: a bad publish is undone inside **one** Vercel deploy.
-
-1. **Revert the bad data commit** (history is the restore path, §14.8 item 4):
-   `git log --oneline -10 -- data/scraped_opportunities.json` →
-   `git revert <sha>` → push → Vercel rebuilds with the previous dataset.
-   Confirm with `/api/health` freshness/`sha8`.
-2. **Tag the restored state** so it can't be squashed away anonymously:
-   `git tag -a data-restore-YYYYMMDD && git push origin data-restore-YYYYMMDD`
-   (the *weekly* tags themselves arrive with E8).
-3. **Backup copy:** `data/backups/` holds the rotated copies (7 daily + 8
-   weekly, written by `scripts/rotate_backups.py` once E1 lands). Copy the
-   wanted snapshot over `data/scraped_opportunities.json`, commit, push.
-4. **Release archive:** attach the restored `data/scraped_opportunities.json`
-   (plus manifest) to a GitHub Release (*Releases* → *Draft a new release*,
-   tag `data-restore-YYYYMMDD`) so it survives history maintenance.
-5. Re-run the publish sequence (§2) so manifest, `public/data/` and seeds are
-   regenerated from the restored file — never restore only one of the four
-   views of the data.
-
----
-
-## 7. Alert response — `data-pipeline-alert`
-
-The scrape workflows open **one** issue with that exact title on failure and
-append the run URL on every subsequent failure while it stays open.
-
-1. Open the run URL in the issue body; identify the failed step:
-   - **Scrape step** → per-source errors are in the log; sources fail soft
-     inside the pipeline, so a red scrape step usually means timeout/infra.
-   - **Node validation / sanity gate** → the dataset is *bad*; nothing was
-     published. Read the gate output (which counts regressed, which source
-     collapsed) — this is the "broken scraper publishes a tiny dataset" rail.
-   - **Health poll** → data published but the live URL didn't reflect it:
-     check the Vercel deployment of the data commit (§2 watch-out).
-   - **Commit/push step** → concurrent push won the rebase race or a path set
-     changed; re-run the workflow.
-2. Recover with a **manual `scrape-quick`** run (§4) once the cause is fixed.
-3. Close the issue after a green run — a later failure re-opens by creating a
-   fresh issue (the workflow only comments while one is open).
-
----
-
-## 8. The `src/` freeze (§14.1)
-
-- **Nothing under `src/` changes** except `src/lib/storage.ts`, written only by
-  `scripts/regenerate_seeds.py` (Exception A), and paths allowed by
-  [`docs/FREEZE_ALLOWLIST.md`](FREEZE_ALLOWLIST.md) (Exception B — today: none;
-  the E6 patch lines there are commented out).
-- CI enforces it: `verify.yml` runs `scripts/check_freeze.py` on every
-  push/PR; violations exit 1 with per-path reasons.
-- Locally:
-
-  ```bat
-  python scripts\check_freeze.py             :: committed range only (never flags your uncommitted work)
-  python scripts\check_freeze.py --worktree  :: also inspect uncommitted src/ changes
-  python scripts\check_freeze.py --base HEAD~1  :: inspect a specific range
-  ```
-
-- To grant an exception: edit `docs/FREEZE_ALLOWLIST.md` (uncomment / add a
-  bare `src/...` path), justify it in review, and **retire the entry when its
-  milestone is done** — an entry left behind silently lifts the freeze.
+| `npm run verify:all` | Complete local verification suite |
+| `npm run test:python` | Python unittest suite |
+| `npm run check:python` | Compile all Python scripts/tests |
+| `npm run validate` | Validate canonical JSON |
+| `npm run verify:data-integrity` | Verify canonical/manifest/public snapshot agreement |
+| `npm run scrape:sources` | List configured multi-source scrapers |
+| `npm run geocode:published` | Refresh location sidecar after a successful publish |
