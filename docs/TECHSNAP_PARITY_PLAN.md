@@ -207,7 +207,7 @@ Keep the existing no-database architecture unless measurements prove it insuffic
 - No giant raw HTML archive in Git.
 - No relaxation of data-quality gates to inflate listing counts.
 
-## 13. Release acceptance checklist
+## 13. Transitional compatibility gate\n\nThe legacy seed model under frozen `src/` still declares only the original four v1 categories. The ingestion layer can correctly identify Scholarship, Fellowship and Event records, but `scripts/promote_candidate.py` intentionally refuses to promote those categories until the v2 app and seed migration replace the legacy type contract. This prevents a valid new classification from breaking the old build or silently being coerced into a wrong category. Do not remove this gate until the v2 catalogue is the sole production source and the legacy seed path is retired.\n\n## 14. Release acceptance checklist
 
 - [ ] One canonical schema and taxonomy across all runtimes.
 - [ ] Event date and application deadline are separate.
