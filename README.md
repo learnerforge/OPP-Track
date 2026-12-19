@@ -120,7 +120,7 @@ OPP-Track/
 
 ## Data Contract (summary)
 
-- Types: `Hackathon | Internship | Certification | Competition`
+- Legacy v1 types: `Hackathon | Internship | Certification | Competition`; canonical v2 categories: `Hackathon | Internship | Certification | Competition | Scholarship | Fellowship | Event` (see `docs/OPPORTUNITY_DATA_CONTRACT_V2.md`).
 - `deadline: ""` means **rolling/evergreen** — dates are never fabricated
 - `link` is a valid `http(s)` URL or empty — never fabricated
 - Every file has exactly **one writer** (see `docs/DATA_CONTRACT.md`)
