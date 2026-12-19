@@ -9,7 +9,7 @@ from collections import Counter
 with open('data/scraped_opportunities.json', encoding='utf-8') as f:
     data = json.load(f)
 
-today = date(2026, 9, 12)
+today = date.today()
 
 def parse_deadline(s):
     if not s or s in ('TBD', 'Rolling', 'rolling', 'Unknown', 'None', ''):
