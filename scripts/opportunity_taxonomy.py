@@ -19,6 +19,8 @@ CATEGORIES: Final[tuple[str, ...]] = (
     "Event",
 )
 
+CANONICAL_TYPES: Final[tuple[str, ...]] = CATEGORIES
+
 FORMATS: Final[tuple[str, ...]] = (
     "Meetup",
     "Conference",
@@ -74,6 +76,17 @@ _CATEGORY_ALIASES: Final[dict[str, str]] = {
     "networking": "Event",
     "career fair": "Event",
     "demo day": "Event",
+}
+
+SOURCE_TYPE_MAP: Final[dict[str, str]] = {
+    "hackathon": "Hackathon",
+    "internship": "Internship",
+    "certification": "Certification",
+    "competition": "Competition",
+    "contest": "Competition",
+    "scholarship": "Scholarship",
+    "fellowship": "Fellowship",
+    "event": "Event",
 }
 
 _FORMAT_ALIASES: Final[dict[str, str]] = {
@@ -161,7 +174,7 @@ def classify_source_record(record: dict[str, object]) -> dict[str, object]:
     }
 
 __all__ = [
-    "CATEGORIES", "FORMATS", "DELIVERY_MODES", "COST_TYPES",
+    "CATEGORIES", "CANONICAL_TYPES", "SOURCE_TYPE_MAP", "FORMATS", "DELIVERY_MODES", "COST_TYPES",
     "REGISTRATION_STATES", "normalize_category", "normalize_format",
     "normalize_topics", "classify_source_record",
 ]
