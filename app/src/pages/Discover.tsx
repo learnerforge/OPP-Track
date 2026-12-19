@@ -55,6 +55,9 @@ export default function Discover() {
   const [draftQuery, setDraftQuery] = useState("");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>("All categories");
+  const [cityDraft, setCityDraft] = useState("");
+  const [city, setCity] = useState("");
+  const [mode, setMode] = useState<"all" | "online" | "offline" | "hybrid">("all");
   const [page, setPage] = useState(1);
   const [catalog, setCatalog] = useState<CatalogResponse | null>(null);
   const [manifest, setManifest] = useState<ManifestResponse | null>(null);
@@ -81,6 +84,8 @@ export default function Discover() {
     });
     if (query) params.set("q", query);
     if (category !== "All categories") params.set("type", category);
+    if (city) params.set("city", city);
+    if (mode !== "all") params.set("mode", mode);
 
     setLoading(true);
     setError(null);
@@ -107,12 +112,13 @@ export default function Discover() {
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
 
     return () => controller.abort();
-  }, [category, page, query]);
+  }, [category, city, mode, page, query]);
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPage(1);
     setQuery(draftQuery.trim());
+    setCity(cityDraft.trim());
   }
 
   function changeCategory(value: (typeof CATEGORIES)[number]) {
@@ -178,7 +184,7 @@ export default function Discover() {
         </section>
 
         <section className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
-          <form onSubmit={submitSearch} className="grid gap-3 rounded-xl border border-rule bg-surface p-4 md:grid-cols-[minmax(0,1fr)_220px_auto]">
+          <form onSubmit={submitSearch} className="grid gap-3 rounded-xl border border-rule bg-surface p-4 md:grid-cols-[minmax(0,1fr)_180px_150px_180px_auto]">
             <label className="block">
               <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-muted">Search opportunities</span>
               <input
@@ -197,6 +203,28 @@ export default function Discover() {
               >
                 {CATEGORIES.map((item) => <option key={item}>{item}</option>)}
               </select>
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-muted">Delivery</span>
+              <select
+                value={mode}
+                onChange={(event) => { setMode(event.target.value as typeof mode); setPage(1); }}
+                className="w-full rounded-md border border-rule-strong bg-paper-raised px-3 py-2.5 text-sm text-ink outline-none focus:border-accent"
+              >
+                <option value="all">All modes</option>
+                <option value="online">Online</option>
+                <option value="offline">In person</option>
+                <option value="hybrid">Hybrid</option>
+              </select>
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-muted">City</span>
+              <input
+                value={cityDraft}
+                onChange={(event) => setCityDraft(event.target.value)}
+                placeholder="e.g. Hyderabad"
+                className="w-full rounded-md border border-rule-strong bg-paper-raised px-3 py-2.5 text-sm text-ink outline-none focus:border-accent"
+              />
             </label>
             <div className="flex items-end">
               <button type="submit" className="w-full rounded-md bg-ink px-5 py-2.5 text-sm font-semibold text-paper hover:opacity-90 md:w-auto">
@@ -231,7 +259,7 @@ export default function Discover() {
               <h2 className="font-display text-xl font-semibold text-ink">No matching opportunities</h2>
               <p className="mt-2 text-sm text-ink-muted">Try a broader search or select all categories.</p>
               <button
-                onClick={() => { setDraftQuery(""); setQuery(""); setCategory("All categories"); setPage(1); }}
+                onClick={() => { setDraftQuery(""); setQuery(""); setCategory("All categories"); setCityDraft(""); setCity(""); setMode("all"); setPage(1); }}
                 className="mt-4 text-sm font-semibold text-accent underline underline-offset-4"
               >
                 Clear filters
