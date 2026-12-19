@@ -14,7 +14,7 @@ from scripts.scrapers.base import ScrapeItem, clean_text, deduplicate_by_link
 
 logger = logging.getLogger(__name__)
 
-README_URL = "https://raw.githubusercontent.com/SimplifyJobs/Summer2025-Internships/dev/README.md"
+README_URL = "https://raw.githubusercontent.com/SimplifyJobs/Summer2027-Internships/dev/README.md"
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -50,6 +50,8 @@ def scrape_simplify_internships() -> list[ScrapeItem]:
         for link_text, href in link_matches:
             if "mailto:" in href:
                 continue
+            if "github.com/simplifyjobs/" in href.lower() or "readme" in href.lower():
+                continue
             if not href.startswith("http"):
                 continue
 
@@ -59,6 +61,8 @@ def scrape_simplify_internships() -> list[ScrapeItem]:
 
             company = clean_text(link_text)
             if not company or len(company) < 2:
+                continue
+            if re.search(r"see\s+\d+\s+more closed roles", company, re.I):
                 continue
 
             line_lower = line.lower()
