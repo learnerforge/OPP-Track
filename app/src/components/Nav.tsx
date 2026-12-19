@@ -1,40 +1,31 @@
 import { isLoggedIn, logout } from "../auth";
 import { navigate } from "../router";
 
-/** Shared top bar — adapts its links to the session state. */
+/** Shared navigation for public discovery and the private management area. */
 export default function Nav() {
   const authed = isLoggedIn();
 
   return (
     <header className="border-b border-rule bg-paper-raised">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
         <button
           onClick={() => navigate("/")}
           className="font-display text-lg font-semibold tracking-tight text-ink"
         >
-          OppTrack
+          OPP-Track
         </button>
 
-        <nav className="flex items-center gap-5 text-sm">
-          <button
-            onClick={() => navigate("/")}
-            className="text-ink-soft hover:text-ink"
-          >
+        <nav aria-label="Main navigation" className="flex items-center gap-4 text-sm">
+          <button onClick={() => navigate("/")} className="text-ink-soft hover:text-ink">
             Home
           </button>
-          <button
-            onClick={() => navigate("/manage")
-            className="text-ink-soft hover:text-ink"
-          >
+          <button onClick={() => navigate("/events")} className="text-ink-soft hover:text-ink">
             Discover
           </button>
           {authed ? (
             <>
-              <button
-                onClick={() => navigate("/events")}
-                className="text-ink-soft hover:text-ink"
-              >
-                Events
+              <button onClick={() => navigate("/manage")} className="text-ink-soft hover:text-ink">
+                Manage
               </button>
               <button
                 onClick={() => {
@@ -51,7 +42,7 @@ export default function Nav() {
               onClick={() => navigate("/login")}
               className="rounded-md bg-ink px-3 py-1.5 text-paper hover:opacity-90"
             >
-              Log in
+              Admin login
             </button>
           )}
         </nav>
