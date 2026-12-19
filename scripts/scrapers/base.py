@@ -16,7 +16,7 @@ class ScrapeItem:
     """Normalized scraped opportunity — matches the Opportunity TypeScript type."""
 
     title: str
-    type: str  # 'Hackathon' | 'Internship' | 'Certification'
+    type: str  # canonical primary category
     source: str
     link: str
     deadline: str  # YYYY-MM-DD
@@ -51,7 +51,7 @@ class ScrapeItem:
         errors = []
         if not self.title.strip():
             errors.append("title is empty")
-        if self.type not in ("Hackathon", "Internship", "Certification", "Competition"):
+        if self.type not in ("Hackathon", "Internship", "Certification", "Competition", "Scholarship", "Fellowship", "Event"):
             errors.append(f"invalid type: {self.type}")
         if not self.source.strip():
             errors.append("source is empty")
