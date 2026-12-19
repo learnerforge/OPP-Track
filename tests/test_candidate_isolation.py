@@ -46,6 +46,21 @@ class CandidateIsolationTests(unittest.TestCase):
         self.assertIn("os.replace(temp_path, destination)", source)
         self.assertIn("os.fsync(tmp.fileno())", source)
 
+    def test_v2_categories_wait_for_legacy_seed_migration(self):
+        spec = importlib.util.spec_from_file_location("promote_candidate_types_test", ROOT / "scripts" / "promote_candidate.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        records = [
+            {"type": "Hackathon"},
+            {"type": "Scholarship"},
+            {"type": "Fellowship"},
+            {"type": "Event"},
+        ]
+        self.assertEqual(
+            module.unsupported_legacy_types(records),
+            ["Event", "Fellowship", "Scholarship"],
+        )
+
     def test_atomic_copy_replaces_destination_without_changing_source(self):
         spec = importlib.util.spec_from_file_location("promote_candidate_test", ROOT / "scripts" / "promote_candidate.py")
         module = importlib.util.module_from_spec(spec)
