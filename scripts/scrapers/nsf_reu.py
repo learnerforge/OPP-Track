@@ -42,10 +42,10 @@ def scrape_nsf_reu() -> list[ScrapeItem]:
         if full_url in seen:
             continue
         seen.add(full_url)
-        items.append(ScrapeItem(title=f"[NSF REU] {title}", type="Internship", source="NSF REU", link=full_url, deadline="", eligibility="US undergraduates; STEM research", tags=["nsf", "reu", "research", "stem", "undergrad"], location="Various (US)", organizer="NSF", notes="NSF Research Experiences for Undergraduates."))
+        items.append(ScrapeItem(title=f"[NSF REU] {title}", type="Fellowship", source="NSF REU", link=full_url, deadline="", eligibility="US undergraduates; STEM research", tags=["nsf", "reu", "research", "stem", "undergrad"], location="Various (US)", organizer="NSF", notes="NSF Research Experiences for Undergraduates."))
 
     if not items:
-        items.append(ScrapeItem(title="NSF REU Programs", type="Internship", source="NSF REU", link=NSF_URL, deadline="", eligibility="US undergraduates; STEM research", tags=["nsf", "reu", "research", "stem"], location="Various (US)", organizer="NSF", notes="Visit link for current REU listings."))
+        items.append(ScrapeItem(title="NSF REU Programs", type="Fellowship", source="NSF REU", link=NSF_URL, deadline="", eligibility="US undergraduates; STEM research", tags=["nsf", "reu", "research", "stem"], location="Various (US)", organizer="NSF", notes="Visit link for current REU listings."))
     items = deduplicate_by_link(items)
     logger.info("NSF REU: %d items", len(items))
     return items
