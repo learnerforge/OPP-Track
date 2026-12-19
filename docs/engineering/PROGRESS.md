@@ -120,3 +120,26 @@ The repository's CI runs on each branch commit. TypeScript checks, both producti
 - Added candidate isolation and atomic promotion tests.
 - Added ETag compare-and-swap for edit saves; stale concurrent writes return HTTP 409 rather than silently overwriting another save.
 - CI passed on the code-equivalent PR head `34cf7ef`: root/app/API type checks, both builds, migration and session tests, Node validation, Python syntax/unit tests, canonical sanity gate, and published-data integrity. The final documentation-only corrections are being reverified on the final squashed head. Run: https://github.com/learnerforge/OPP-Track/actions/runs/50350562202
+
+
+## Discovery-platform conversion — 2026-12-19
+
+- Started the Techsnap-inspired public discovery surface directly on `master`; `/events` is now public and paginated, while the legacy management board is moved to `/manage`.
+- Added a public discovery feed with server-side search, category, city and explicit delivery-mode filters, 24-record pages, source links, application-deadline labels and a stale-snapshot warning.
+- Added v2 contract/schema files separating primary category, event format, topics, event dates, application deadline, delivery mode, cost, registration state and verification metadata.
+- Added shared taxonomy modules and strict Python validation tests. Unknown source categories are rejected instead of silently defaulting to Hackathon.
+- Corrected source classification: Buddy4Study/Fastweb/ScholarshipOwl → Scholarship; MLH Fellowship/GSoC/NSF REU → Fellowship; DAAD RISE/Mitacs → Internship.
+- Tightened Handshake, NASA, Mitacs and SimplifyJobs scrapers to reject navigation, FAQ, inactive-role and information-page artefacts.
+- Added a promotion compatibility gate: Scholarship, Fellowship and Event records remain unpublished until the frozen legacy seed model is replaced by the v2 contract. This avoids corrupting the existing build during migration.
+- Ported server-side session authentication and private edit storage from the previous draft implementation. Public opportunity APIs no longer merge private user edits.
+- Restored the canonical catalogue from the approved immutable snapshot: 2,887 records, SHA-256 prefix `34630a54`.
+- Added a storage report and CI budget: 1,744,106 raw bytes; 215,633 gzip bytes; 2,887 unique IDs; 0 missing/invalid links; 18 repeated canonical-link occurrences. Five repeated-link groups are documented in `docs/DATA_QUALITY_FINDINGS.md`.
+- Added a v2 product plan, data contract, storage policy, data-quality findings report and updated API/operations documentation.
+
+### Remaining release blockers
+
+- The published catalogue is still the approved 2026-10-23 snapshot. A fresh candidate scrape and review are required; the catalogue must not be described as current until that completes.
+- The v2 data migration and frontend/API adoption are not complete. The legacy seed compatibility gate must stay in place until the v2 app is the only production data consumer.
+- Vercel server-side auth environment variables and a new private Blob store still need configuration; the old public edit blob must be deleted and its old token revoked.
+- Vercel Firewall rate limiting for `POST /api/auth/login` remains a deployment task.
+- The latest CI run after the taxonomy and scraper-quality changes is being rechecked; do not treat this work as release-ready until the final run is green.
