@@ -3,6 +3,7 @@ import { Routes, Route } from "./router";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Events from "./pages/Events";
+import Discover from "./pages/Discover";
 
 /** Route table — index and login are public; events is gated behind login. */
 export default function App() {
@@ -17,6 +18,7 @@ export default function App() {
   return (
     <Routes path={path}>
       <Route path="/" element={<Index />} />
+      <Route path="/discover" element={<Discover />} />
       <Route path="/login" element={<Login />} />
       <Route path="/events" element={<Events />} />
       <Route path="*" element={<Index />} />
