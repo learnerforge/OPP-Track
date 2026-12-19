@@ -139,6 +139,18 @@ OPP-Track/
 | `docs/ENGINE.md` | scheduled-refresh runbook (ops: runs, restore, alerts) |
 | `docs/FREEZE_ALLOWLIST.md` | freeze policy + exceptions |
 
+## Discovery platform v2 migration
+
+The product is moving toward a Techsnap-inspired discovery experience: a date-first feed, filters for category/format/topic/city/delivery/cost, calendar browsing and verified registration actions.
+
+The v2 design is documented in:
+- `docs/TECHSNAP_PARITY_PLAN.md` — product scope, architecture, quality gates and implementation phases.
+- `docs/OPPORTUNITY_DATA_CONTRACT_V2.md` — normalized record contract and v1 migration rules.
+- `contracts/opportunity.schema.json` — machine-readable v2 schema.
+- `scripts/opportunity_taxonomy.py` and `app/src/domain/taxonomy.ts` — canonical taxonomy implementations.
+
+**Migration is additive and staged.** The existing v1 catalogue remains the production source until v2 records are migrated, validated and compared. Do not replace the production dataset with an unreviewed conversion. In v2, event occurrence dates, application deadlines, format, topics, delivery mode, cost and registration status are separate fields. Unknown values remain unknown; they are never guessed.
+
 ## License
 
 MIT
