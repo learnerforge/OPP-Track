@@ -42,6 +42,13 @@ class V2CatalogValidatorTests(unittest.TestCase):
     def test_valid_record_passes(self):
         self.assertEqual(validate_catalog([valid_record()]), [])
 
+    def test_date_only_source_dates_and_unknown_last_seen_are_valid(self):
+        item = valid_record()
+        item["dates"]["application_deadline"] = "2027-01-15"
+        item["verification"]["first_seen_at"] = "2026-10-21"
+        item["verification"]["last_seen_at"] = None
+        self.assertEqual(validate_catalog([item]), [])
+
     def test_unknown_category_fails(self):
         item = valid_record()
         item["category"] = "Miscellaneous"
