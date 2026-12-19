@@ -130,6 +130,9 @@ OPP-Track/
 | `docs/ARCHITECTURE.md` | system map: engine → data → SPA |
 | `docs/DATA_CONTRACT.md` | file inventory, field contracts, one-writer table |
 | `docs/API.md` | API routes, parameters, cache policies |
+| `docs/TECHSNAP_PARITY_PLAN.md` | discovery product plan and implementation phases |
+| `docs/OPPORTUNITY_DATA_CONTRACT_V2.md` | normalized v2 data contract |
+| `docs/STORAGE_BUDGET.md` | payload/storage limits and low-storage policy |
 | `docs/ENGINE.md` | scheduled-refresh runbook (ops: runs, restore, alerts) |
 | `docs/FREEZE_ALLOWLIST.md` | freeze policy + exceptions |
 
