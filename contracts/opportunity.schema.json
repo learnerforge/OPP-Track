@@ -31,7 +31,7 @@
     },
     "format": {
       "type": ["string", "null"],
-      "enum": ["Meetup", "Conference", "Workshop", "Webinar", "Bootcamp", "Summit", "Networking", "CareerFair", "DemoDay", "Other"]
+      "enum": [null, "Meetup", "Conference", "Workshop", "Webinar", "Bootcamp", "Summit", "Networking", "CareerFair", "DemoDay", "Other"]
     },
     "topics": {
       "type": "array",
