@@ -77,7 +77,7 @@ export default function Discover() {
     const params = new URLSearchParams({
       page: String(page),
       page_size: "24",
-      sort: "deadline",
+      sort: "deadline_asc",
     });
     if (query) params.set("q", query);
     if (category !== "All categories") params.set("type", category);
