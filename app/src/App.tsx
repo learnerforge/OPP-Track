@@ -5,7 +5,7 @@ import Login from "./pages/Login";
 import Events from "./pages/Events";
 import Discover from "./pages/Discover";
 
-/** Route table — index and login are public; events is gated behind login. */
+/** Public discovery routes plus the authenticated catalogue management area. */
 export default function App() {
   const [path, setPath] = useState(window.location.pathname);
 
