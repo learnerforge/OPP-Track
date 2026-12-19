@@ -74,3 +74,6 @@ run2_stream.log
 .vercel
 .vercel_python_packages/
 .env*
+
+# Unpublished scrape candidates are uploaded as workflow artifacts, never committed.
+data/candidates/
