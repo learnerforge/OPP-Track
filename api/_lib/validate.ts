@@ -17,6 +17,8 @@ export interface ListParams {
   type?: (typeof OPPORTUNITY_TYPES)[number];
   source?: string;
   tag?: string;
+  city?: string;
+  mode?: 'online' | 'offline' | 'hybrid';
   rolling?: boolean;
   deadlineWithinDays?: number;
   sort: (typeof SORTS)[number];
@@ -61,6 +63,24 @@ export function parseType(query: Query): ListParams['type'] {
     throw new ParamError(`type must be one of: ${OPPORTUNITY_TYPES.join(', ')}.`);
   }
   return raw as ListParams['type'];
+}
+
+/** city: bounded substring filter over the explicitly stored location text. */
+export function parseCity(query: Query): string | undefined {
+  const raw = first(query, 'city');
+  if (raw === undefined) return undefined;
+  if (raw.length > 100) throw new ParamError('city must be 100 characters or fewer.');
+  return raw.toLowerCase();
+}
+
+/** mode: only explicit scraper-provided delivery modes are filterable. */
+export function parseMode(query: Query): ListParams['mode'] {
+  const raw = first(query, 'mode');
+  if (raw === undefined) return undefined;
+  if (!(['online', 'offline', 'hybrid'] as const).includes(raw as 'online' | 'offline' | 'hybrid')) {
+    throw new ParamError('mode must be online, offline, or hybrid.');
+  }
+  return raw as ListParams['mode'];
 }
 
 /** status: only `rolling` is meaningful server-side (empty deadline). */
@@ -114,6 +134,8 @@ export function parseListParams(query: Query): ListParams {
     type: parseType(query),
     source: first(query, 'source'),
     tag: first(query, 'tag'),
+    city: parseCity(query),
+    mode: parseMode(query),
     rolling: parseStatus(query),
     deadlineWithinDays: parseDeadlineWithin(query),
     sort: parseSort(query),
@@ -142,6 +164,8 @@ export function filterItems(
     if (params.rolling && item.deadline !== '') return false;
     if (!params.rolling && params.type && item.type !== params.type) return false;
     if (params.source && item.source.toLowerCase() !== params.source.toLowerCase()) return false;
+    if (params.city && !(item.location ?? '').toLowerCase().includes(params.city)) return false;
+    if (params.mode && (item.location_mode ?? '').toLowerCase() !== params.mode) return false;
     if (params.tag && !(item.tags ?? []).some((t) => t.toLowerCase() === params.tag!.toLowerCase())) return false;
     if (params.deadlineWithinDays !== undefined) {
       if (item.deadline === '') return false;
@@ -149,7 +173,7 @@ export function filterItems(
       if (d < 0 || d > params.deadlineWithinDays) return false;
     }
     if (q) {
-      const hay = `${item.title} ${item.source} ${item.eligibility ?? ''} ${(item.tags ?? []).join(' ')}`.toLowerCase();
+      const hay = `${item.title} ${item.source} ${item.organizer ?? ''} ${item.location ?? ''} ${item.notes ?? ''} ${item.eligibility ?? ''} ${(item.tags ?? []).join(' ')}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
