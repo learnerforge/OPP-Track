@@ -10,13 +10,18 @@ from dataclasses import dataclass, field, asdict
 from datetime import datetime, date, timedelta
 from typing import Optional
 
+from scripts.opportunity_taxonomy import CANONICAL_TYPES
+
+# Internal sentinel: closed listings must never be mistaken for rolling items.
+EXPIRED_DEADLINE_MARKER = "__EXPIRED__"
+
 
 @dataclass
 class ScrapeItem:
     """Normalized scraped opportunity — matches the Opportunity TypeScript type."""
 
     title: str
-    type: str  # canonical primary category
+    type: str  # 'Hackathon' | 'Internship' | 'Certification'
     source: str
     link: str
     deadline: str  # YYYY-MM-DD
@@ -51,11 +56,13 @@ class ScrapeItem:
         errors = []
         if not self.title.strip():
             errors.append("title is empty")
-        if self.type not in ("Hackathon", "Internship", "Certification", "Competition", "Scholarship", "Fellowship", "Event"):
+        if self.type not in CANONICAL_TYPES:
             errors.append(f"invalid type: {self.type}")
         if not self.source.strip():
             errors.append("source is empty")
-        if self.deadline:
+        if self.deadline == EXPIRED_DEADLINE_MARKER:
+            errors.append("deadline indicates a closed/expired listing; filter it before persistence")
+        elif self.deadline:
             try:
                 datetime.strptime(self.deadline, "%Y-%m-%d")
             except ValueError:
@@ -74,12 +81,18 @@ def parse_deadline(raw: str) -> str:
     - "15 Aug 2026"
     - "2026/08/15"
     - "15-08-2026"
-    - "Ended" / "Past" / empty → returns empty string
+    - closed/expired markers → internal sentinel dropped by filter_stale
+    - "TBA" / "TBD" / empty → empty string for unknown/rolling dates
     """
-    if not raw or raw.strip().lower() in ("ended", "past", "expired", "closed", "n/a", "tba", "tbh", "tbd"):
+    if not raw:
         return ""
 
     raw = raw.strip()
+    marker = raw.lower()
+    if marker in ("n/a", "tba", "tbh", "tbd", "rolling", "ongoing"):
+        return ""
+    if marker in ("ended", "past", "expired", "closed", "registration closed", "applications closed"):
+        return EXPIRED_DEADLINE_MARKER
 
     # Normalize abbreviated month names that differ from the standard 3-letter
     # ``%b`` tokens so that strptime can parse them (e.g. "Sept" -> "Sep").
@@ -176,6 +189,9 @@ def filter_stale(items: list[ScrapeItem], missing_runs_threshold: int = 3, grace
     kept: list[ScrapeItem] = []
     dropped = 0
     for item in items:
+        if item.deadline == EXPIRED_DEADLINE_MARKER:
+            dropped += 1
+            continue
         if item.deadline:
             try:
                 deadline_date = datetime.strptime(item.deadline, "%Y-%m-%d").date()
