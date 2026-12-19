@@ -8,7 +8,7 @@ from collections import Counter
 with open('data/scraped_opportunities.json', encoding='utf-8') as f:
     data = json.load(f)
 
-today = date(2026, 9, 12)
+today = date.today()
 print('=== LIVE LINK CHECK: ALL', len(data), 'ITEMS ===')
 
 def check(url):
