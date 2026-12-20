@@ -18,3 +18,11 @@
 The initial sandbox blocked `esbuild` and temp-directory operations; the final
 test/build commands were rerun with approved local execution and passed.
 
+
+
+## 2026-12-20 — reliability tranche verification
+
+- Workflow run #562, commit `c2f08606b7b75bd54fbcb918b9a2fbb5b8195019`: [GitHub Actions](https://github.com/learnerforge/OPP-Track/actions/runs/50643169697).
+- Passed: npm security audit, freeze check, root/app/API TypeScript, npm tests, root/app builds, Node data validation, and Python unittest discovery (31 tests).
+- Failed: published data integrity (manifest SHA-256 does not match canonicalized dataset) and live Python sanity gate (3,869 canonical records vs 2,887 manifest baseline; source-level deltas remain unexplained).
+- Adapter changes after this commit require a later workflow run before they can be considered verified.
