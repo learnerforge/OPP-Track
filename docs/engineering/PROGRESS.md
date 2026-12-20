@@ -3,7 +3,7 @@
 **Last audited:** 2026-12-20  
 **Branch:** `master` only  
 **Current phase:** Phase 1 — data pipeline integrity, with classification fixes in parallel  
-**Current HEAD at this update:** `61e89f0cb0f5f6078cbb207db0580565714f694d`
+**Current HEAD at this update:** `c63fc6f4a8b79155398461e773f7d618e867b7c3`
 
 ## 1. Active architecture
 
