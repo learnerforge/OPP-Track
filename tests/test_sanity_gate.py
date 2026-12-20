@@ -235,6 +235,28 @@ class SanityGateTest(unittest.TestCase):
         self.assertEqual(len(warnings), 2)
         self.assertTrue(all("UNAVAILABLE" in warning for warning in warnings))
 
+    def test_empty_unverified_sources_are_unavailable_not_regressions(self):
+        health = self.data_dir / "scraper_health.json"
+        health.write_text(
+            json.dumps({
+                "sources": {
+                    "Fastweb": {"source": "Fastweb", "status": "empty_unverified"},
+                    "Indeed": {"source": "Indeed", "status": "parse_error"},
+                }
+            }),
+            encoding="utf-8",
+        )
+        unavailable = sanity_gate.load_blocked_sources(str(health))
+        errors, warnings = sanity_gate.regression_checks(
+            [],
+            None,
+            {"Fastweb": 100, "Indeed": 20},
+            blocked_sources=unavailable,
+        )
+        self.assertEqual(errors, [])
+        self.assertEqual(len(warnings), 2)
+        self.assertTrue(all("UNAVAILABLE" in warning for warning in warnings))
+
     def test_no_baseline_fails_without_allow_init(self):
         self.write_current(make_items(40))
         # no manifest, no backups/
