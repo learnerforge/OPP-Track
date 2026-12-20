@@ -40,8 +40,6 @@ def scrape_jpmorgan() -> list[ScrapeItem]:
         seen.add(full_url)
         items.append(ScrapeItem(title=f"[JPMorgan] {title}", type="Internship", source="JPMorgan", link=full_url, deadline="", eligibility="Students; global; finance and tech", tags=["jpmorgan", "finance", "internship", "banking"], location="Various", organizer="JPMorgan Chase", notes="Source: careers.jpmorgan.com."))
 
-    if not items:
-        items.append(ScrapeItem(title="JPMorgan Internships", type="Internship", source="JPMorgan", link=JPM_URL, deadline="", eligibility="Students; global; finance and tech", tags=["jpmorgan", "finance", "internship"], location="Various", organizer="JPMorgan Chase", notes="Visit link for current programs."))
     items = deduplicate_by_link(items)
     logger.info("JPMorgan: %d items", len(items))
     return items
