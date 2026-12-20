@@ -88,3 +88,5 @@ Do not hand-edit `data/scraped_opportunities.json`, `data/manifest.json`, `data/
 
 - Verification run #562 (commit `c2f08606`) passed all compile/build/npm checks and Python unittest discovery (31 tests). It still failed published-data integrity and the live sanity gate; exact reasons are recorded in [TEST_REPORT.md](TEST_REPORT.md).
 - Later Indeed/LinkedIn and partial-scan edits are awaiting their own final CI result.
+
+- Verification run #565 passed all compile/build/npm checks and all 31 Python tests, including the adapter false-positive and partial-source retention tests. Publication integrity and live source-regression gates still fail. Later documentation-only commits do not alter the tested code.
