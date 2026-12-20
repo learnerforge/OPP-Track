@@ -21,7 +21,7 @@ sys.modules["sanity_gate"] = sanity_gate  # required so @dataclass resolves anno
 _spec.loader.exec_module(sanity_gate)
 
 SOURCES = ("Alpha", "Beta", "Gamma", "Delta")
-TYPES = ("Hackathon", "Internship", "Certification", "Competition")
+TYPES = ("Hackathon", "Internship", "Certification", "Competition", "Scholarship", "Fellowship", "Event")
 
 
 def make_item(
@@ -124,15 +124,25 @@ class SanityGateTest(unittest.TestCase):
         self.assertTrue(any("empty" in e for e in result.errors), msg=result.errors)
         self.assertEqual(self.cli("--allow-init"), 1)
 
+    def test_all_canonical_types_are_accepted(self):
+        items = make_items(70)
+        for index, item_type in enumerate(TYPES):
+            items[index]["type"] = item_type
+        self.write_current(items)
+        self.write_manifest(items)
+
+        result = self.gate()
+        self.assertTrue(result.ok, msg=result.errors)
+
     def test_unknown_type_rejected(self):
         items = make_items(40)
-        items[7]["type"] = "Scholarship"
+        items[7]["type"] = "Unclassified"
         self.write_current(items)
         self.write_manifest(items)
 
         result = self.gate()
         self.assertFalse(result.ok)
-        self.assertTrue(any("invalid type 'Scholarship'" in e for e in result.errors), msg=result.errors)
+        self.assertTrue(any("invalid type 'Unclassified'" in e for e in result.errors), msg=result.errors)
 
     def test_malformed_deadline_rejected(self):
         items = make_items(40)
@@ -220,7 +230,7 @@ class SanityGateTest(unittest.TestCase):
         self.assertEqual(self.cli("--allow-init"), 0)
 
         # ...but absolute failures still fail the gate under --allow-init
-        items[0]["type"] = "Fellowship"
+        items[0]["type"] = "Unclassified"
         self.write_current(items)
         result = self.gate(allow_init=True)
         self.assertFalse(result.ok)
