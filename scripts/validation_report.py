@@ -26,7 +26,7 @@ except AttributeError:
 
 DATA = 'data/scraped_opportunities.json'
 TODAY = date(2026, 9, 12)
-VALID_TYPES = ('Hackathon', 'Internship', 'Certification', 'Competition')
+VALID_TYPES = ('Hackathon', 'Internship', 'Certification', 'Competition', 'Scholarship', 'Fellowship', 'Event')
 
 
 def main():
