@@ -5,7 +5,7 @@ LinkedIn Jobs scraper.
 from __future__ import annotations
 import logging
 import httpx
-from scripts.scrapers.base import ScrapeItem, clean_text, deduplicate_by_link, is_explicit_internship
+from scripts.scrapers.base import ScrapeItem, clean_text, deduplicate_by_link, is_explicit_internship, is_linkedin_job_detail_url
 
 logger = logging.getLogger(__name__)
 LINKEDIN_URL = "https://www.linkedin.com/jobs/search/?keywords=intern&f_TPR=r604800"
@@ -28,10 +28,10 @@ def scrape_linkedin_jobs() -> list[ScrapeItem]:
     for card in cards:
         link_el = card.css("a[href*='/jobs/view/']")
         if not link_el:
-            link_el = card.css("a")
-        if not link_el:
             continue
         href = link_el[0].attrib.get("href", "")
+        if not is_linkedin_job_detail_url(href):
+            continue
         title_el = card.css("h3, .base-search-card__title, .title, [class*='title']")
         title = clean_text(title_el[0].text) if title_el else clean_text(link_el[0].text)
         if not title or len(title) < 3:
@@ -50,8 +50,6 @@ def scrape_linkedin_jobs() -> list[ScrapeItem]:
 
         items.append(ScrapeItem(title=f"[LinkedIn] {title}" + (f" -- {company}" if company else ""), type="Internship", source="LinkedIn Jobs", link=full_url, deadline="", eligibility="Students and graduates; global", tags=["linkedin", "internship", "jobs", "professional"], location=loc or "Various", organizer=company, notes="Source: linkedin.com."))
 
-    if not items:
-        items.append(ScrapeItem(title="LinkedIn Internships", type="Internship", source="LinkedIn Jobs", link=LINKEDIN_URL, deadline="", eligibility="Students and graduates; global", tags=["linkedin", "internship", "jobs"], location="Various", notes="Visit link for current listings."))
     items = deduplicate_by_link(items)
     logger.info("LinkedIn: %d items", len(items))
     return items
