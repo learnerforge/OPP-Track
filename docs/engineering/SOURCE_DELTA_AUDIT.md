@@ -91,7 +91,7 @@ Do not infer student eligibility solely from a matching slug.
 
 ### 3.3 Himalayas — confirmed type overgeneralization
 
-`scripts/scrapers/himalayas.py` reads a general remote-jobs API but sets `type="Internship"` for every returned role. **Implemented:** the adapter now accepts only records with explicit internship evidence from `employmentType` or title. Its 30-item/page cap raises `ScrapePartial`, allowing new observed records to merge while retaining unseen prior records. The new shared type predicate is covered by tests.
+`scripts/scrapers/himalayas.py` reads a general remote-jobs API but sets `type="Internship"` for every returned role. **Implemented:** the adapter now classifies explicit internships as `Internship` and other individual remote job records as `Job`, using structured `employmentType` first and title evidence second. Its 30-item/page cap raises `ScrapePartial`, allowing observed records to merge while retaining unseen prior records. Shared type predicates are covered by tests.
 
 ### 3.4 Remotive — confirmed type overgeneralization
 
@@ -107,7 +107,7 @@ Current adapter code assigns `Scholarship` for Fastweb and Buddy4Study. The curr
 
 ### 3.7 Console.dev — source/product mismatch
 
-The current adapter extracts developer tools and beta releases and labels them Certification. These are software products/resources, not necessarily learning opportunities or credentials. Disable/quarantine this source from the opportunity catalogue unless a separate `resource` product type is deliberately approved.
+The adapter extracted developer tools and beta releases and labelled them Certification. These are software products/resources, not learning opportunities or credentials. **Implemented:** `Console.dev` has been removed from the active `SCRAPERS` registry. Existing records will age out through the normal three-complete-run lifecycle; they have not been hand-deleted from canonical data.
 
 ### 3.8 Empty results — confirmed pipeline lifecycle risk
 
