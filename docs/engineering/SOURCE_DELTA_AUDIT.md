@@ -126,13 +126,12 @@ This guard prevents destructive false absence. It does not repair individual par
 
 ## 5. Required next work
 
-1. Confirm the latest CI run passes the dependency-free adapter tests and partial-source lifecycle tests.
-2. Introduce a structured `Job` type and separate course/resource taxonomy through a versioned migration plan; do not overload Internship/Certification.
-3. Reconcile Fastweb and Buddy4Study candidate records against current adapter output and source evidence.
-4. Decide whether Console.dev should be disabled or moved to a separate resource catalogue.
-5. Audit all remaining adapters for generic fallback records, hardcoded types, capped scans and silent `[]` returns.
-6. Add explicit verified-empty criteria; do not classify a 200 response with zero selector matches as verified empty.
-7. Re-run source-level deltas and full CI before publication.
+1. Confirm the latest CI run passes all new parser, taxonomy and no-placeholder regression tests.
+2. Reconcile Fastweb and Buddy4Study candidate records against corrected adapter output and source evidence.
+3. Decide whether Console.dev should be retired from the opportunity catalogue or moved to a separate resource catalogue.
+4. Audit remaining adapters for generic fallback records, hardcoded types, capped scans and silent `[]` returns.
+5. Add explicit verified-empty criteria; do not classify a 200 response with zero selector matches as verified empty.
+6. Re-run source-level deltas and full CI before publication.
 
 ## 6. Non-actions
 
@@ -174,10 +173,12 @@ This is a rule-level improvement, not a full correction of the existing 3,869-re
 
 ### 7.4 Course-provider classification tightened
 
-The seven-value primary taxonomy does not include `Course`. The old edX adapter labelled every JSON-LD Course as `Certification`; the Coursera adapter labelled courses, guided projects, degrees and specializations as certifications. That is a category error.
+The taxonomy now distinguishes `Course` from `Certification` and `Job` from `Internship`.
 
-- Coursera now ingests only structured `PROFESSIONAL_CERTIFICATE` / `PROFESSIONAL_CERTIFICATION` product types.
-- edX now requires explicit `educationalCredentialAwarded` or `credentialCategory` metadata before emitting a Certification record.
-- Dependency-free tests cover accepted/rejected product types and credential metadata.
+- Coursera maps structured professional-certificate products to `Certification`, and courses, specializations and guided projects to `Course`; degree products are excluded.
+- edX, NPTEL and SWAYAM course listings are now `Course` records.
+- Himalayas and Remotive now use `Internship` only when structured employment type or title explicitly supports it; otherwise their individual job-board listings are `Job`.
+- The nine-category enum is enforced in the scraper model, Node validator and Python sanity gate. The app's type filter is data-driven and will surface the new categories automatically.
+- Dependency-free tests cover the new Job/Course mappings.
 
-This is a conservative forward-ingestion fix. Existing canonical records have not been bulk edited. Records that no longer match a source's corrected parser need lifecycle reconciliation or an explicit versioned migration before publication.
+These are forward-ingestion fixes. Existing canonical records have not been bulk edited. Source-level reconciliation must run through the guarded pipeline and be reviewed before publication.
