@@ -10,7 +10,7 @@
 | R6 | Preserve records when a source fails | `scripts/scrapers/run_all.py`, `scripts/scrapers/base.py` | PARTIAL | Merge/missing-run logic exists; NPTEL, SWAYAM and Turing failures show that source-health and retention need stronger tests. |
 | R7 | Prevent duplicate opportunities | `scripts/scrapers/base.py`, scraper adapters | PARTIAL | Fingerprint and normalized-link dedup exist; cross-source collisions and legitimate same-page records need regression coverage. |
 | R8 | Keep publication data internally consistent | `scripts/publish_dataset.py`, `scripts/verify_published_data.py` | BLOCKED | Last scheduled candidate did not pass regression; manifest and published snapshot remain at the last accepted 2,887-item state. |
-| R9 | Protect shared edits | `api/edits.ts`, `api/_lib/edits.ts`, `app/src/auth.ts` | BROKEN | Current browser-side login/token cannot enforce authorization. Disable writes or implement server-side sessions before calling this secure. |
+| R9 | Protect shared edits | `api/edits.ts`, `app/src/auth.ts`, `app/src/data.ts` | SAFE DISABLED | Browser credentials and Vite edit token removed; POST now fails closed with 503. Existing overlays remain readable. Server-side sessions and authorized writes remain future work. |
 | R10 | Deploy one authoritative frontend | `vercel.json`, `app/`, `src/`, `frontend/` | PARTIAL | Vercel selects `app/`; legacy trees remain and need a documented consolidation decision. |
 | R11 | Automated CI verification | `.github/workflows/verify.yml` | PARTIAL | Core typechecks/tests/builds have passed in prior runs; current run #442 is in progress and the baseline was red on data integrity. |
 | R12 | Verified production deployment | `vercel.json`, deployment docs | NOT VERIFIED | No confirmed production URL or end-to-end smoke-test evidence in this work session. |
@@ -21,4 +21,5 @@
 - **PARTIAL** — some functionality exists, but important behavior or verification remains.
 - **BLOCKED** — a release gate prevents safe publication or use.
 - **BROKEN** — current implementation cannot meet the requirement safely.
+- **SAFE DISABLED** — the risky capability is disabled fail-closed; the intended feature is not yet available.
 - **NOT VERIFIED** — no reliable evidence of real deployment/runtime behavior.
