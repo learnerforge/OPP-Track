@@ -29,6 +29,12 @@ class SourceRecoveryTest(unittest.TestCase):
     def test_successful_source_advances_missing_counter(self):
         self.assertEqual(next_missing_run_count("Devpost", 0, {"NPTEL"}), 1)
 
+    def test_empty_unverified_source_does_not_advance_missing_counter(self):
+        self.assertEqual(
+            next_missing_run_count("Fastweb", 2, {"Fastweb", "Indeed"}),
+            2,
+        )
+
     def test_missing_counter_is_clamped_to_non_negative(self):
         self.assertEqual(next_missing_run_count("Devpost", -5, set()), 1)
 
