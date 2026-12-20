@@ -43,3 +43,12 @@ test/build commands were rerun with approved local execution and passed.
 - Failed: published-data integrity (canonical/manifest SHA-256 mismatch) and live sanity gate (3,869 candidate records vs 2,887 published baseline; source-level regressions unexplained).
 - Read-only catalogue audit: 1,934 quality signals across eight rules, including 1,105 source/type mismatches, 499 location/mode conflicts, 131 non-detail URLs and 55 remote/offline contradictions. Signals overlap and are not unique-record counts.
 - This run includes Job/Course taxonomy validation, source-specific parser safeguards, strict Fastweb/Buddy4Study URL rules, synthetic fallback guard, and diagnostic audit. It does not mean the existing canonical dataset was corrected or published.
+
+
+## 2026-12-20 — publication recovery verification
+
+- Workflow run #677, commit `9f837af6`: [GitHub Actions](https://github.com/learnerforge/OPP-Track/actions/runs/50645898918).
+- Passed: root/app/API TypeScript, npm tests, both builds, Node validation, read-only catalogue audit and Python unittest discovery (**50 tests**).
+- Failed: published-data integrity (canonical/manifest checksum mismatch) and live sanity gate (3,869 vs 2,887 baseline; source deltas unresolved).
+- Added and passed a regression test proving that a matching canonical hash with incomplete public artifacts triggers repair rather than an idempotent early-return failure.
+- Publisher now writes the immutable snapshot first, updates the private manifest, and atomically replaces the public manifest last as the serving pointer. This improves recovery but does not resolve the current legacy manifest mismatch.
