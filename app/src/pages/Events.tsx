@@ -311,7 +311,7 @@ function readInitialFilters() {
   return obj;
 }
 
-/** Gated events page — only rendered for a logged-in session. */
+/** Public opportunity catalogue. Shared edits remain disabled pending server-side auth. */
 export default function Events() {
   const init = useMemo(() => readInitialFilters(), []);
   const [data, setData] = useState<LoadedCatalog | null>(null);
