@@ -45,6 +45,12 @@ class CatalogueAuditTests(unittest.TestCase):
         ])
         self.assertEqual(report["issue_count"], 0)
 
+    def test_buddy4study_rejects_non_opportunity_pages(self):
+        report = audit.audit_items([
+            item("Buddy4Study", "Scholarship", "Career Test", "https://www.buddy4study.com/page/buddy4study-career-test", location="India", mode="unknown"),
+        ])
+        self.assertEqual(report["issue_counts"]["non_detail_listing_url"], 1)
+
     def test_flags_job_board_role_misclassified_as_internship(self):
         report = audit.audit_items([
             item("Himalayas", "Internship", "Principal ASIC Engineer", "https://himalayas.app/jobs/example")
