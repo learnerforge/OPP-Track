@@ -95,15 +95,20 @@ def scrape_swayam() -> list[ScrapeItem]:
             timeout=60000,
         )
     except Exception as e:
-        logger.error(f"Error fetching SWAYAM: {e}")
-        return items
+        raise RuntimeError(f"SWAYAM request failed: {e}") from e
 
     if page.status != 200:
-        logger.warning(f"SWAYAM returned status {page.status} for {SWAYAM_EXPLORER_URL}")
-        return items
+        raise RuntimeError(
+            f"SWAYAM returned HTTP {page.status} for {SWAYAM_EXPLORER_URL}"
+        )
 
     cards = page.css("course-card")
     logger.info(f"SWAYAM: found {len(cards)} course cards")
+    if not cards:
+        raise RuntimeError(
+            "SWAYAM returned HTTP 200 but no course cards matched the expected "
+            "DOM selector; treat this as parser drift, not a genuinely empty catalog"
+        )
 
     seen_links: set[str] = set()
     for card in cards:
