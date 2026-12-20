@@ -4,18 +4,20 @@ OPP-Track is being evolved into a public technology-events and opportunities dis
 
 **Last committed published catalog: 2,887 opportunities from 70 sources** (497 hackathons, 937 competitions, 656 internships, 797 certifications; 1,685 rolling + 1,202 with dated deadlines). Its manifest timestamp is 2026-10-23; newer scrape results remain unpublished until the regression gate passes.
 
-## Target architecture
+## Active architecture (verified repository configuration)
 
-- **Frontend:** React 18, TypeScript, Vite 6 and Tailwind CSS v4.
-- **Runtime:** Vercel static deployment plus serverless API functions.
-- **Database:** Neon PostgreSQL through the Vercel Marketplace integration (schema prepared; production connection and cutover are still pending).
-- **Ingestion:** Existing Python 3.13 scraper adapters → normalized candidate records → validation → transactional database promotion.
-- **Search:** PostgreSQL full-text search and indexed filters; no Elasticsearch or Redis in the first release.
-- **Storage discipline:** no raw HTML, screenshots, browser traces or repeated full JSON snapshots in Git.
+- **Deployed frontend:** the standalone React 18 + TypeScript + Vite application in `app/`. Vercel builds it with `npm run build:app` and publishes `app/dist`.
+- **Legacy frontend trees:** root `src/` is frozen and is not the Vercel application; `frontend/` is a separate legacy/personal-tracker implementation and is not selected by `vercel.json`. Do not develop features in either tree unless a migration is explicitly planned.
+- **Catalog source of truth:** `data/scraped_opportunities.json` is the canonical JSON dataset. The publisher creates a manifest and immutable, hash-named public snapshot under `public/data/`.
+- **API:** Vercel serverless functions in `api/` read the canonical dataset and expose catalogue, health, stats, source and export endpoints.
+- **Personal edits:** `POST /api/edits` stores an allow-listed edit overlay in Vercel Blob. It is separate from the scraper-owned canonical dataset.
+- **Ingestion:** Python 3.13 scraper adapters → normalization/deduplication → merge with last-known records → stale filtering → quality scoring → validation → regression gate → guarded publication.
+- **Database:** `db/migrations/0001_initial.sql` is a prepared schema only. The active application does not currently use Neon/PostgreSQL. Database integration is deferred; do not provision or cut over a database as part of the current JSON-backed release.
+- **Storage discipline:** do not commit raw HTML, screenshots, browser traces or repeated full JSON snapshots. Keep the JSON publisher as the only writer of canonical/published data.
 
 ## Features
 
-- **Automatic catalog** — 2,887 published opportunities from 70 source adapters (Devpost, Devfolio, Unstop, HackerEarth, Internshala, and more), refreshed by the engine
+- **Automatic catalog** — the last verified published snapshot contains 2,887 opportunities from 70 source adapters (snapshot dated 2026-10-23; freshness is currently blocked by failing regression checks)
 - **Personal tracking layered on top** — status (Not Started → Applied → In Progress → Rejected/Completed), notes, manual add/edit/delete
 - **Deadline dashboard** — urgency color-coding (🔴 ≤2d, 🟡 3–7d, 🟢 8+d, ⚪ rolling/completed), countdowns, weekly review of closing-soon items
 - **Filters & search** — type, status, source, tag, title text; evergreen ("rolling") items handled as first-class
@@ -72,7 +74,7 @@ py -3.13 scripts/scrapers/run_all.py            # Windows
 python3.13 scripts/scrapers/run_all.py          # macOS / Linux
 ```
 
-**Freshness:** the existing scheduled scraper workflow belongs to the legacy JSON publication path. It must be disabled or redirected to database staging before the relational database becomes the source of truth. Do not let scheduled jobs write to the production catalogue during migration.
+**Freshness:** the full scraper workflow is scheduled every 8 hours and still targets the JSON publication path. The latest scheduled run scraped successfully but its regression gate blocked publication: the scraper returned zero records for NPTEL, SWAYAM and Turing, and the gate also exposed a stale four-category enum while the active validator accepts seven categories. The existing published snapshot must remain untouched until these source failures and the gate are corrected. Do not describe the catalogue as freshly updated until a guarded publish succeeds.
 
 **Integrity:** every publish records `sha256`, counts, and provenance in `data/manifest.json`, copies the byte-identical dataset to `public/data/opportunities.<sha8>.json` (immutable), and rotates backups into `data/backups/` (7 daily + 8 weekly). The sanity gate refuses to publish a dataset that collapsed >20% or lost >50% of any source.
 
@@ -92,7 +94,7 @@ Deployed as Vercel functions under `/api` (GET only, no writes):
 | `/api/og` | dynamic Open-Graph image |
 | `/api/export` | full export as `csv` / `ics` / `json` |
 
-See `docs/API.md` for parameters, cache policies, and error shapes.
+The catalog endpoints are GET-only. `POST /api/edits` is a separate, allow-listed Blob-backed edit path and must be secured server-side before it is treated as an admin feature. See `docs/API.md` for parameters, cache policies, and error shapes.
 
 ## Project Structure
 
