@@ -34,3 +34,12 @@ test/build commands were rerun with approved local execution and passed.
 - Passed: npm security audit, freeze check, root/app/API TypeScript, npm tests, both builds, Node data validation and Python unittest discovery (31 tests).
 - Failed: published data integrity because the manifest SHA-256 does not match the canonicalized dataset; live sanity gate because the canonical candidate is 3,869 vs 2,887 baseline (+34%) and 14 source deltas exceed the configured threshold.
 - This run includes the source-outcome guard, partial-scan retention and Microsoft/Indeed/Himalayas/Remotive/LinkedIn parser safeguards. No canonical or public data was changed.
+
+
+## 2026-12-20 — data audit and taxonomy tranche
+
+- Workflow run #656, commit `49db7337`: [GitHub Actions](https://github.com/learnerforge/OPP-Track/actions/runs/50645287797).
+- Passed: freeze check, root/app/API TypeScript, npm tests, root/app builds, Node validation, read-only catalogue audit and Python unittest discovery (**48 tests**).
+- Failed: published-data integrity (canonical/manifest SHA-256 mismatch) and live sanity gate (3,869 candidate records vs 2,887 published baseline; source-level regressions unexplained).
+- Read-only catalogue audit: 1,934 quality signals across eight rules, including 1,105 source/type mismatches, 499 location/mode conflicts, 131 non-detail URLs and 55 remote/offline contradictions. Signals overlap and are not unique-record counts.
+- This run includes Job/Course taxonomy validation, source-specific parser safeguards, strict Fastweb/Buddy4Study URL rules, synthetic fallback guard, and diagnostic audit. It does not mean the existing canonical dataset was corrected or published.
