@@ -1,6 +1,6 @@
 # OPP-Track
 
-OPP-Track is being evolved into a public technology-events and opportunities discovery platform inspired by the browsing experience of Techsnap Events. The target product combines a structured event catalogue, accurate multi-dimensional classification, source-linked listings, city/date/topic filters and a compact database-backed API. The existing React/Vite app and scraper adapters are being retained where they are sound.
+OPP-Track is being evolved into a public technology-events and opportunities discovery platform inspired by the browsing experience of Techsnap Events. The target product combines a structured opportunity catalogue, accurate multi-dimensional classification, source-linked listings, location/date/topic filters and a compact JSON-backed API. The existing React/Vite app and scraper adapters are being retained where they are sound.
 
 **Last committed published catalog: 2,887 opportunities from 70 sources** (497 hackathons, 937 competitions, 656 internships, 797 certifications; 1,685 rolling + 1,202 with dated deadlines). Its manifest timestamp is 2026-10-23; newer scrape results remain unpublished until the regression gate passes.
 
@@ -15,36 +15,36 @@ OPP-Track is being evolved into a public technology-events and opportunities dis
 - **Database:** `db/migrations/0001_initial.sql` is a prepared schema only. The active application does not currently use Neon/PostgreSQL. Database integration is deferred; do not provision or cut over a database as part of the current JSON-backed release.
 - **Storage discipline:** do not commit raw HTML, screenshots, browser traces or repeated full JSON snapshots. Keep the JSON publisher as the only writer of canonical/published data.
 
-## Features
+## Current deployed features
 
-- **Automatic catalog** — the last verified published snapshot contains 2,887 opportunities from 70 source adapters (snapshot dated 2026-10-23; freshness is currently blocked by failing regression checks)
-- **Personal tracking layered on top** — status (Not Started → Applied → In Progress → Rejected/Completed), notes, manual add/edit/delete
-- **Deadline dashboard** — urgency color-coding (🔴 ≤2d, 🟡 3–7d, 🟢 8+d, ⚪ rolling/completed), countdowns, weekly review of closing-soon items
-- **Filters & search** — type, status, source, tag, title text; evergreen ("rolling") items handled as first-class
-- **Reminders** — browser notifications for upcoming deadlines
-- **Stats panel** — counts by status, type, and monthly progress
-- **Export** — JSON/CSV download; the API also serves iCalendar (ICS)
-- **Complete data, always** — every copy of the catalog is the full set; never truncated or sampled
+- **Public catalogue** — browse the last published snapshot of 2,887 opportunities from 70 source adapters. The snapshot is dated 2026-10-23 and is currently stale.
+- **Search and filters** — title search, opportunity type, source, tags, participation mode, region, cost and deadline filters.
+- **Sorting** — deadline, prize (within a currency), date added, title, source, location proximity and Bharat-first ordering.
+- **Location helpers** — online/remote and physical listings are distinguished; browser geolocation is requested only when nearest-location sorting is selected.
+- **Read API** — catalogue, health, manifest, statistics, source health, individual records and exports.
+- **Edit overlay infrastructure** — existing Blob-backed edits remain readable, but all shared writes are disabled until server-side authentication is implemented.
+
+The deployed app does **not** currently provide bookmarks, personal application tracking, browser reminders, a deadline calendar or a full admin dashboard. These are future product work, not completed features.
 
 ## Product and engineering plan
 
 - [Techsnap Events implementation plan](docs/TECHSNAP_EVENTS_IMPLEMENTATION_PLAN.md)
 - [Local development setup](docs/LOCAL_DEVELOPMENT_SETUP.md)
-- [Neon + Vercel deployment guide](docs/VERCEL_NEON_DEPLOYMENT.md)
+- [Deferred Neon migration notes](docs/VERCEL_NEON_DEPLOYMENT.md)
 - [Database migration 0001](db/migrations/0001_initial.sql)
 
-**Migration status:** the initial relational schema is committed, but the live Neon database has not yet been provisioned/connected and the public API has not yet cut over. Until that happens, the legacy JSON catalogue remains the fallback source. The committed snapshot manifest is dated 2026-10-23 and must be treated as stale until a single approved ingestion run is completed.
+**Database status:** PostgreSQL integration is deferred. The JSON dataset and guarded publisher remain the active data path. The committed snapshot manifest is dated 2026-10-23 and must be treated as stale until a new candidate passes all validation, regression and integrity checks.
 
 ## Quick Start
 
 ```bash
-npm install
-npm run dev        # http://localhost:5173
+npm ci
+npm run dev:app    # deployed app at http://localhost:5173
 ```
 
 ```bash
-npm run build      # production build → dist/
-npm run preview    # serve the build locally
+npm run build:app
+npm run preview:app
 ```
 
 Node.js is pinned to **26.15.1 LTS** (`.nvmrc`; `engines` enforces ≥26 <27).
@@ -53,10 +53,10 @@ Node.js is pinned to **26.15.1 LTS** (`.nvmrc`; `engines` enforces ≥26 <27).
 
 ## Data Pipeline
 
-The catalog lives in `data/scraped_opportunities.json` (canonical, committed). A scheduled engine refreshes it and the app redeploys — you never edit it by hand:
+The catalog lives in `data/scraped_opportunities.json` (canonical, committed). The scheduled engine runs in an isolated CI checkout and only commits a candidate after the quality gates pass. Never hand-edit the canonical or generated publication files:
 
 ```bash
-npm run scrape              # legacy scraper command; do not run before DB importer/candidate workflow is ready
+python scripts/scrapers/run_all.py --multi --quick --output data/_scratch.json  # safe scratch candidate
 npm run scrape:quick        # fast subset
 npm run validate            # schema/contract validation (exit 1 on errors)
 npm run validate:links      # additionally HTTP-checks every link (network)
