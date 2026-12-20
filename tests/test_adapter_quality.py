@@ -17,7 +17,23 @@ is_indeed_job_detail_url = base.is_indeed_job_detail_url
 is_linkedin_job_detail_url = base.is_linkedin_job_detail_url
 infer_location_mode = base.infer_location_mode
 classify_location = base.classify_location
+is_professional_certificate_type = base.is_professional_certificate_type
+has_credential_evidence = base.has_credential_evidence
 ScrapePartial = base.ScrapePartial
+
+
+class CredentialEvidenceTests(unittest.TestCase):
+    def test_coursera_only_accepts_professional_certificate_products(self):
+        self.assertTrue(is_professional_certificate_type("PROFESSIONAL_CERTIFICATE"))
+        self.assertTrue(is_professional_certificate_type("Professional Certificate"))
+        self.assertFalse(is_professional_certificate_type("COURSE"))
+        self.assertFalse(is_professional_certificate_type("SPECIALIZATION"))
+        self.assertFalse(is_professional_certificate_type("GUIDED_PROJECT"))
+
+    def test_edx_requires_explicit_credential_award_metadata(self):
+        self.assertTrue(has_credential_evidence({"educationalCredentialAwarded": "Certificate"}))
+        self.assertTrue(has_credential_evidence({"credentialCategory": ["Professional Certificate"]}))
+        self.assertFalse(has_credential_evidence({"@type": "Course", "name": "Intro to Python"}))
 
 
 class MicrosoftInternshipSlugTests(unittest.TestCase):
