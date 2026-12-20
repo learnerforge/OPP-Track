@@ -16,6 +16,7 @@ import httpx
 
 from scripts.scrapers.base import (
     ScrapeItem,
+    ScrapePartial,
     clean_text,
     deduplicate_by_link,
     is_explicit_internship,
@@ -139,6 +140,8 @@ def scrape_remotive() -> list[ScrapeItem]:
 
     items = deduplicate_by_link(items)
     logger.info("Remotive: scraped %d items", len(items))
+    if len(items) >= MAX_ITEMS or len(jobs) >= 50:
+        raise ScrapePartial(items, "Remotive scan hit its API/item limit; unseen records are not confirmed absent")
     return items
 
 
