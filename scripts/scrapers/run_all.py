@@ -75,6 +75,7 @@ from scripts.scrapers.base import (
     classify_location,
     infer_location_mode,
     next_missing_run_count,
+    classify_scrape_result,
 )
 from scripts.scrapers.devfolio import scrape_devfolio
 from scripts.scrapers.devpost import scrape_devpost
@@ -311,7 +312,7 @@ def run_scraper(name: str, func, *, retries: int = 1) -> tuple[list[ScrapeItem],
         try:
             results = func()
             elapsed = time.time() - t0
-            status = "ok" if results else "empty_unverified"
+            status = classify_scrape_result(results)
             logging.info(f"    {name} finished in {elapsed:.1f}s — {len(results)} items [{status}]")
             return results, {"status": status, "items": len(results), "elapsed_s": round(elapsed, 1)}
         except ScrapeBlocked as e:
