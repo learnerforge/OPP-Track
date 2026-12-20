@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import Nav from "../components/Nav";
-import { isLoggedIn } from "../auth";
-import { navigate } from "../router";
 import {
   EDITABLE_FIELDS,
   FIELD_LABELS,
@@ -338,11 +336,6 @@ export default function Events() {
   const [origin, setOrigin] = useState<Coord | null>(null);
   const [geoState, setGeoState] = useState<"idle" | "asking" | "denied" | "ready">("idle");
 
-  // Gate: bounce to login when there is no session flag.
-  useEffect(() => {
-    if (!isLoggedIn()) navigate("/login");
-  }, []);
-
   useEffect(() => {
     let cancelled = false;
     loadCatalog()
@@ -544,17 +537,6 @@ export default function Events() {
   const onSaved = (id: string, edit: StoredEdit) =>
     setEdits((prev) => ({ ...prev, [id]: edit }));
 
-  if (!isLoggedIn()) {
-    return (
-      <>
-        <Nav />
-        <main className="mx-auto max-w-5xl px-6 py-20 text-ink-muted">
-          Redirecting to login…
-        </main>
-      </>
-    );
-  }
-
   return (
     <>
       <Nav />
@@ -562,7 +544,7 @@ export default function Events() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-mono text-xs uppercase tracking-widest text-ink-muted">
-              Members only
+              Student opportunity catalogue
             </p>
             <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink">
               Events
