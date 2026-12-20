@@ -14,6 +14,7 @@ next_missing_run_count = scraper_base.next_missing_run_count
 classify_scrape_result = scraper_base.classify_scrape_result
 preserve_last_known_fields = scraper_base.preserve_last_known_fields
 ScrapeItem = scraper_base.ScrapeItem
+ScrapeEmptyVerified = scraper_base.ScrapeEmptyVerified
 
 
 class SourceRecoveryTest(unittest.TestCase):
@@ -22,6 +23,30 @@ class SourceRecoveryTest(unittest.TestCase):
 
     def test_nonempty_adapter_result_is_success(self):
         self.assertEqual(classify_scrape_result([object()]), "ok")
+
+    def test_verified_empty_requires_auditable_evidence(self):
+        result = ScrapeEmptyVerified(
+            evidence="Fetched and parsed the complete listing page; zero eligible records.",
+            pages_checked=1,
+            status_code=200,
+            parser_version="v1",
+        )
+        self.assertEqual(result.pages_checked, 1)
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.parser_version, "v1")
+
+    def test_verified_empty_rejects_missing_or_invalid_evidence(self):
+        with self.assertRaises(ValueError):
+            ScrapeEmptyVerified(evidence="", pages_checked=1, status_code=200, parser_version="v1")
+        with self.assertRaises(ValueError):
+            ScrapeEmptyVerified(evidence="No results", pages_checked=0, status_code=200, parser_version="v1")
+        with self.assertRaises(ValueError):
+            ScrapeEmptyVerified(evidence="No results", pages_checked=1, status_code=403, parser_version="v1")
+
+    def test_verified_empty_advances_missing_lifecycle(self):
+        # Verified absence is not an unavailable source; the normal three-run
+        # lifecycle can retire records that the source has genuinely removed.
+        self.assertEqual(next_missing_run_count("Example Source", 1, set()), 2)
 
     def test_unavailable_source_does_not_advance_missing_counter(self):
         self.assertEqual(
