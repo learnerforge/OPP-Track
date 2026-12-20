@@ -13,9 +13,9 @@ This index is the entry point for project documentation. The active engineering 
 | [Repository map](engineering/REPOSITORY_MAP.md) | Active paths and ownership | Active |
 | [Project overview](PROJECT_OVERVIEW.md) | Product scope and active implementation paths | Active |
 | [Implementation plan](engineering/IMPLEMENTATION_PLAN.md) | Short execution queue | Active; defers to master plan |
-| [Data contract](DATA_CONTRACT.md) | Record schema and storage invariants | Active; reconcile against runtime |
+| [Data contract](DATA_CONTRACT.md) | Nine-category record schema and storage invariants | Active; reconcile against runtime |
 | [Scraping system](SCRAPING_SYSTEM.md) | Adapter and ingestion technical reference | Active; audit against code |
-| [Scraping workflow](SCRAPING_WORKFLOW.md) | Operator commands and run sequence | Active; audit against workflows |
+| [Scraping workflow](SCRAPING_WORKFLOW.md) | Operator commands and run sequence | Active; audit against workflows |\n| [Catalogue audit](../scripts/audit_catalogue.py) | Read-only source/type/URL/duplicate/location quality diagnostics; run with `npm run audit:data` | Active
 | [API](API.md) | Public and privileged API contract | Active; audit against handlers |
 | [Local development](LOCAL_DEVELOPMENT_SETUP.md) | Reproducible local setup | Active |
 | [Coding rules](CODING_RULES.md) | Engineering standards | Active |
