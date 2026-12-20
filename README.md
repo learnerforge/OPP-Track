@@ -10,7 +10,7 @@ OPP-Track is being evolved into a public technology-events and opportunities dis
 - **Legacy frontend trees:** root `src/` is frozen and is not the Vercel application; `frontend/` is a separate legacy/personal-tracker implementation and is not selected by `vercel.json`. Do not develop features in either tree unless a migration is explicitly planned.
 - **Catalog source of truth:** `data/scraped_opportunities.json` is the canonical JSON dataset. The publisher creates a manifest and immutable, hash-named public snapshot under `public/data/`.
 - **API:** Vercel serverless functions in `api/` read the canonical dataset and expose catalogue, health, stats, source and export endpoints.
-- **Personal edits:** `POST /api/edits` stores an allow-listed edit overlay in Vercel Blob. It is separate from the scraper-owned canonical dataset.
+- **Personal edits:** existing edit overlays can be read from Vercel Blob; `POST /api/edits` is disabled until server-side authentication and authorization are implemented.
 - **Ingestion:** Python 3.13 scraper adapters → normalization/deduplication → merge with last-known records → stale filtering → quality scoring → validation → regression gate → guarded publication.
 - **Database:** `db/migrations/0001_initial.sql` is a prepared schema only. The active application does not currently use Neon/PostgreSQL. Database integration is deferred; do not provision or cut over a database as part of the current JSON-backed release.
 - **Storage discipline:** do not commit raw HTML, screenshots, browser traces or repeated full JSON snapshots. Keep the JSON publisher as the only writer of canonical/published data.
@@ -57,7 +57,6 @@ The catalog lives in `data/scraped_opportunities.json` (canonical, committed). T
 
 ```bash
 python scripts/scrapers/run_all.py --multi --quick --output data/_scratch.json  # safe scratch candidate
-npm run scrape:quick        # fast subset
 npm run validate            # schema/contract validation (exit 1 on errors)
 npm run validate:links      # additionally HTTP-checks every link (network)
 npm run publish:data        # guarded publish: validate → sanity gate →
