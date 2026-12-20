@@ -33,9 +33,6 @@ def scrape_apple_jobs() -> list[ScrapeItem]:
 
     if resp.status_code != 200:
         logger.warning("Apple Jobs returned %d", resp.status_code)
-        item = ScrapeItem(title="Apple Internships", type="Internship", source="Apple Jobs", link=APPLE_URL, deadline="", eligibility="Students and recent graduates; global", tags=["apple", "internship", "swe", "tech"], location="Various", organizer="Apple", notes="Visit link for current openings. Source: jobs.apple.com.")
-        if not item.validate():
-            items.append(item)
         return items
 
     from scrapling import Selector
@@ -68,11 +65,6 @@ def scrape_apple_jobs() -> list[ScrapeItem]:
             tags=["apple", "internship", "swe", "tech"], location=location or "Various",
             organizer="Apple", notes="Source: jobs.apple.com.",
         )
-        if not item.validate():
-            items.append(item)
-
-    if not items:
-        item = ScrapeItem(title="Apple Internships", type="Internship", source="Apple Jobs", link=APPLE_URL, deadline="", eligibility="Students and recent graduates; global", tags=["apple", "internship", "swe", "tech"], location="Various", organizer="Apple", notes="Visit link for current openings. Source: jobs.apple.com.")
         if not item.validate():
             items.append(item)
 
