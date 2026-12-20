@@ -148,6 +148,16 @@ def parse_deadline(raw: str) -> str:
     return ""
 
 
+def classify_scrape_result(items: list[object]) -> str:
+    """Classify a legacy adapter result without claiming empty means healthy.
+
+    Adapters currently return plain lists and do not provide evidence that a
+    successful fetch/parse yielded zero relevant records. Therefore an empty
+    list is unverified and must preserve last-known records.
+    """
+    return "ok" if items else "empty_unverified"
+
+
 def next_missing_run_count(
     source: str,
     current_missing_runs: int | None,
