@@ -96,6 +96,7 @@ jobs:
       # unittest.TestCase-based to be collected by discover (bare pytest
       # functions are not collected by unittest).
       - name: Python tests (unittest discovery)
+        if: always() && !cancelled()
         shell: bash
         run: |
           if ls tests/test_*.py >/dev/null 2>&1; then
@@ -109,6 +110,7 @@ jobs:
       # dataset during integration). It must never be silently skipped: a
       # missing script means a broken checkout, so fail loudly.
       - name: Python sanity gate
+        if: always() && !cancelled()
         shell: bash
         run: |
           if [ ! -f scripts/sanity_gate.py ]; then
