@@ -140,7 +140,6 @@ from scripts.scrapers.interviewbit import scrape_interviewbit
 from scripts.scrapers.codingninjas import scrape_codingninjas
 from scripts.scrapers.remotive import scrape_remotive
 from scripts.scrapers.himalayas import scrape_himalayas
-from scripts.scrapers.console_dev import scrape_console_dev
 from scripts.scrapers.simplifyjobs import scrape_simplify_internships
 from scripts.scrapers.turing import scrape_turing
 # Tier 1 - Corporate Careers
@@ -248,7 +247,6 @@ SCRAPERS = {
     "codingninjas": ("CodingNinjas", scrape_codingninjas),
     "remotive": ("Remotive", scrape_remotive),
     "himalayas": ("Himalayas", scrape_himalayas),
-    "console_dev": ("Console.dev", scrape_console_dev),
     "simplifyjobs": ("SimplifyJobs", scrape_simplify_internships),
     "turing": ("Turing", scrape_turing),
     # Tier 1 - Corporate Careers
