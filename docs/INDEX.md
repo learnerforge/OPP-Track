@@ -10,6 +10,7 @@ This index is the entry point for project documentation. The active engineering 
 | [Progress](engineering/PROGRESS.md) | Evidence-backed implementation status and current blockers | Active |
 | [Requirements matrix](engineering/REQUIREMENTS_MATRIX.md) | Requirement-level acceptance and verification status | Active |
 | [Repository map](engineering/REPOSITORY_MAP.md) | Active paths and ownership | Active |
+| [Project overview](PROJECT_OVERVIEW.md) | Product scope and active implementation paths | Active |
 | [Implementation plan](engineering/IMPLEMENTATION_PLAN.md) | Short execution queue | Active; defers to master plan |
 | [Data contract](DATA_CONTRACT.md) | Record schema and storage invariants | Active; reconcile against runtime |
 | [Scraping system](SCRAPING_SYSTEM.md) | Adapter and ingestion technical reference | Active; audit against code |
