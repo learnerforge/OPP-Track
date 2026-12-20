@@ -1,4 +1,4 @@
-**Current implementation note (2026-12-20):** This is a technical reference, not proof that every adapter is currently healthy. Verify every command and adapter claim against the current code. Source outcomes must distinguish verified empty from blocked, timeout, transport, parse and schema failures. See the [master engineering plan](engineering/MASTER_PLAN.md) and [current progress](engineering/PROGRESS.md).
+**Current implementation note (2026-12-20):** This document contains historical adapter descriptions and must be reconciled against current source code before operational use. Empty legacy adapter results are `empty_unverified`; capped scans are `partial`; neither proves source absence. Current parser safeguards include token-aware internship checks, individual-job URL validation and conservative location-mode inference. See [source delta audit](engineering/SOURCE_DELTA_AUDIT.md), [data contract](DATA_CONTRACT.md) and [master engineering plan](engineering/MASTER_PLAN.md).
 
 # OPP-Track Scraping System — Definitive Reference
 
