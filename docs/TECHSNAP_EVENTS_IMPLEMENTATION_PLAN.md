@@ -62,7 +62,7 @@ PostgreSQL is the source of truth after cutover. Git stores code, SQL migrations
 
 Keep independent dimensions independent:
 
-- **Primary category:** Hackathon, Internship, Competition, Certification, Scholarship, Fellowship, Event.
+- **Primary category:** Hackathon, Competition, Event, Internship, Job, Scholarship, Fellowship, Course, Certification.
 - **Event format:** Meetup, Conference, Workshop, Webinar, Bootcamp, Summit, Challenge, Course, Other.
 - **Topic:** AI, GenAI, Machine Learning, Data Science, Web Development, Cloud, Cybersecurity, Open Source, Startups, Founders, Robotics, Design, Other.
 - **Delivery:** Online, In-person, Hybrid, Unknown.
