@@ -17,7 +17,6 @@ import httpx
 from scripts.scrapers.base import (
     ScrapeItem,
     clean_text,
-    classify_location,
     deduplicate_by_link,
 )
 
@@ -136,7 +135,8 @@ def scrape_remotive() -> list[ScrapeItem]:
             deadline="",
             eligibility=eligibility,
             tags=tags,
-            location=location,
+            location="Online",
+            location_mode="online",
             organizer=company,
             notes=notes,
         )
