@@ -9,6 +9,7 @@ import re
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, date, timedelta
 from typing import Optional
+from urllib.parse import parse_qs, urljoin, urlparse
 
 
 @dataclass
@@ -146,6 +147,29 @@ def parse_deadline(raw: str) -> str:
         return parse_deadline(match.group(1))
 
     return ""
+
+
+def is_internship_slug(slug: str) -> bool:
+    """Match explicit internship tokens without matching 'international'."""
+    return bool(re.search(r"(?:^|[-_])internships?(?:$|[-_])", slug, re.I))
+
+
+def is_explicit_internship(title: str, employment_type: str = "") -> bool:
+    """Accept internship only when structured type or title explicitly says so."""
+    if employment_type and employment_type.strip():
+        return bool(re.search(r"\bintern(?:ship)?\b", employment_type, re.I))
+    return bool(re.search(r"(?<![a-z])intern(?:ship)?(?![a-z])", title or "", re.I))
+
+
+def is_indeed_job_detail_url(raw_url: str) -> bool:
+    """Accept only Indeed individual job-detail URLs with a stable job key."""
+    url = urlparse(urljoin("https://www.indeed.com", raw_url or ""))
+    host = (url.hostname or "").lower()
+    if host != "indeed.com" and not host.endswith(".indeed.com"):
+        return False
+    if url.path.rstrip("/").lower() not in {"/viewjob", "/rc/clk"}:
+        return False
+    return bool(parse_qs(url.query).get("jk", [""])[0].strip())
 
 
 def classify_scrape_result(items: list[object]) -> str:
