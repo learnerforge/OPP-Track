@@ -233,6 +233,52 @@ def is_indeed_job_detail_url(raw_url: str) -> bool:
     return bool(parse_qs(url.query).get("jk", [""])[0].strip())
 
 
+def preserve_last_known_fields(new: ScrapeItem, old: ScrapeItem) -> ScrapeItem:
+    """Keep stronger prior field values when the latest parse omits them.
+
+    Source adapters do not yet express explicit field-clearing evidence. Empty
+    strings and generic placeholders therefore mean "not observed", not
+    "erase the last known value". Primary type and non-empty current values are
+    allowed to change so corrected classification and source updates win.
+    """
+    placeholders = {"", "unknown", "n/a", "not specified", "various"}
+    fields = (
+        "deadline",
+        "eligibility",
+        "location",
+        "location_mode",
+        "prize_pool",
+        "participants",
+        "organizer",
+        "duration",
+        "notes",
+        "title",
+        "link",
+        "source",
+    )
+    for name in fields:
+        current = getattr(new, name, "")
+        previous = getattr(old, name, "")
+        is_missing = current is None or (
+            isinstance(current, str) and current.strip().casefold() in placeholders
+        )
+        if is_missing and previous:
+            setattr(new, name, previous)
+
+    # Tags are additive facets. Preserve old evidence when a parser returns no
+    # tags and union values when both generations provide tags.
+    merged_tags: list[str] = []
+    seen_tags: set[str] = set()
+    for tag in [*(old.tags or []), *(new.tags or [])]:
+        value = str(tag).strip()
+        key = value.casefold()
+        if value and key not in seen_tags:
+            seen_tags.add(key)
+            merged_tags.append(value)
+    new.tags = merged_tags
+    return new
+
+
 def classify_scrape_result(items: list[object]) -> str:
     """Classify a legacy adapter result without claiming empty means healthy.
 
