@@ -407,7 +407,7 @@ def normalize_link(url: str) -> str:
 
 
 _OFFLINE_KEYWORDS = re.compile(
-    r'\b(in[- ]?person|on[- ]?site|campus|onsite|physical|venue|location|city|state|country|address)\b', re.I
+    r'\b(in[- ]?person|on[- ]?site|campus|onsite|physical|venue|address|auditorium|conference hall)\b', re.I
 )
 _ONLINE_KEYWORDS = re.compile(
     r'\b(virtual|remote|online|digital|anywhere|worldwide|global|webinar|zoom|meet|discord)\b', re.I
@@ -421,7 +421,7 @@ _CITY_PATTERNS = re.compile(
     r'tokyo|beijing|shanghai|seoul|bangkok|jakarta|manila|nairobi|cape town)\b', re.I
 )
 
-_HYBRID_KEYWORDS = re.compile(r'\b(hybrid|both|mix|blended)\b', re.I)
+_HYBRID_KEYWORDS = re.compile(r'\bhybrid\b', re.I)
 
 # India/Bharat signals. Deliberately does NOT match the bare word "in" (which
 # would make "in person" and "in 2026" look Indian). Covers the country names,
@@ -471,9 +471,9 @@ def infer_location_mode(text: str) -> str:
     if _HYBRID_KEYWORDS.search(text_lower):
         return "hybrid"
     has_online = bool(_ONLINE_KEYWORDS.search(text_lower))
-    has_offline = bool(_OFFLINE_KEYWORDS.search(text_lower)) or bool(
-        _CITY_PATTERNS.search(text_lower)
-    )
+    # A city/country mention is geography or eligibility evidence, not proof
+    # of physical attendance. Only explicit physical-presence language counts.
+    has_offline = bool(_OFFLINE_KEYWORDS.search(text_lower))
     if has_online and has_offline:
         return "hybrid"
     if has_offline:
