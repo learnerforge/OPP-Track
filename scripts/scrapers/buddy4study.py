@@ -12,7 +12,7 @@ import re
 
 from scrapling.fetchers import StealthyFetcher
 
-from scripts.scrapers.base import ScrapeItem, clean_text, parse_deadline, deduplicate_by_link
+from scripts.scrapers.base import ScrapeItem, clean_text, parse_deadline, deduplicate_by_link, buddy4study_primary_type
 
 logger = logging.getLogger(__name__)
 
@@ -30,15 +30,11 @@ def _abs_url(href: str) -> str:
 
 
 def _item_link(wrap) -> str:
-    """Best link for an item: /scholarship/... or /page/... from logo/anchor."""
-    for a in wrap.css("a"):
-        h = (a.attrib.get("href") or "").strip()
-        if "scholarship" in h or "/page/" in h:
-            return _abs_url(h)
-    for a in wrap.css("a"):
-        h = (a.attrib.get("href") or "").strip()
-        if h:
-            return _abs_url(h)
+    """Return only a detail URL that identifies a scholarship/fellowship/grant."""
+    for anchor in wrap.css("a"):
+        href = (anchor.attrib.get("href") or "").strip()
+        if buddy4study_primary_type(href):
+            return _abs_url(href)
     return ""
 
 
@@ -119,9 +115,10 @@ def scrape_buddy4study() -> list[ScrapeItem]:
         if award:
             tags.append("funding")
 
+        item_type = buddy4study_primary_type(link) or "Scholarship"
         item = ScrapeItem(
             title=title,
-            type="Scholarship",
+            type=item_type,
             source="Buddy4Study",
             link=link,
             deadline=deadline,
