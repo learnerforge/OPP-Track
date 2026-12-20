@@ -150,7 +150,7 @@ def _map_product(card: dict, entity: dict, state: dict) -> ScrapeItem | None:
 
 
 def scrape_coursera() -> list[ScrapeItem]:
-    """Scrape Coursera specializations/courses from embedded Apollo state JSON."""
+    """Scrape Coursera courses and professional certificates from embedded Apollo state JSON."""
     items: list[ScrapeItem] = []
 
     for url in COURSERA_URLS:
