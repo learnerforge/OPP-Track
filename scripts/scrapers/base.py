@@ -169,6 +169,15 @@ def is_explicit_internship(title: str, employment_type: str = "") -> bool:
     return bool(re.search(r"(?<![a-z])intern(?:ship)?(?![a-z])", title or "", re.I))
 
 
+def is_linkedin_job_detail_url(raw_url: str) -> bool:
+    """Accept only LinkedIn individual job detail URLs, not generic navigation."""
+    url = urlparse(urljoin("https://www.linkedin.com", raw_url or ""))
+    host = (url.hostname or "").lower()
+    if host != "linkedin.com" and not host.endswith(".linkedin.com"):
+        return False
+    return bool(re.fullmatch(r"/jobs/view/[^/]+/?", url.path, re.I))
+
+
 def is_indeed_job_detail_url(raw_url: str) -> bool:
     """Accept only Indeed individual job-detail URLs with a stable job key."""
     url = urlparse(urljoin("https://www.indeed.com", raw_url or ""))
@@ -495,7 +504,7 @@ def classify_location(text: str) -> str:
     if mode == "online":
         return "Online"
     if re.search(
-        r"\b(venue|address|hall|auditorium|college|university|institute|iit|nit)\b",
+        r"\b(venue|address|hall|auditorium)\b",
         text.lower(),
     ):
         return "Offline"
