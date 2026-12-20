@@ -13,9 +13,15 @@
 ## Immediate work queue
 
 - [x] Reproduce the original verification failure: canonical/manifest checksum mismatch and unexplained source-level deltas.
-- [ ] Explain each source-level count delta before accepting or rejecting the new candidate.
-- [x] Add conservative `empty_unverified` and `partial` source outcomes; preserve last-known records on incomplete scans.\n- [ ] Complete a structured source registry with parser version, access method, allowed types/geographies and last-success metadata.
-- [~] Add fixture-based regression tests for Microsoft, Indeed, LinkedIn, Himalayas, Remotive and location inference; continue across remaining adapters.
+- [~] Add conservative `empty_unverified` and `partial` source outcomes; preserve last-known records on incomplete scans.
+- [~] Remove synthetic fallback listings and generic URL capture from the audited source adapters; expand the AST guard to all scraper modules.
+- [~] Add distinct `Job` and `Course` primary types and correct the Himalayas, Remotive, Coursera, edX, NPTEL and SWAYAM adapters.
+- [~] Tighten Fastweb and Buddy4Study detail URL/category extraction; retire Console.dev from the opportunity catalogue.
+- [x] Add read-only `audit:data` reporting for source/type, detail URL, duplicate and location/mode anomalies.
+- [ ] Complete CI verification of the newest parser, taxonomy and audit changes.
+- [ ] Re-run the full candidate audit after corrected scrapers execute; reconcile legacy records through the guarded lifecycle, not hand edits.
+- [ ] Explain every source-level count delta before accepting or rejecting the candidate.
+- [ ] Complete a structured source registry with parser version, access method, allowed types/geographies and last-success metadata.
 - [ ] Build a labelled classification evaluation set and measure precision/recall by category and participation mode.
 - [ ] Enforce artifact parity and checksum verification from one build directory.
 - [ ] Expand deployed-app/API integration tests.
