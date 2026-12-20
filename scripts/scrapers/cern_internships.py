@@ -40,8 +40,6 @@ def scrape_cern_internships() -> list[ScrapeItem]:
         seen.add(full_url)
         items.append(ScrapeItem(title=f"[CERN] {title}", type="Internship", source="CERN Internships", link=full_url, deadline="", eligibility="Students and graduates in physics, engineering, CS; global", tags=["cern", "physics", "internship", "research", "europe"], location="Geneva, Switzerland", organizer="CERN", notes="Source: careers.cern."))
 
-    if not items:
-        items.append(ScrapeItem(title="CERN Internships", type="Internship", source="CERN Internships", link=CERN_URL, deadline="", eligibility="Students in physics, engineering, CS; global", tags=["cern", "physics", "internship", "research"], location="Geneva, Switzerland", organizer="CERN", notes="Visit link for current openings."))
     items = deduplicate_by_link(items)
     logger.info("CERN: %d items", len(items))
     return items
