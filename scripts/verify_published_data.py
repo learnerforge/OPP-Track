@@ -75,13 +75,26 @@ def main() -> int:
 
     # Verify manifest fields match canonicalized dataset
     if manifest.get("sha256") != canonical_digest:
-        return fail("data/manifest.json sha256 does not match canonicalized dataset")
+        return fail(
+            "data/manifest.json sha256 mismatch: "
+            f"manifest={manifest.get('sha256')!r}, canonical={canonical_digest!r}, "
+            f"canonical_items={len(items)}"
+        )
     if manifest.get("published_sha8") != canonical_digest[:8]:
-        return fail("data/manifest.json published_sha8 does not match canonicalized dataset")
+        return fail(
+            "data/manifest.json published_sha8 mismatch: "
+            f"manifest={manifest.get('published_sha8')!r}, canonical={canonical_digest[:8]!r}"
+        )
     if manifest.get("published_file") != expected_file:
-        return fail("data/manifest.json published_file does not match canonicalized dataset")
+        return fail(
+            "data/manifest.json published_file mismatch: "
+            f"manifest={manifest.get('published_file')!r}, expected={expected_file!r}"
+        )
     if manifest.get("item_count") != len(items):
-        return fail("data/manifest.json item_count does not match canonical dataset")
+        return fail(
+            "data/manifest.json item_count mismatch: "
+            f"manifest={manifest.get('item_count')!r}, canonical={len(items)}"
+        )
 
     # Verify public manifest equals data manifest canonically
     manifest_canon = canonical_json_bytes(manifest)
