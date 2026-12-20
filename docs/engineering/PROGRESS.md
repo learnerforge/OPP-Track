@@ -81,3 +81,7 @@ Do not hand-edit `data/scraped_opportunities.json`, `data/manifest.json`, `data/
 - Added adapter regression tests for Microsoft slug matching, Indeed job URLs and job-board internship type checks.
 
 **Verification note:** these newest adapter/pipeline commits have been pushed to `master`, but their GitHub Actions run has not yet been confirmed green. Do not treat these changes as verified until the workflow completes.
+
+- Added a shared dependency-free parser contract in `scripts/scrapers/base.py` for Microsoft internship slugs, Indeed individual-job URLs, and explicit internship evidence. Adapter tests now exercise these helpers without importing optional scraping dependencies.
+- Added `ScrapePartial` handling for capped/incomplete scans. Himalayas and Remotive no longer allow their page/item limits to masquerade as complete source scans; partial records may be merged while unseen prior records are retained and missing-run counters do not advance.
+- Added tests for partial source outcomes and updated the data contract/runbooks to document the distinction between complete, partial and unverified-empty scans.
