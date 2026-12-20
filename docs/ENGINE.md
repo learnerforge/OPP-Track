@@ -215,3 +215,6 @@ append the run URL on every subsequent failure while it stays open.
 ## Empty-source safety
 
 An empty list from a legacy adapter is now `empty_unverified`, not a healthy empty scan. It is treated as unavailable by merge and regression checks. This prevents a broken selector or caught HTTP error from aging out last-known records. A source can be declared `success_empty_verified` only after a future explicit adapter contract proves the fetch and full parse succeeded and the result is genuinely empty.
+
+
+Capped adapters such as remote job boards must raise `ScrapePartial` when their item/page limit prevents a complete scan. Partial results can add records, but cannot prove that unseen prior records disappeared.
