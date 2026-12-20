@@ -158,18 +158,6 @@ def scrape_microsoft_careers() -> list[ScrapeItem]:
         if not item.validate():
             items.append(item)
 
-    if not items:
-        item = ScrapeItem(
-            title="Microsoft Internships", type="Internship", source="Microsoft Careers",
-            link=MS_SEARCH, deadline="",
-            eligibility="Students and recent graduates; global",
-            tags=["microsoft", "internship", "swe", "tech"],
-            location="Various", organizer="Microsoft",
-            notes="Visit link for current openings. Source: jobs.careers.microsoft.com.",
-        )
-        if not item.validate():
-            items.append(item)
-
     items = deduplicate_by_link(items)
     logger.info("Microsoft Careers: scraped %d items", len(items))
     return items
