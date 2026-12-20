@@ -42,8 +42,6 @@ def scrape_daad_rise() -> list[ScrapeItem]:
         seen.add(full_url)
         items.append(ScrapeItem(title=f"[DAAD] {title}", type="Internship", source="DAAD RISE", link=full_url, deadline="", eligibility="STEM undergrads; summer research in Germany", tags=["daad", "germany", "internship", "research", "rise", "stem"], location="Germany", organizer="DAAD", notes="DAAD RISE: Research Internships in Science and Engineering."))
 
-    if not items:
-        items.append(ScrapeItem(title="DAAD RISE Internships", type="Internship", source="DAAD RISE", link="https://www.daad.de/en/study-and-research-in-germany/scholarships/daad-rise/", deadline="", eligibility="STEM undergrads; summer research in Germany", tags=["daad", "germany", "internship", "research", "rise"], location="Germany", organizer="DAAD", notes="Visit link for current RISE program."))
     items = deduplicate_by_link(items)
     logger.info("DAAD RISE: %d items", len(items))
     return items
