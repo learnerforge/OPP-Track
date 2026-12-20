@@ -203,3 +203,12 @@ Verification run **#677** (commit `9f837af6`) audited the unchanged 3,869-record
 | **Total quality signals** | **1,934** |
 
 Signals can overlap; 1,896 is not a count of unique bad records. These are diagnostic flags requiring review, not permission to delete or bulk-reclassify records. The current dataset still has only four observed primary types (Certification, Competition, Hackathon and Internship); the new Job and Course categories will appear only after corrected scraper output is generated and accepted.
+
+
+### 7.5 Matched-record field preservation
+
+The merge stage previously preserved lifecycle timestamps and location mode but replaced the rest of a matched record with the latest parse. A parser that returned an empty deadline, eligibility, location, organizer, prize pool or duration could therefore erase a previously populated value.
+
+**Implemented:** `preserve_last_known_fields()` now retains prior non-empty values when the new parse contains empty/unknown placeholders, merges tags additively, and still allows current non-empty fields and corrected primary types to replace old values. A regression test covers deadline, eligibility, location/mode, organiser, prize pool, participants, duration, notes, tags and a corrected type.
+
+This is a conservative interim policy. Adapters do not yet provide field-level explicit-clear evidence; a future schema should distinguish “not observed”, “verified absent” and “explicitly cleared”.
