@@ -18,6 +18,7 @@ from scripts.scrapers.base import (
     ScrapeItem,
     clean_text,
     deduplicate_by_link,
+    is_explicit_internship,
 )
 
 logger = logging.getLogger(__name__)
@@ -79,14 +80,6 @@ def _build_link(job: dict) -> str:
     return f"{HIMALAYAS_BASE}/jobs"
 
 
-def _is_internship_job(job: dict) -> bool:
-    """Return true only when the API type or title explicitly says internship."""
-    employment_type = clean_text(job.get("employmentType", "")).lower()
-    if employment_type:
-        return "intern" in employment_type
-    return bool(re.search(r"(?<![a-z])intern(?:ship)?(?![a-z])", clean_text(job.get("title", "")), re.I))
-
-
 def scrape_himalayas() -> list[ScrapeItem]:
     """Scrape Himalayas remote jobs via the public JSON API."""
     items: list[ScrapeItem] = []
@@ -129,7 +122,7 @@ def scrape_himalayas() -> list[ScrapeItem]:
             continue
 
         title = clean_text(job.get("title", ""))
-        if not title or len(title) < 3 or not _is_internship_job(job):
+        if not title or len(title) < 3 or not is_explicit_internship(title, job.get("employmentType", "")):
             continue
 
         link = _build_link(job)
