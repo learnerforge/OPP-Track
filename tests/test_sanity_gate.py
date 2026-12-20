@@ -232,7 +232,7 @@ class SanityGateTest(unittest.TestCase):
             blocked_sources=unavailable,
         )
         self.assertEqual(errors, [])
-        self.assertEqual(len(warnings), 2)
+        self.assertEqual(len(warnings), 3)
         self.assertTrue(all("UNAVAILABLE" in warning for warning in warnings))
 
     def test_empty_unverified_sources_are_unavailable_not_regressions(self):
@@ -242,6 +242,7 @@ class SanityGateTest(unittest.TestCase):
                 "sources": {
                     "Fastweb": {"source": "Fastweb", "status": "empty_unverified"},
                     "Indeed": {"source": "Indeed", "status": "parse_error"},
+                    "Himalayas": {"source": "Himalayas", "status": "partial"},
                 }
             }),
             encoding="utf-8",
@@ -250,7 +251,7 @@ class SanityGateTest(unittest.TestCase):
         errors, warnings = sanity_gate.regression_checks(
             [],
             None,
-            {"Fastweb": 100, "Indeed": 20},
+            {"Fastweb": 100, "Indeed": 20, "Himalayas": 30},
             blocked_sources=unavailable,
         )
         self.assertEqual(errors, [])
