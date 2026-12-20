@@ -11,9 +11,16 @@ scraper_base = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = scraper_base
 SPEC.loader.exec_module(scraper_base)
 next_missing_run_count = scraper_base.next_missing_run_count
+classify_scrape_result = scraper_base.classify_scrape_result
 
 
 class SourceRecoveryTest(unittest.TestCase):
+    def test_empty_adapter_result_is_unverified_not_success(self):
+        self.assertEqual(classify_scrape_result([]), "empty_unverified")
+
+    def test_nonempty_adapter_result_is_success(self):
+        self.assertEqual(classify_scrape_result([object()]), "ok")
+
     def test_unavailable_source_does_not_advance_missing_counter(self):
         self.assertEqual(
             next_missing_run_count("NPTEL", 2, {"NPTEL", "SWAYAM"}),
