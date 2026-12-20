@@ -1,33 +1,42 @@
 # Repository map
 
-## Deployed path
+## Active runtime paths
 
-`vercel.json` deploys the Vite application rooted at `app/` and the Vercel
-functions in `api/`. The deployed application reads the published static
-catalog from `public/data/` and falls back to `/api/opportunities`.
+`vercel.json` selects the Vite application in `app/`; serverless endpoints are in `api/`. The active application is JSON-backed.
 
+```text
+scripts/scrapers/ -> data/scraped_opportunities.json
+                   -> guarded publisher
+                   -> data/manifest.json + public/data/
+                   -> app/ and api/
 ```
-scrapers -> data/scraped_opportunities.json -> publish_dataset.py
-         -> data/manifest.json + public/data/* -> app/ and api/
-```
 
-## Important directories
+## Path ownership
 
-| Path | Purpose | Status |
+| Path | Responsibility | Status |
 |---|---|---|
-| `app/` | Deployed React/Vite application (`/`, `/login`, `/events`) | Current deployment target |
-| `api/` | Vercel read/export/health/edit functions | Current deployment target |
-| `data/` | Canonical scraped catalog, manifest, health, publish reports | Pipeline source of truth |
-| `public/data/` | Static published catalog and manifest | Deployment artifact |
-| `scripts/` | Data validation, publication, backup, and scraper pipeline | Operational code |
-| `tests/` | Legacy storage migration and Python sanity-gate tests | Does not cover deployed UI/API |
-| `src/` | Earlier React/local-storage application | Legacy; frozen by policy |
-| `frontend/` | Another earlier frontend copy | Legacy/unconfirmed |
+| `app/` | Active React/Vite public catalogue | Active |
+| `api/` | Vercel read/export/health/edit endpoints | Active |
+| `scripts/scrapers/` | Source adapters, normalization, merge and scrape orchestration | Active |
+| `scripts/` | Validation, sanity checks, publication and maintenance | Active |
+| `data/scraped_opportunities.json` | Canonical committed dataset | Generated/guarded |
+| `data/manifest.json` | Canonical publication metadata | Generated/guarded |
+| `data/scraper_health.json` | Source health output | Generated |
+| `public/data/` | Immutable published snapshot and manifest | Generated/guarded |
+| `tests/` | Python and Node test suites | Active; expand coverage |
+| `docs/` | Product, architecture and operational documentation | Active |
+| `db/migrations/` | Prepared relational schema | Deferred; not used by runtime |
+| root `src/` | Earlier React application and generated seed path | Legacy/frozen |
+| `frontend/` | Earlier Supabase prototype | Legacy; not deployed |
 
-## Current architectural risks
+## Architecture and data rules
 
-- The root scripts and CI primarily test `src/`, not `app/` or `api/`.
-- The three frontend trees have divergent product assumptions.
-- The edit feature currently relies on browser-visible shared-secret auth and
-  must not be treated as access-controlled until replaced with server-side auth.
+- The canonical dataset is not the public immutable snapshot; publication must verify exact content/checksum parity.
+- The active API must not silently serve a different generation from the static frontend dataset.
+- Source adapters own extraction. Shared base/normalization code owns common field and identity rules. Publisher owns all manifest/snapshot writes.
+- Never edit generated data files manually.
+- Admin writes are disabled until server-side authentication is implemented.
 
+## Documentation
+
+Start at [docs index](../INDEX.md). The authoritative sequence and acceptance gates are in [master engineering plan](MASTER_PLAN.md).
