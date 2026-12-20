@@ -101,7 +101,7 @@ def scrape_gsoc() -> list[ScrapeItem]:
 
     item = ScrapeItem(
         title=f"Google Summer of Code {year}",
-        type="Internship",
+        type="Fellowship",
         source="GSoC",
         link=GSOC_URL,
         deadline=deadline,
