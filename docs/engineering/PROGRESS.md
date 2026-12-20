@@ -30,9 +30,9 @@ P0 — restore trustworthy publication, source recovery and safe public access.
 
 ## CI evidence
 
-- The last completed run inspected after the frontend and API changes passed root TypeScript, deployed-app TypeScript, API TypeScript, npm tests, both production builds and Node data validation.
-- The same run failed published-data integrity, the Python unit-test discovery step (the new test imported the scraper package and pulled in unavailable scraper dependencies), and the live-dataset sanity gate.
-- The test import issue has been corrected by loading the base module directly from its file path. A newer run is required to verify that correction.
+- Verification run #449 passed root TypeScript, deployed-app TypeScript, API TypeScript, npm tests, both production builds, Node data validation and all 19 Python unit tests.
+- The same run failed published-data integrity and the live-dataset sanity gate. These are expected blockers from the canonical/manifest mismatch and source-count changes; they were not bypassed.
+- The Python test import issue was corrected by loading the base module directly from its file path; the new 19-test suite passes.
 - Latest workflow runs: [GitHub Actions](https://github.com/learnerforge/OPP-Track/actions).
 
 ## Current blockers
