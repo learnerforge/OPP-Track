@@ -6,7 +6,7 @@ Scrapes Fastweb for US scholarships.
 from __future__ import annotations
 import logging
 import httpx
-from scripts.scrapers.base import ScrapeItem, clean_text, deduplicate_by_link
+from scripts.scrapers.base import ScrapeItem, clean_text, deduplicate_by_link, is_fastweb_scholarship_detail_url
 
 logger = logging.getLogger(__name__)
 FW_URL = "https://www.fastweb.com/college-scholarships"
@@ -20,6 +20,10 @@ def scrape_fastweb() -> list[ScrapeItem]:
         resp = httpx.get(FW_URL, timeout=30, follow_redirects=True, headers={"User-Agent": UA})
     except Exception as e:
         logger.error("Fastweb failed: %s", e)
+        return items
+
+    if resp.status_code != 200:
+        logger.warning("Fastweb returned %d", resp.status_code)
         return items
 
     from scrapling import Selector
@@ -36,6 +40,8 @@ def scrape_fastweb() -> list[ScrapeItem]:
         if not title or len(title) < 3:
             continue
         full_url = href if href.startswith("http") else f"https://www.fastweb.com{href}"
+        if not is_fastweb_scholarship_detail_url(full_url):
+            continue
         if full_url in seen:
             continue
         seen.add(full_url)
