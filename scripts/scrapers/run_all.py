@@ -74,6 +74,7 @@ from scripts.scrapers.base import (
     quality_score,
     classify_location,
     infer_location_mode,
+    next_missing_run_count,
 )
 from scripts.scrapers.devfolio import scrape_devfolio
 from scripts.scrapers.devpost import scrape_devpost
@@ -499,8 +500,9 @@ def merge_with_previous(
         # previously published records disappeared. Preserve those records
         # without incrementing missing_runs; a successful future scrape resets
         # missing_runs to zero through the normal seen-item path.
-        if old.source.strip().casefold() not in unavailable_sources:
-            old.missing_runs = int(old.missing_runs or 0) + 1
+        old.missing_runs = next_missing_run_count(
+            old.source, old.missing_runs, unavailable_sources
+        )
         # Keep the previous last_seen/last_verified: we did not actually see it.
         merged.append(old)
         seen_fingerprints.add(fingerprint)
