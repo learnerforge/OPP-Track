@@ -105,6 +105,7 @@ The scraper orchestrator records a source outcome separately from the number of 
 | Outcome | Meaning | Merge/lifecycle behavior |
 |---|---|---|
 | `ok` | Adapter returned one or more parsed records | Merge returned records; missing counters may advance for previously unseen records only after a complete source run |
+| `partial` | Adapter explicitly reports a capped or incomplete scan; partial records may be merged but absence is not proven | Preserve unseen prior records and do not advance missing counters |
 | `empty_unverified` | Adapter returned an empty list without proving a successful complete parse | Treat as unavailable; preserve prior records and do not advance missing counters |
 | `blocked` | Access denied, challenge or rate-limited response | Treat as unavailable; preserve prior records |
 | `error` | Adapter raised or failed unexpectedly | Treat as unavailable; preserve prior records |
