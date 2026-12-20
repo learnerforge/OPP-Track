@@ -24,10 +24,10 @@ Use Python 3.13 for scraper development and the Node version pinned by `.nvmrc`.
 3. Validate the candidate schema and required fields.
 4. Review source-level item counts, new records, changed records, duplicates and suspicious spikes/drops.
 5. Confirm source outcomes distinguish verified-empty from unavailable or parser-failed.
-6. Run Python unit tests, Node validation, sanity gate and publication integrity checks.
-7. Publish only through the guarded publisher after all gates pass.
-8. Verify manifest checksum, record count and exact parity with the public immutable snapshot.
-9. Inspect the generated report and CI run before considering the publication successful.
+6. Run Python unit tests, Node validation and the read-only `npm run audit:data` quality report; review source/type/URL/mode signals.\n7. Run the sanity gate and publication integrity checks.
+8. Publish only through the guarded publisher after all gates pass.
+9. Verify manifest checksum, record count and exact parity with the public immutable snapshot.
+10. Inspect the generated report and CI run before considering the publication successful.
 
 ## Failure handling
 
