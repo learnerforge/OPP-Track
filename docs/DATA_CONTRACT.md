@@ -53,7 +53,7 @@ The scraper's `ScrapeItem` currently serializes:
 | Field | Meaning | Contract |
 |---|---|---|
 | `title` | Human-readable opportunity name | Required, non-empty |
-| `type` | Primary opportunity category | Required; one of seven values above |
+| `type` | Primary opportunity category | Required; one of nine values above |
 | `source` | Source/platform label | Required, non-empty |
 | `link` | Original opportunity/application URL | HTTP(S) URL or empty; never fabricate |
 | `deadline` | Application/registration deadline | Empty for unknown/rolling; otherwise valid `YYYY-MM-DD` |
