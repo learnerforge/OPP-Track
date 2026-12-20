@@ -30,17 +30,19 @@ The application is currently JSON-backed. Database migration files are preparato
 
 ## 2. Current opportunity type taxonomy
 
-The active Python validator and sanity gate accept exactly these seven values:
+The active Python validator and sanity gate accept exactly these nine values:
 
 - `Hackathon`
 - `Internship`
+- `Job`
+- `Course`
 - `Certification`
 - `Competition`
 - `Scholarship`
 - `Fellowship`
 - `Event`
 
-This is a transitional taxonomy. The current model has no dedicated `Job`, `Course`, `Grant`, or `Resource` primary type. Do not silently map a regular job to Internship, a course to Certification, or a developer tool to Certification. Until a versioned taxonomy expansion is approved, exclude or quarantine records that cannot honestly fit one of the seven categories. Any taxonomy expansion requires migration, frontend/API compatibility, validation, tests and data reclassification evidence.
+The taxonomy separates regular `Job` listings from `Internship`, and learning `Course` listings from `Certification`. Do not map a regular job to Internship, a course to Certification, or a developer tool to Certification. Grant and Resource are not primary types; quarantine records that cannot honestly fit an approved category. Any future taxonomy change requires migration, frontend/API compatibility, validation, tests and data reclassification evidence.
 
 Topic tags are not primary types. Examples: `AI`, `ML`, `Robotics`, `Cybersecurity`, `Web3`, `Space`.
 
