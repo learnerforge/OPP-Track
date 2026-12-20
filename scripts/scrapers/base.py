@@ -159,7 +159,7 @@ class ScrapePartial(Exception):
 
 def is_internship_slug(slug: str) -> bool:
     """Match explicit internship tokens without matching 'international'."""
-    return bool(re.search(r"(?:^|[-_])internships?(?:$|[-_])", slug, re.I))
+    return bool(re.search(r"(?:^|[-_])intern(?:ship)?s?(?:$|[-_])", slug, re.I))
 
 
 def is_explicit_internship(title: str, employment_type: str = "") -> bool:
