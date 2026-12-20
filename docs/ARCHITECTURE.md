@@ -1,3 +1,5 @@
+> **Architecture status:** This document describes the legacy personal-tracker design and is retained as historical context. The active target architecture is documented in [TECHSNAP_EVENTS_IMPLEMENTATION_PLAN.md](TECHSNAP_EVENTS_IMPLEMENTATION_PLAN.md), with the normalized database contract in [0001_initial.sql](../db/migrations/0001_initial.sql). Do not use the legacy key-value storage description as the implementation specification for the public events catalogue.
+
 # ARCHITECTURE.md
 
 ## 1. Design Philosophy
