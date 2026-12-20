@@ -28,7 +28,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(__dirname, '..');
 
 const DEFAULT_DATASET = join(repoRoot, 'data', 'scraped_opportunities.json');
-const VALID_TYPES = ['Hackathon', 'Internship', 'Certification', 'Competition'];
+const VALID_TYPES = ['Hackathon', 'Internship', 'Certification', 'Competition', 'Scholarship', 'Fellowship', 'Event'];
 const VALID_STATUS = ['Not Started', 'Applied', 'In Progress', 'Rejected', 'Completed'];
 const REQUIRED_STRING_FIELDS = ['title', 'type', 'source', 'link', 'deadline', 'eligibility', 'notes', 'date_added'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -94,7 +94,7 @@ function validateItems(items) {
       errors.push(`[${label}] title is empty`);
     }
 
-    // type: closed enum (B2 rule 3 — 'Competition' is part of the Opportunity union)
+    // type: closed canonical category enum; unknown labels are rejected.
     if (typeof item.type === 'string' && !VALID_TYPES.includes(item.type)) {
       errors.push(`[${label}] invalid type '${item.type}' (expected ${VALID_TYPES.join(' | ')})`);
     }
