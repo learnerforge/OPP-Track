@@ -14,6 +14,9 @@ SPEC.loader.exec_module(base)
 is_internship_slug = base.is_internship_slug
 is_explicit_internship = base.is_explicit_internship
 is_indeed_job_detail_url = base.is_indeed_job_detail_url
+is_linkedin_job_detail_url = base.is_linkedin_job_detail_url
+infer_location_mode = base.infer_location_mode
+classify_location = base.classify_location
 ScrapePartial = base.ScrapePartial
 
 
@@ -37,6 +40,31 @@ class IndeedJobDetailUrlTests(unittest.TestCase):
         self.assertFalse(is_indeed_job_detail_url("/promo/resume?jk=abc123"))
         self.assertFalse(is_indeed_job_detail_url("/career/data-scientist/salaries?jk=abc123"))
         self.assertFalse(is_indeed_job_detail_url("https://example.com/viewjob?jk=abc123"))
+
+
+class LinkedInJobDetailUrlTests(unittest.TestCase):
+    def test_accepts_individual_job_detail_urls(self):
+        self.assertTrue(is_linkedin_job_detail_url("/jobs/view/data-science-intern-12345"))
+        self.assertTrue(is_linkedin_job_detail_url("https://www.linkedin.com/jobs/view/12345/"))
+
+    def test_rejects_generic_search_and_external_urls(self):
+        self.assertFalse(is_linkedin_job_detail_url("/jobs/search/?keywords=intern"))
+        self.assertFalse(is_linkedin_job_detail_url("/company/example/"))
+        self.assertFalse(is_linkedin_job_detail_url("https://example.com/jobs/view/12345"))
+
+
+class LocationModeTests(unittest.TestCase):
+    def test_city_or_country_is_not_physical_attendance_evidence(self):
+        self.assertEqual(infer_location_mode("Hyderabad, India"), "unknown")
+        self.assertEqual(infer_location_mode("Open to university students in India"), "unknown")
+
+    def test_university_audience_is_not_offline_venue_evidence(self):
+        self.assertEqual(classify_location("Opportunity for university students"), "Unknown")
+        self.assertEqual(classify_location("IIT students are eligible"), "Unknown")
+
+    def test_explicit_venue_is_offline(self):
+        self.assertEqual(infer_location_mode("In-person event at the auditorium"), "offline")
+        self.assertEqual(classify_location("Event venue: auditorium"), "Offline")
 
 
 class JobBoardTypeTests(unittest.TestCase):
