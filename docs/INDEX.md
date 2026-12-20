@@ -10,6 +10,7 @@ This index is the entry point for project documentation. The active engineering 
 | [Progress](engineering/PROGRESS.md) | Evidence-backed implementation status and current blockers | Active |
 | [Requirements matrix](engineering/REQUIREMENTS_MATRIX.md) | Requirement-level acceptance and verification status | Active |
 | [Repository map](engineering/REPOSITORY_MAP.md) | Active paths and ownership | Active |
+| [Implementation plan](engineering/IMPLEMENTATION_PLAN.md) | Short execution queue | Active; defers to master plan |
 | [Data contract](DATA_CONTRACT.md) | Record schema and storage invariants | Active; reconcile against runtime |
 | [Scraping system](SCRAPING_SYSTEM.md) | Adapter and ingestion technical reference | Active; audit against code |
 | [Scraping workflow](SCRAPING_WORKFLOW.md) | Operator commands and run sequence | Active; audit against workflows |
@@ -28,11 +29,9 @@ This index is the entry point for project documentation. The active engineering 
 
 ## Historical and legacy material
 
-- [Legacy architecture](ARCHITECTURE.md) — historical personal-tracker architecture; not the active implementation specification.
 - [Legacy frontend](../frontend/README.md) and [frontend plan](../frontend/PLAN.md) — old Supabase prototype; active application is `app/`.
-- [Legacy decision log](KNOWN_ISSUES_AND_DECISIONS.md) and [legacy task list](TASKS.md) — historical decisions/tasks; superseded by the master plan and requirements matrix.
-- [Legacy full-stack notes](../fullstack.md) — archived implementation notes; verify against code before relying on them.
-- [Legacy scraper task plan](../scripts/scrapers/TASK_PLAN.md) — historical task notes; current work is governed by the master plan.
+- [Legacy full-stack notes](../fullstack.md) — large historical implementation/audit notes; verify against current code before relying on them.
+- [Legacy scraper task plan](../scripts/scrapers/TASK_PLAN.md) — dated scraper audit; useful as historical evidence, not a current task list.
 - [Deployment notes](VERCEL_NEON_DEPLOYMENT.md) — database migration is deferred; do not provision Neon based on this document.
 - [Freeze allowlist](FREEZE_ALLOWLIST.md) — scope-specific guard for frozen paths; follow only where it does not conflict with active path ownership.
 
