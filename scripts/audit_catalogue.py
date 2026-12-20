@@ -60,6 +60,15 @@ def is_individual_detail_url(source: str, raw_url: str) -> bool | None:
         return (
             host == "fastweb.com" or host.endswith(".fastweb.com")
         ) and bool(re.fullmatch(r"/college-scholarships/scholarships/\d+-[^/]+", path))
+    if source == "buddy4study":
+        valid_host = host == "buddy4study.com" or host.endswith(".buddy4study.com")
+        valid_path = (
+            path.startswith("/scholarship/")
+            or path.startswith("/fellowship/")
+            or path.startswith("/grant/")
+            or (path.startswith("/page/") and any(tag in path for tag in ("scholarship", "fellowship")))
+        )
+        return valid_host and valid_path
     return None
 
 
