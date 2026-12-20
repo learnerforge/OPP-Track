@@ -1,3 +1,5 @@
+**Current implementation note (2026-12-20):** Verify route behavior against the handlers under `api/`. Shared edit writes are currently disabled fail-closed pending server-side authentication. Do not infer production availability from local typechecks or builds. See the [requirements matrix](engineering/REQUIREMENTS_MATRIX.md).
+
 # API Reference (read-only)
 
 Nine GET-only serverless functions under `api/` (§11.4 of `fullstack.md`). No auth, no write endpoints — `POST`/`PATCH`/`DELETE` return **405** `{error, code:'method_not_allowed'}`. All errors use the envelope `{"error": "<human message>", "code": "<machine code>"}`. Codes: `invalid_param` (400), `not_found` (404), `method_not_allowed` (405), `dataset_unavailable` (503), `internal_error` (500).
