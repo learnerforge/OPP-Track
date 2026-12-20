@@ -60,3 +60,12 @@ test/build commands were rerun with approved local execution and passed.
 - Passed: root/app/API TypeScript, npm tests, both builds, Node validation, read-only catalogue audit and Python unittest discovery (**51 tests**).
 - Failed: published-data integrity and Python sanity gate; the same canonical/manifest checksum mismatch and unexplained source-level deltas remain.
 - Added and passed a regression test showing that empty/unknown values from a new parse no longer erase previously populated deadline, eligibility, location/mode, organiser, prize, participant, duration or notes fields; corrected type and new non-empty values still win.
+
+
+## 2026-12-20 — verified-empty lifecycle contract
+
+- Workflow run #704, commit `8ca850b7`: [GitHub Actions](https://github.com/learnerforge/OPP-Track/actions/runs/50646673179).
+- Passed: TypeScript checks, npm tests, builds, Node validation, catalogue audit and Python unittest discovery (**55 tests**).
+- Failed: published-data integrity and Python sanity gate; canonical/manifest checksum mismatch and source-level candidate deltas remain.
+- Added `ScrapeEmptyVerified`, requiring evidence, parser version, a successful HTTP status and at least one page checked. Both scraper runners persist this evidence; the sanity gate treats verified-empty as a completed scan rather than an unavailable source.
+- No adapter currently emits verified-empty; legacy empty lists remain `empty_unverified`.
