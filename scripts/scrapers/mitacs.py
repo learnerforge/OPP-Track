@@ -41,8 +41,6 @@ def scrape_mitacs() -> list[ScrapeItem]:
         seen.add(full_url)
         items.append(ScrapeItem(title=f"[Mitacs] {title}", type="Internship", source="Mitacs", link=full_url, deadline="", eligibility="International undergrad students; research internships in Canada", tags=["mitacs", "canada", "internship", "research", "globalink"], location="Canada", organizer="Mitacs", notes="Mitacs Globalink research internships."))
 
-    if not items:
-        items.append(ScrapeItem(title="Mitacs Globalink Internships", type="Internship", source="Mitacs", link=MITACS_URL, deadline="", eligibility="International undergrad students; research in Canada", tags=["mitacs", "canada", "internship", "research"], location="Canada", organizer="Mitacs", notes="Visit link for current programs."))
     items = deduplicate_by_link(items)
     logger.info("Mitacs: %d items", len(items))
     return items
