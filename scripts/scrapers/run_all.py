@@ -301,7 +301,7 @@ def _load_multi_sources() -> dict[str, dict]:
 def run_scraper(name: str, func, *, retries: int = 1) -> tuple[list[ScrapeItem], dict]:
     """Run a scraper and classify its outcome conservatively.
 
-    A non-empty result is ``ok``. An empty list is ``empty_unverified`` because
+    A complete non-empty result is ``ok``; a capped/incomplete scan raises ``ScrapePartial``. An empty list is ``empty_unverified`` because
     legacy adapters return [] for both a genuinely empty page and transport,
     selector, or parser failures. No adapter currently supplies the evidence
     required for ``success_empty_verified``. Unverified empties therefore
