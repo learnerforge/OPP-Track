@@ -28,10 +28,10 @@ Empty legacy adapter results are `empty_unverified`; capped scans are `partial`.
 
 ## Current release state
 
-- Latest fully inspected code verification: run #656, commit `49db7337`; 48 Python tests and compilation/build checks passed.
+- Latest fully inspected code verification: run #677, commit `9f837af6`; 50 Python tests and compilation/build checks passed.
 - Published data integrity still fails because the canonical dataset checksum does not match `data/manifest.json`.
 - The live sanity gate still rejects the 3,869-record candidate against the 2,887-record published baseline and flags source-level deltas.
-- No generated dataset, manifest or public snapshot has been hand-edited.
+- The publisher now repairs incomplete artifact sets on a retry and replaces the public manifest last. No generated dataset, manifest or public snapshot has been hand-edited.
 - Production deployment and end-to-end production smoke tests are not verified.
 
 See [source delta audit](engineering/SOURCE_DELTA_AUDIT.md) for measured catalogue defects and [requirements matrix](engineering/REQUIREMENTS_MATRIX.md) for release acceptance.
