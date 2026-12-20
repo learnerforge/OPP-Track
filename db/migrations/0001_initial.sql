@@ -4,6 +4,11 @@
 
 BEGIN;
 
+CREATE TABLE IF NOT EXISTS schema_migrations (
+  version TEXT PRIMARY KEY,
+  applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE TABLE IF NOT EXISTS sources (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   key TEXT NOT NULL UNIQUE,
@@ -184,5 +189,8 @@ INSERT INTO topics (key, label) VALUES
   ('design', 'Design'),
   ('other', 'Other')
 ON CONFLICT (key) DO NOTHING;
+
+INSERT INTO schema_migrations (version) VALUES ('0001_initial')
+ON CONFLICT (version) DO NOTHING;
 
 COMMIT;
