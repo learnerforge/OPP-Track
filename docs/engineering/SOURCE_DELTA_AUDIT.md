@@ -212,3 +212,10 @@ The merge stage previously preserved lifecycle timestamps and location mode but 
 **Implemented:** `preserve_last_known_fields()` now retains prior non-empty values when the new parse contains empty/unknown placeholders, merges tags additively, and still allows current non-empty fields and corrected primary types to replace old values. A regression test covers deadline, eligibility, location/mode, organiser, prize pool, participants, duration, notes, tags and a corrected type.
 
 This is a conservative interim policy. Adapters do not yet provide field-level explicit-clear evidence; a future schema should distinguish “not observed”, “verified absent” and “explicitly cleared”.
+
+
+### 7.6 Explicit verified-empty outcome
+
+The source contract now has a distinct `success_empty_verified` outcome, represented by `ScrapeEmptyVerified`. It requires non-empty evidence, a parser version, at least one page checked and a successful HTTP status. Both built-in and multi-source runners capture those fields in the health report.
+
+Unlike `empty_unverified`, `success_empty_verified` is not treated as unavailable: prior unseen records may advance through the normal three-complete-run retirement lifecycle. No current adapter has been converted to emit this status yet; all legacy empty lists remain `empty_unverified`. This avoids turning an unverified zero into destructive deletion.
