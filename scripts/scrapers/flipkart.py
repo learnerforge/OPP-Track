@@ -40,8 +40,6 @@ def scrape_flipkart() -> list[ScrapeItem]:
         seen.add(full_url)
         items.append(ScrapeItem(title=f"[Flipkart] {title}", type="Internship", source="Flipkart", link=full_url, deadline="", eligibility="Students; India-focused", tags=["flipkart", "india", "internship", "ecommerce", "tech"], location="India", organizer="Flipkart", notes="Source: flipkart.com."))
 
-    if not items:
-        items.append(ScrapeItem(title="Flipkart Internships", type="Internship", source="Flipkart", link=FLIP_URL, deadline="", eligibility="Students; India-focused", tags=["flipkart", "india", "internship"], location="India", organizer="Flipkart", notes="Visit link for current openings."))
     items = deduplicate_by_link(items)
     logger.info("Flipkart: %d items", len(items))
     return items
