@@ -148,22 +148,6 @@ def scrape_google_careers() -> list[ScrapeItem]:
         if not item.validate():
             items.append(item)
 
-    if not items:
-        item = ScrapeItem(
-            title="Google Internships & New Grad",
-            type="Internship",
-            source="Google Careers",
-            link=GOOGLE_JOBS_URL,
-            deadline="",
-            eligibility="Students and recent graduates; global",
-            tags=["google", "internship", "swe", "tech", "big tech"],
-            location="Various",
-            organizer="Google",
-            notes="Visit link to search for current openings. Source: google.com/about/careers.",
-        )
-        if not item.validate():
-            items.append(item)
-
     items = deduplicate_by_link(items)
     logger.info("Google Careers: scraped %d items", len(items))
     return items
