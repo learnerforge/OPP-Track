@@ -1,3 +1,5 @@
+**Current implementation note (2026-12-20):** Treat this as an operational description to be continuously reconciled with workflows and scripts. Latest verification run #476 failed publication integrity and the live regression gate; do not treat scheduled execution as successful publication. The [master engineering plan](engineering/MASTER_PLAN.md) is authoritative.
+
 # ENGINE — runbook for the scheduled data engine (milestone E5)
 
 Operational reference for the three GitHub Actions workflows in
