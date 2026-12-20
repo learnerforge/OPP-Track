@@ -119,7 +119,6 @@ def scrape_remotive() -> list[ScrapeItem]:
         location_raw = clean_text(job.get("candidate_required_location", ""))
         description = job.get("description", "") or ""
 
-        location = classify_location(location_raw)
         eligibility = _extract_eligibility(description, category)
 
         tags = ["remote", category.lower()] if category else ["remote"]
