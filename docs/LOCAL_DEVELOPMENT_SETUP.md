@@ -68,6 +68,9 @@ npm run typecheck:app
 npm run typecheck:api
 npm test
 npm run build:app
+npm run audit:data
+npm run validate
+npm run verify:data-integrity
 npm run preview:app
 ~~~
 
