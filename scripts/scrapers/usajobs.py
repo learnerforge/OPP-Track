@@ -39,8 +39,6 @@ def scrape_usajobs() -> list[ScrapeItem]:
         except Exception:
             pass
 
-    if not items:
-        items.append(ScrapeItem(title="USAJobs Federal Internships", type="Internship", source="USAJobs", link="https://www.usajobs.gov/", deadline="", eligibility="US citizens; federal government", tags=["usa", "government", "internship"], location="USA", organizer="US Federal Government", notes="Visit link for current openings."))
     items = deduplicate_by_link(items)
     logger.info("USAJobs: %d items", len(items))
     return items
