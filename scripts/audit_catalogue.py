@@ -99,7 +99,7 @@ def audit_items(items: list[dict]) -> dict:
         if source == "microsoft careers" and item_type == "Internship":
             if not re.search(r"(?:^|\W)intern(?:ship)?(?:$|\W)", title, re.I):
                 add("microsoft_internship_without_title_evidence", item, "Title has no explicit internship token")
-        if source in {"indeed", "linkedin jobs", "fastweb"}:
+        if source in {"indeed", "linkedin jobs", "fastweb", "buddy4study"}:
             detail_ok = is_individual_detail_url(source, link)
             if detail_ok is False:
                 add("non_detail_listing_url", item, "URL is a search, category, promotion or non-detail page")
