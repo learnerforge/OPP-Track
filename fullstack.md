@@ -1,3 +1,5 @@
+**Historical status note (2026-12-20):** This long audit/implementation notebook contains time-bound findings and superseded deployment assumptions. Treat it as historical evidence, not a current runbook. Current paths and acceptance gates are in [docs/engineering/MASTER_PLAN.md](docs/engineering/MASTER_PLAN.md); current evidence is in [docs/engineering/PROGRESS.md](docs/engineering/PROGRESS.md).
+
 # OPP-Track — Backend Audit, Scheduling & Vercel Deployment Plan
 
 > **Scope** — backend only for the audit: scraper pipeline, data layer (`storage.ts` migration logic), validation tooling, build/dependency/CI configuration. The **frontend was audited on request in §12** (same working rule: no source file changed). It otherwise reappears only where a feature milestone in §11 requires it.
