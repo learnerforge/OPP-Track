@@ -40,8 +40,6 @@ def scrape_handshake() -> list[ScrapeItem]:
         seen.add(full_url)
         items.append(ScrapeItem(title=f"[Handshake] {title}", type="Internship", source="Handshake", link=full_url, deadline="", eligibility="College students; US-focused", tags=["handshake", "college", "internship", "career"], location="Various", notes="College career platform. Source: joinhandshake.com."))
 
-    if not items:
-        items.append(ScrapeItem(title="Handshake Career Opportunities", type="Internship", source="Handshake", link=HS_URL, deadline="", eligibility="College students; US-focused", tags=["handshake", "college", "internship"], location="Various", notes="Visit link for opportunities via your school."))
     items = deduplicate_by_link(items)
     logger.info("Handshake: %d items", len(items))
     return items
