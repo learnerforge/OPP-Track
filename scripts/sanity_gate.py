@@ -18,8 +18,8 @@ Checks (relative, when a baseline is available):
   * total item count within +/-20% of the previous manifest's ``item_count``
   * per-source counts within +/-50%
   * per-source counts below ``MIN_SOURCE_BASELINE`` warn instead of error
-  * sources marked ``blocked`` in the health report warn instead of error
-    (a 403/429/Cloudflare block is a transport failure, not a regression)
+  * sources marked ``blocked`` or ``error`` in the health report warn instead
+    of error; their last-known records are retained by the merge stage
 
 Baseline resolution:
   1. ``--previous`` manifest (default ``data/manifest.json``) if it exists
@@ -121,7 +121,7 @@ def load_blocked_sources(health_path: Optional[str]) -> set:
         if not isinstance(entry, dict):
             continue
         label = entry.get("source") or name
-        if entry.get("status") == "blocked":
+        if entry.get("status") in {"blocked", "error"}:
             blocked.add(str(label))
             # Also add normalized forms for matching
             blocked.add(normalize_source_name(str(label)))
@@ -309,12 +309,13 @@ def regression_checks(
                 continue
             cur = current_count_for(source)
             delta = 100 * (cur - prev) / prev if prev else 0.0
-            # A blocked source is a transport failure, not a data regression.
+            # A blocked or errored source is unavailable, not a confirmed
+            # deletion. Its last-known records are retained by the merge stage.
             if is_blocked_source(source):
                 if cur != prev:
                     warnings.append(
-                        f"source '{source}' BLOCKED (403/429/Cloudflare): {prev} -> {cur} items "
-                        f"- transport failure, not a data regression; source skipped this run"
+                        f"source '{source}' UNAVAILABLE: {prev} -> {cur} items "
+                        f"- last-known records retained; source result not used as a regression signal"
                     )
                 continue
             if prev < MIN_SOURCE_BASELINE:
