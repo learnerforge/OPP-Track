@@ -1,3 +1,5 @@
+**Legacy status note (2026-12-20):** This Supabase-backed frontend is not the active deployed application. The active application is `app/`; do not add new product features here. See [repository map](../docs/engineering/REPOSITORY_MAP.md).
+
 # OppTrack — Frontend
 
 A working prototype of **OppTrack as an event website**: account creation, login, and a Supabase-backed database for tracking hackathons, internships, certifications, and competitions. Editorial design — warm paper, near-black ink, Space Grotesk display, Space Mono kicker labels.
