@@ -1003,3 +1003,6 @@ All configuration is done via CLI arguments and `sources.json`.
 ## Current source outcome semantics
 
 The orchestrator classifies non-empty results as `ok` and empty legacy adapter results as `empty_unverified`. Empty is deliberately not interpreted as a successful scan because legacy adapters often catch transport, status and parser failures and return an empty list. Unverified empty sources are excluded from regression comparisons and their previous records do not accrue missing-run counts. A future `success_empty_verified` status requires explicit fetch, page-structure and parse evidence.
+
+
+Capped/incomplete scans are represented by `ScrapePartial` and status `partial`. Their returned records may be added, but unseen prior records are retained and missing-run counters do not advance.
