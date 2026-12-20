@@ -771,13 +771,14 @@ def main():
     blocked = sorted(k for k, v in source_status.items() if v["status"] == "blocked")
     errored = sorted(k for k, v in source_status.items() if v["status"] == "error")
     empties = sorted(k for k, v in source_status.items() if v["status"] == "empty_unverified")
+    partial = sorted(k for k, v in source_status.items() if v["status"] == "partial")
     if blocked:
         logging.warning(f"\nBLOCKED sources ({len(blocked)}): {', '.join(blocked)}")
     if errored:
         logging.warning(f"ERRORED sources ({len(errored)}): {', '.join(errored)}")
     logging.info(
         f"Source outcomes — ok: {sum(1 for v in source_status.values() if v['status'] == 'ok')}, "
-        f"empty_unverified: {len(empties)}, blocked: {len(blocked)}, error: {len(errored)}"
+        f"empty_unverified: {len(empties)}, partial: {len(partial)}, blocked: {len(blocked)}, error: {len(errored)}"
     )
 
     logging.info(f"\nTotal scraped items: {len(all_items)}")
