@@ -438,6 +438,7 @@ def merge_with_previous(
     items: list[ScrapeItem],
     previous_path: Path,
     now_iso: str,
+    unavailable_sources: set[str] | None = None,
 ) -> list[ScrapeItem]:
     """Merge this run into the previous catalog so history is not erased.
 
@@ -450,6 +451,7 @@ def merge_with_previous(
     * ``missing_runs`` for items that vanished (they are only dropped after
       ``filter_stale`` sees three consecutive misses).
     """
+    unavailable_sources = {name.strip().casefold() for name in (unavailable_sources or set())}
     previous_map: dict[str, ScrapeItem] = {}
     previous_by_link: dict[str, ScrapeItem] = {}
     if previous_path.is_file():
@@ -493,7 +495,12 @@ def merge_with_previous(
         link_key = normalize_link(old.link)
         if fingerprint in seen_fingerprints or (link_key and link_key in seen_links):
             continue
-        old.missing_runs = int(old.missing_runs or 0) + 1
+        # A source-level transport/parser failure is not evidence that its
+        # previously published records disappeared. Preserve those records
+        # without incrementing missing_runs; a successful future scrape resets
+        # missing_runs to zero through the normal seen-item path.
+        if old.source.strip().casefold() not in unavailable_sources:
+            old.missing_runs = int(old.missing_runs or 0) + 1
         # Keep the previous last_seen/last_verified: we did not actually see it.
         merged.append(old)
         seen_fingerprints.add(fingerprint)
@@ -784,7 +791,14 @@ def main():
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     previous_path = OUTPUT_FILE if output_path.resolve() == OUTPUT_FILE.resolve() else None
     if previous_path is not None:
-        all_items = merge_with_previous(all_items, previous_path, now_iso)
+        unavailable_sources = {
+            name
+            for name, status in source_status.items()
+            if status.get("status") in {"blocked", "error"}
+        }
+        all_items = merge_with_previous(
+            all_items, previous_path, now_iso, unavailable_sources=unavailable_sources
+        )
     else:
         # Scratch runs must not inherit history; still stamp the new records.
         for item in all_items:
