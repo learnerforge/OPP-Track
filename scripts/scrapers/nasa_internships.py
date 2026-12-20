@@ -40,8 +40,6 @@ def scrape_nasa_internships() -> list[ScrapeItem]:
         seen.add(full_url)
         items.append(ScrapeItem(title=f"[NASA] {title}", type="Internship", source="NASA Internships", link=full_url, deadline="", eligibility="US citizens and permanent residents; students", tags=["nasa", "space", "internship", "stem", "government"], location="Various (US)", organizer="NASA", notes="Source: nasa.gov."))
 
-    if not items:
-        items.append(ScrapeItem(title="NASA Internships", type="Internship", source="NASA Internships", link="https://intern.nasa.gov/", deadline="", eligibility="US citizens and permanent residents; students", tags=["nasa", "space", "internship", "stem"], location="Various (US)", organizer="NASA", notes="Visit link for current openings."))
     items = deduplicate_by_link(items)
     logger.info("NASA: %d items", len(items))
     return items
