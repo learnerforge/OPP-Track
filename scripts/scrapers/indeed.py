@@ -6,7 +6,7 @@ from __future__ import annotations
 import logging
 from urllib.parse import urljoin
 import httpx
-from scripts.scrapers.base import ScrapeItem, clean_text, deduplicate_by_link, is_indeed_job_detail_url
+from scripts.scrapers.base import ScrapeItem, clean_text, deduplicate_by_link, is_indeed_job_detail_url, is_explicit_internship
 
 logger = logging.getLogger(__name__)
 INDEED_URL = "https://www.indeed.com/jobs?q=intern&sort=date"
@@ -37,6 +37,8 @@ def scrape_indeed() -> list[ScrapeItem]:
         title_el = card.css("h2.jobTitle, .jobTitle, [class*='title'] a")
         title = clean_text(title_el[0].text) if title_el else clean_text(link_el[0].text)
         if not title or len(title) < 3:
+            continue
+        if not is_explicit_internship(title):
             continue
         if full_url in seen:
             continue
