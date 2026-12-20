@@ -21,7 +21,7 @@ sys.modules["sanity_gate"] = sanity_gate  # required so @dataclass resolves anno
 _spec.loader.exec_module(sanity_gate)
 
 SOURCES = ("Alpha", "Beta", "Gamma", "Delta")
-TYPES = ("Hackathon", "Internship", "Certification", "Competition", "Scholarship", "Fellowship", "Event")
+TYPES = ("Hackathon", "Internship", "Job", "Course", "Certification", "Competition", "Scholarship", "Fellowship", "Event")
 
 
 def make_item(
