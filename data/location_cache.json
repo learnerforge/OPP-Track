@@ -114,10 +114,20 @@
     "lon": 77.59008,
     "display": "Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, India"
   },
+  "Baton Rouge, LA": {
+    "lat": 30.44942,
+    "lon": -91.18697,
+    "display": "Baton Rouge, East Baton Rouge Parish, Louisiana, United States"
+  },
   "Beatrice, NE": {
     "lat": 40.26643,
     "lon": -96.74737,
     "display": "Beatrice, Gage County, Nebraska, United States"
+  },
+  "Beaverton, OR": {
+    "lat": 45.48717,
+    "lon": -122.80378,
+    "display": "Beaverton, Washington County, Oregon, United States"
   },
   "Belle Chasse, LA": {
     "lat": 29.85493,
@@ -148,6 +158,11 @@
     "lat": 42.11671,
     "lon": -86.45419,
     "display": "Benton Harbor, Berrien County, Michigan, United States"
+  },
+  "Bentonville, AR": {
+    "lat": 36.37286,
+    "lon": -94.20879,
+    "display": "Bentonville, Benton County, Arkansas, United States"
   },
   "Bhopal, India": {
     "lat": 23.25849,
@@ -188,6 +203,11 @@
     "lat": 31.10392,
     "lon": -87.07227,
     "display": "Brewton, Escambia County, Alabama, United States"
+  },
+  "Brook Park, OH": {
+    "lat": 41.39838,
+    "lon": -81.80458,
+    "display": "Brook Park, Cuyahoga County, Ohio, 44142, United States"
   },
   "Brooklyn, US": {
     "lat": 40.6526,
@@ -259,6 +279,11 @@
     "lon": -117.95987,
     "display": "California City, Kern County, California, United States"
   },
+  "Camas, WA": {
+    "lat": 45.5863,
+    "lon": -122.40328,
+    "display": "Camas, Clark County, Washington, 98607, United States"
+  },
   "Canada": {
     "lat": 61.06669,
     "lon": -107.99171,
@@ -279,6 +304,11 @@
     "lon": -111.84118,
     "display": "Chandler, Maricopa County, Arizona, United States"
   },
+  "Chennai, IN": {
+    "lat": 13.08009,
+    "lon": 80.2808,
+    "display": "Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, India"
+  },
   "Chennai, Tamil Nadu": {
     "lat": 13.08009,
     "lon": 80.2808,
@@ -298,6 +328,16 @@
     "lat": 41.87556,
     "lon": -87.62442,
     "display": "Chicago, South Chicago Township, Cook County, Illinois, United States"
+  },
+  "China": {
+    "lat": 34.54123,
+    "lon": 108.92371,
+    "display": "中国"
+  },
+  "Chippewa Falls, WI": {
+    "lat": 44.93713,
+    "lon": -91.39321,
+    "display": "Chippewa Falls, Chippewa County, Wisconsin, 54729, United States"
   },
   "Chitkara University, Rajpura, Punjab, India": {
     "lat": 30.51571,
@@ -323,6 +363,16 @@
     "lat": 41.49966,
     "lon": -81.69368,
     "display": "Cleveland, Cuyahoga County, Ohio, United States"
+  },
+  "Cleves, IA": {
+    "lat": 42.47276,
+    "lon": -93.0452,
+    "display": "Cleves, Etna Township, Hardin County, Iowa, United States"
+  },
+  "Coimbatore, Tamil Nadu": {
+    "lat": 11.00181,
+    "lon": 76.96284,
+    "display": "Coimbatore, Coimbatore North, Coimbatore, Tamil Nadu, 641001, India"
   },
   "College Station, US": {
     "lat": 30.61839,
@@ -514,6 +564,11 @@
     "lon": -85.1386,
     "display": "Fort Wayne, Allen County, Indiana, United States"
   },
+  "Future Institute of Engineering and Management, Sonarpur Station Road, Mission Pally, Narendrapur, Rajpur Sonarpur, West Bengal, India": {
+    "lat": 22.99649,
+    "lon": 87.68559,
+    "display": "West Bengal, India"
+  },
   "GB, London": {
     "lat": 51.50745,
     "lon": -0.12777,
@@ -579,6 +634,7 @@
     "lon": -86.22839,
     "display": "Grand Haven, Ottawa County, Michigan, United States"
   },
+  "Greater Colorado Springs Area": null,
   "Greater Lexington Area": null,
   "Greater Milwaukee": {
     "lat": 43.05288,
@@ -589,6 +645,11 @@
     "lat": 44.51264,
     "lon": -88.01258,
     "display": "Green Bay, Brown County, Wisconsin, United States"
+  },
+  "Gulfport, MS": {
+    "lat": 30.36742,
+    "lon": -89.09282,
+    "display": "Gulfport, Harrison County, Mississippi, United States"
   },
   "Gurgaon, Haryana": {
     "lat": 28.46461,
@@ -619,6 +680,11 @@
     "lat": 43.25608,
     "lon": -79.87286,
     "display": "Hamilton, Ontario, Canada"
+  },
+  "Hamirpur, Himachal Pradesh, India": {
+    "lat": 31.65399,
+    "lon": 76.54036,
+    "display": "Hamirpur, Himachal Pradesh, India"
   },
   "Hennepin County, MN": {
     "lat": 45.02572,
@@ -666,6 +732,11 @@
     "display": "Huntsville, Madison County, Alabama, United States"
   },
   "Hyderabad, Telangana": {
+    "lat": 17.36059,
+    "lon": 78.47406,
+    "display": "Hyderabad, Bahadurpura mandal, Hyderabad, Telangana, India"
+  },
+  "Hyderabad, Telangana, India": {
     "lat": 17.36059,
     "lon": 78.47406,
     "display": "Hyderabad, Bahadurpura mandal, Hyderabad, Telangana, India"
@@ -865,6 +936,11 @@
     "lon": -86.8919,
     "display": "Lafayette, Tippecanoe County, Indiana, United States"
   },
+  "Lake Oswego, OR": {
+    "lat": 45.42067,
+    "lon": -122.67065,
+    "display": "Lake Oswego, Clackamas County, Oregon, United States"
+  },
   "Largo, FL": {
     "lat": 27.90947,
     "lon": -82.78732,
@@ -884,6 +960,11 @@
     "lat": 53.79742,
     "lon": -1.54379,
     "display": "Leeds, West Yorkshire, England, LS1 6AL, United Kingdom"
+  },
+  "Lees Summit, MO": {
+    "lat": 38.8744,
+    "lon": -94.18181,
+    "display": "West Lone Jack Lees Summit Road, Lone Jack, Jackson County, Missouri, 64070, United States"
   },
   "Lehi, UT": {
     "lat": 40.38811,
@@ -980,6 +1061,11 @@
     "lon": 101.72824,
     "display": "15, Jalan Kampung Pandan, Maluri, Kampung Pandan, Kuala Lumpur, 55000, Malaysia"
   },
+  "Madanapalle, Andhra Pradesh": {
+    "lat": 13.55582,
+    "lon": 78.50149,
+    "display": "Madanapalle, Madanapalle Mandal, Annamayya, Andhra Pradesh, 517325, India"
+  },
   "Madison, WI": {
     "lat": 43.07469,
     "lon": -89.38417,
@@ -1010,10 +1096,20 @@
     "lon": -83.65382,
     "display": "Maumee, Lucas County, Ohio, United States"
   },
+  "Menomonee Falls, WI": {
+    "lat": 43.17908,
+    "lon": -88.11708,
+    "display": "Menomonee Falls, Waukesha County, Wisconsin, United States"
+  },
   "Mentor, OH": {
     "lat": 41.66648,
     "lon": -81.33998,
     "display": "Mentor, Lake County, Ohio, 44060, United States"
+  },
+  "Miami, FL": {
+    "lat": 25.77416,
+    "lon": -80.1936,
+    "display": "Miami, Miami-Dade County, Florida, United States"
   },
   "Miami, US": {
     "lat": 25.77416,
@@ -1035,6 +1131,11 @@
     "lon": -98.02538,
     "display": "Mitchell, Mitchell Township, Davison County, South Dakota, 57301, United States"
   },
+  "Mohali, Punjab": {
+    "lat": 30.69088,
+    "lon": 76.71149,
+    "display": "Mohali, S.A.S. Nagar (Mohali) Tahsil, Sahibzada Ajit Singh Nagar, Punjab, 140062, India"
+  },
   "Montreal, CA": {
     "lat": 45.50318,
     "lon": -73.56981,
@@ -1049,6 +1150,21 @@
     "lat": 38.89385,
     "lon": -76.98804,
     "display": "District of Columbia, United States"
+  },
+  "Mountain View, CA, USA, Ann Arbor, MI, USA, Atlanta, GA, USA, Austin, TX, USA, Boulder, CO, USA, Bellevue, WA, USA, Cambridge, MA, USA, Chicago, IL, USA, Irvine, CA, USA, Kirkland, WA, USA, Los Angeles, CA, USA, Madison, WI, USA, New York, NY, USA, Palo Alto, CA, USA, Portland, OR, USA, Pittsburgh, PA, USA, Raleigh, NC, USA, Durham, NC, USA, Reston, VA, USA, Redmond, WA, USA, Redwood City, CA, USA, San Diego, CA, USA, Goleta, CA, USA, San Bruno, CA, USA, Seattle, WA, USA, San Francisco, CA, USA, San Jose, CA, USA, Santa Cruz, CA, USA, Sunnyvale, CA, USA, Washington D.C., DC, USA": {
+    "lat": 38.89385,
+    "lon": -76.98804,
+    "display": "District of Columbia, United States"
+  },
+  "Mountain View, CA, USA, Ann Arbor, MI, USA, Atlanta, GA, USA, Austin, TX, USA, Boulder, CO, USA, Cambridge, MA, USA, Bellevue, WA, USA, Chicago, IL, USA, Irvine, CA, USA, Kirkland, WA, USA, Los Angeles, CA, USA, Madison, WI, USA, New York, NY, USA, Palo Alto, CA, USA, Portland, OR, USA, Pittsburgh, PA, USA, Raleigh, NC, USA, Durham, NC, USA, Reston, VA, USA, Redmond, WA, USA, Redwood City, CA, USA, San Diego, CA, USA, Goleta, CA, USA, San Bruno, CA, USA, Seattle, WA, USA, San Francisco, CA, USA, San Jose, CA, USA, Santa Cruz, CA, USA, South San Francisco, CA, USA, Sunnyvale, CA, USA, Washington D.C., DC, USA": {
+    "lat": 38.89385,
+    "lon": -76.98804,
+    "display": "District of Columbia, United States"
+  },
+  "Mountain View, CA, USA, Atlanta, GA, USA, Austin, TX, USA, Boulder, CO, USA, Bellevue, WA, USA, Cambridge, MA, USA, Chicago, IL, USA, Irvine, CA, USA, Kirkland, WA, USA, Los Angeles, CA, USA, Madison, WI, USA, New York, NY, USA, Palo Alto, CA, USA, Pittsburgh, PA, USA, Reston, VA, USA, Redmond, WA, USA, San Diego, CA, USA, Goleta, CA, USA, San Bruno, CA, USA, Seattle, WA, USA, San Francisco, CA, USA, Santa Cruz, CA, USA, Sunnyvale, CA, USA, Washington D.C., DC, USA, Portland, OR, USA": {
+    "lat": 43.97928,
+    "lon": -120.73726,
+    "display": "Oregon, United States"
   },
   "Mountain View, CA, USA, Atlanta, GA, USA, Austin, TX, USA, Boulder, CO, USA, Cambridge, MA, USA, Bellevue, WA, USA, Chicago, IL, USA, Irvine, CA, USA, Kirkland, WA, USA, Los Angeles, CA, USA, Madison, WI, USA, New York, NY, USA, Palo Alto, CA, USA, Portland, OR, USA, Pittsburgh, PA, USA, Raleigh, NC, USA, Durham, NC, USA, Reston, VA, USA, Redmond, WA, USA, Redwood City, CA, USA, San Diego, CA, USA, Goleta, CA, USA, San Bruno, CA, USA, Seattle, WA, USA, San Francisco, CA, USA, San Jose, CA, USA, Santa Cruz, CA, USA, South San Francisco, CA, USA, Sunnyvale, CA, USA, Washington D.C., DC, USA": {
     "lat": 38.89385,
@@ -1130,6 +1246,11 @@
     "lon": -116.56169,
     "display": "Nampa, Canyon County, Idaho, United States"
   },
+  "National Institute of Technology, Hamirpur (NIT - Hamirpur), NIT, Hamirpur, Himachal Pradesh, India": {
+    "lat": 31.92924,
+    "lon": 77.18285,
+    "display": "Himachal Pradesh, India"
+  },
   "Navi Mumbai, Maharashtra": {
     "lat": 19.03083,
     "lon": 73.01985,
@@ -1205,6 +1326,11 @@
     "lon": 87.68559,
     "display": "West Bengal, India"
   },
+  "Oklahoma City, OK": {
+    "lat": 35.47299,
+    "lon": -97.51705,
+    "display": "Oklahoma City, Oklahoma County, Oklahoma, United States"
+  },
   "Olathe, KS": {
     "lat": 38.88389,
     "lon": -94.81887,
@@ -1269,6 +1395,11 @@
     "lat": 44.3048,
     "lon": -78.31995,
     "display": "Peterborough, Central Ontario, Ontario, Canada"
+  },
+  "Phoenix, AZ": {
+    "lat": 33.44844,
+    "lon": -112.07414,
+    "display": "Phoenix, Maricopa County, Arizona, United States"
   },
   "Pitampura, Delhi": {
     "lat": 28.70327,
@@ -1335,10 +1466,20 @@
     "lon": -96.72972,
     "display": "Richardson, Dallas County, Texas, United States"
   },
+  "Riverside, US": {
+    "lat": 33.97321,
+    "lon": -117.37309,
+    "display": "Riverside, Riverside County, California, United States"
+  },
   "Rochester, US": {
     "lat": 43.15729,
     "lon": -77.61521,
     "display": "City of Rochester, Monroe County, New York, United States"
+  },
+  "Rogers, MN": {
+    "lat": 45.18886,
+    "lon": -93.55246,
+    "display": "Rogers, Hennepin County, Minnesota, 55374, United States"
   },
   "Roy, UT": {
     "lat": 41.17154,
@@ -1360,6 +1501,16 @@
     "lon": 103.85191,
     "display": "Singapore"
   },
+  "SRM Institute Of Science And Technology, Bharathi Salai, Ramapuram, Chennai, Tamil Nadu, India": {
+    "lat": 11.33237,
+    "lon": 78.60986,
+    "display": "Tamil Nadu, India"
+  },
+  "Sacramento, CA": {
+    "lat": 38.58106,
+    "lon": -121.49389,
+    "display": "Sacramento, Sacramento County, California, United States"
+  },
   "Salisbury, US": {
     "lat": 35.67097,
     "lon": -80.47423,
@@ -1374,6 +1525,11 @@
     "lat": 37.78794,
     "lon": -122.40752,
     "display": "San Francisco, California, United States"
+  },
+  "Santa Cruz, US": {
+    "lat": 37.0501,
+    "lon": -121.99059,
+    "display": "Santa Cruz County, California, United States"
   },
   "Saveetha University, Kanchipuram - Chennai Road, Chennai, Tamil Nadu, India": {
     "lat": 11.33237,
@@ -1409,6 +1565,11 @@
     "lat": 28.99538,
     "lon": 77.02336,
     "display": "Sonipat, Haryana, 131001, India"
+  },
+  "Southfield, MI": {
+    "lat": 42.47337,
+    "lon": -83.22187,
+    "display": "Southfield, Oakland County, Michigan, United States"
   },
   "Spokane, WA": {
     "lat": 47.65719,
@@ -1595,6 +1756,11 @@
     "lon": -96.79195,
     "display": "University Park, Dallas County, Texas, United States"
   },
+  "University of Engineering & Management (UEM), Jaipur, Jaipur, Rajasthan, India": {
+    "lat": 26.81058,
+    "lon": 73.76845,
+    "display": "Rajasthan, India"
+  },
   "Unknown": {
     "lat": 24.08562,
     "lon": 81.41016,
@@ -1614,6 +1780,16 @@
     "lat": 12.84295,
     "lon": 80.15541,
     "display": "Vellore Institute of Technology - Chennai, Vandalur - Mambakkam - Kelambakkam Road, Ponmar, Kolathur, Chennai Metropolitan Area, Vandalur, Chengalpattu, Tamil N"
+  },
+  "Vadodara, Gujarat": {
+    "lat": 22.29731,
+    "lon": 73.19426,
+    "display": "Vadodara, Vadodara Rural Taluka, Vadodara, Gujarat, 390001, India"
+  },
+  "Valley City, ND": {
+    "lat": 46.92331,
+    "lon": -98.00316,
+    "display": "Valley City, Valley Township, Barnes County, North Dakota, 58072, United States"
   },
   "Vancouver": {
     "lat": 49.26087,
@@ -1699,6 +1875,11 @@
     "lat": 39.44534,
     "lon": -83.82854,
     "display": "Wilmington, Clinton County, Ohio, 45177, United States"
+  },
+  "Yakima, WA": {
+    "lat": 46.60156,
+    "lon": -120.51084,
+    "display": "Yakima, Yakima County, Washington, United States"
   },
   "York PA, US": {
     "lat": 39.96249,
