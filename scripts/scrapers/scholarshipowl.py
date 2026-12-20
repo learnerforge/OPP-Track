@@ -40,8 +40,6 @@ def scrape_scholarshipowl() -> list[ScrapeItem]:
         seen.add(full_url)
         items.append(ScrapeItem(title=f"[ScholarshipOwl] {title}", type="Scholarship", source="ScholarshipOwl", link=full_url, deadline="", eligibility="US students; college scholarships", tags=["scholarshipowl", "scholarship", "us", "financial-aid"], location="US", notes="Scholarship matching platform. Source: scholarshipowl.com."))
 
-    if not items:
-        items.append(ScrapeItem(title="ScholarshipOwl Scholarships", type="Scholarship", source="ScholarshipOwl", link=SO_URL, deadline="", eligibility="US students; college scholarships", tags=["scholarshipowl", "scholarship", "us"], location="US", notes="Visit link for scholarship listings."))
     items = deduplicate_by_link(items)
     logger.info("ScholarshipOwl: %d items", len(items))
     return items
