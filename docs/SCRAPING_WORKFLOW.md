@@ -43,4 +43,4 @@ The full scrape workflow is scheduled every eight hours and can also be dispatch
 
 ## Current known limitation
 
-The canonical dataset and manifest checksum were inconsistent in verification run #476. The live regression gate also rejected the 3,869-record candidate against the 2,887-record manifest baseline. Publication remains blocked until the cause is investigated and a guarded candidate passes.
+The canonical dataset and manifest checksum were inconsistent in verification run #656. The live regression gate also rejected the 3,869-record candidate against the 2,887-record manifest baseline. Publication remains blocked until the cause is investigated and a guarded candidate passes.
