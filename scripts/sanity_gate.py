@@ -121,7 +121,7 @@ def load_blocked_sources(health_path: Optional[str]) -> set:
         if not isinstance(entry, dict):
             continue
         label = entry.get("source") or name
-        if entry.get("status") in {"blocked", "error", "empty_unverified", "timeout", "network_error", "parse_error", "schema_error"}:
+        if entry.get("status") in {"blocked", "error", "empty_unverified", "timeout", "network_error", "parse_error", "schema_error", "partial"}:
             blocked.add(str(label))
             # Also add normalized forms for matching
             blocked.add(normalize_source_name(str(label)))
