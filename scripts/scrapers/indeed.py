@@ -4,25 +4,13 @@ Indeed scraper.
 
 from __future__ import annotations
 import logging
-from urllib.parse import parse_qs, urljoin, urlparse
+from urllib.parse import urljoin
 import httpx
-from scripts.scrapers.base import ScrapeItem, clean_text, deduplicate_by_link
+from scripts.scrapers.base import ScrapeItem, clean_text, deduplicate_by_link, is_indeed_job_detail_url
 
 logger = logging.getLogger(__name__)
 INDEED_URL = "https://www.indeed.com/jobs?q=intern&sort=date"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
-
-
-def _is_job_detail_url(raw_url: str) -> bool:
-    """Accept only Indeed individual job-detail URLs with a stable job key."""
-    url = urlparse(urljoin("https://www.indeed.com", raw_url))
-    host = (url.hostname or "").lower()
-    if host != "indeed.com" and not host.endswith(".indeed.com"):
-        return False
-    path = url.path.rstrip("/").lower()
-    if path not in {"/viewjob", "/rc/clk"}:
-        return False
-    return bool(parse_qs(url.query).get("jk", [""])[0].strip())
 
 
 def scrape_indeed() -> list[ScrapeItem]:
@@ -43,7 +31,7 @@ def scrape_indeed() -> list[ScrapeItem]:
         if not link_el:
             continue
         href = link_el[0].attrib.get("href", "")
-        if not _is_job_detail_url(href):
+        if not is_indeed_job_detail_url(href):
             continue
         full_url = urljoin("https://www.indeed.com", href)
         title_el = card.css("h2.jobTitle, .jobTitle, [class*='title'] a")
