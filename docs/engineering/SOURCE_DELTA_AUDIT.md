@@ -98,7 +98,7 @@ The current adapter extracts developer tools and beta releases and labels them C
 
 Legacy adapters commonly catch HTTP, status and parser errors and return `[]`. The orchestrator previously treated every `[]` as a healthy empty scan, allowing missing-run counters to advance and the regression gate to interpret parser failure as source disappearance.
 
-A conservative fix now classifies all empty lists as `empty_unverified`, treats them as unavailable for merge and regression purposes, and preserves last-known records. No adapter is yet permitted to claim `success_empty_verified` without explicit evidence.
+A conservative fix now classifies all empty lists as `empty_unverified`, and capped/incomplete scans as `partial`. Both preserve unseen last-known records and do not advance missing-run counters. No adapter is yet permitted to claim `success_empty_verified` without explicit evidence.
 
 ## 4. Implemented guard change in this tranche
 
