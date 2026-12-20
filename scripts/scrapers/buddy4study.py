@@ -115,7 +115,9 @@ def scrape_buddy4study() -> list[ScrapeItem]:
         if award:
             tags.append("funding")
 
-        item_type = buddy4study_primary_type(link) or "Scholarship"
+        item_type = buddy4study_primary_type(link)
+        if item_type is None:
+            continue
         item = ScrapeItem(
             title=title,
             type=item_type,
