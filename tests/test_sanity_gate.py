@@ -235,6 +235,26 @@ class SanityGateTest(unittest.TestCase):
         self.assertEqual(len(warnings), 2)
         self.assertTrue(all("UNAVAILABLE" in warning for warning in warnings))
 
+    def test_verified_empty_source_is_not_marked_unavailable(self):
+        health = self.data_dir / "scraper_health.json"
+        health.write_text(
+            json.dumps({
+                "sources": {
+                    "Fastweb": {
+                        "source": "Fastweb",
+                        "status": "success_empty_verified",
+                        "evidence": "Complete listing parsed; zero matching records.",
+                        "pages_checked": 1,
+                        "status_code": 200,
+                        "parser_version": "v1",
+                    }
+                }
+            }),
+            encoding="utf-8",
+        )
+        unavailable = sanity_gate.load_blocked_sources(str(health))
+        self.assertNotIn("Fastweb", unavailable)
+
     def test_empty_unverified_sources_are_unavailable_not_regressions(self):
         health = self.data_dir / "scraper_health.json"
         health.write_text(
