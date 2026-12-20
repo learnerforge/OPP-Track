@@ -17,23 +17,24 @@ is_indeed_job_detail_url = base.is_indeed_job_detail_url
 is_linkedin_job_detail_url = base.is_linkedin_job_detail_url
 infer_location_mode = base.infer_location_mode
 classify_location = base.classify_location
-is_professional_certificate_type = base.is_professional_certificate_type
-has_credential_evidence = base.has_credential_evidence
+classify_job_type = base.classify_job_type
+coursera_primary_type = base.coursera_primary_type
 ScrapePartial = base.ScrapePartial
 
 
-class CredentialEvidenceTests(unittest.TestCase):
-    def test_coursera_only_accepts_professional_certificate_products(self):
-        self.assertTrue(is_professional_certificate_type("PROFESSIONAL_CERTIFICATE"))
-        self.assertTrue(is_professional_certificate_type("Professional Certificate"))
-        self.assertFalse(is_professional_certificate_type("COURSE"))
-        self.assertFalse(is_professional_certificate_type("SPECIALIZATION"))
-        self.assertFalse(is_professional_certificate_type("GUIDED_PROJECT"))
+class OpportunityTypeTests(unittest.TestCase):
+    def test_job_boards_distinguish_jobs_from_internships(self):
+        self.assertEqual(classify_job_type("Research Intern", "Internship"), "Internship")
+        self.assertEqual(classify_job_type("Research Intern", "Full-time"), "Job")
+        self.assertEqual(classify_job_type("Principal ASIC Engineer", "Full-time"), "Job")
+        self.assertEqual(classify_job_type("Payments Operations Specialist"), "Job")
 
-    def test_edx_requires_explicit_credential_award_metadata(self):
-        self.assertTrue(has_credential_evidence({"educationalCredentialAwarded": "Certificate"}))
-        self.assertTrue(has_credential_evidence({"credentialCategory": ["Professional Certificate"]}))
-        self.assertFalse(has_credential_evidence({"@type": "Course", "name": "Intro to Python"}))
+    def test_coursera_maps_courses_and_certificates_separately(self):
+        self.assertEqual(coursera_primary_type("PROFESSIONAL_CERTIFICATE"), "Certification")
+        self.assertEqual(coursera_primary_type("COURSE"), "Course")
+        self.assertEqual(coursera_primary_type("SPECIALIZATION"), "Course")
+        self.assertEqual(coursera_primary_type("GUIDED_PROJECT"), "Course")
+        self.assertIsNone(coursera_primary_type("DEGREE"))
 
 
 class MicrosoftInternshipSlugTests(unittest.TestCase):
