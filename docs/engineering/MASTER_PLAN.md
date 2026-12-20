@@ -19,7 +19,7 @@
 
 The current application is React/Vite under `app/`, serverless API handlers are under `api/`, scraper code is under `scripts/scrapers/`, and the canonical JSON data is under `data/`. Root `src/` and `frontend/` are legacy/frozen paths, not the active deployed application.
 
-Latest inspected baseline: `master` at `295a87d7ec0312f3511609f3826cbcd94d5bdc69`. Verification run #476 failed. Earlier evidence showed:
+Latest inspected baseline at the beginning of the current tranche: `master` at `295a87d7ec0312f3511609f3826cbcd94d5bdc69`. Subsequent commits have added empty/partial source retention, parser relevance checks and location-mode safeguards; see `PROGRESS.md` for current HEAD and CI evidence. The release blockers remain the canonical/manifest checksum mismatch and unexplained source-level candidate deltas. Earlier evidence showed:
 - Canonical dataset contained 3,869 records while published manifest/snapshot described 2,887; this is a 982-record publication mismatch.
 - A prior source-health report showed 66 sources with results and 21 empty sources; several empty sources require adapter investigation rather than silent acceptance.
 - 1,608 records had `missing_runs` of 1 or 2 in the inspected dataset; these are candidates for lifecycle review, not automatic deletion.
