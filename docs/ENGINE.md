@@ -1,4 +1,4 @@
-**Current implementation note (2026-12-20):** Treat this as an operational description to be continuously reconciled with workflows and scripts. Latest verification run #476 failed publication integrity and the live regression gate; do not treat scheduled execution as successful publication. The [master engineering plan](engineering/MASTER_PLAN.md) is authoritative.
+**Current implementation note (2026-12-20):** Treat this as an operational description to be continuously reconciled with workflows and scripts. Latest verified run #573 (commit `f3fdd6e2`) passed compilation, build, Node validation and Python tests, but failed published-data integrity and the live sanity gate. Newer parser/location changes are awaiting CI. Do not treat scheduled execution as successful publication. The [master engineering plan](engineering/MASTER_PLAN.md) is authoritative.
 
 # ENGINE — runbook for the scheduled data engine (milestone E5)
 
