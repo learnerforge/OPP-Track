@@ -384,7 +384,7 @@ def run_multi_source_scraper(source_id: str, source_config: dict) -> tuple[list[
         logging.info(f"--- Running multi-source: {source_config.get('name', source_id)} ---")
         results = scrape_source(source_config)
         elapsed = time.time() - t0
-        status = "ok" if results else "empty_unverified"
+        status = classify_scrape_result(results)
         logging.info(f"    {source_id} finished in {elapsed:.1f}s — {len(results)} items [{status}]")
         return results, {"status": status, "items": len(results), "elapsed_s": round(elapsed, 1)}
     except ScrapeBlocked as e:
