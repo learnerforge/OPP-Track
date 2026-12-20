@@ -210,3 +210,8 @@ append the run URL on every subsequent failure while it stays open.
 - To grant an exception: edit `docs/FREEZE_ALLOWLIST.md` (uncomment / add a
   bare `src/...` path), justify it in review, and **retire the entry when its
   milestone is done** — an entry left behind silently lifts the freeze.
+
+
+## Empty-source safety
+
+An empty list from a legacy adapter is now `empty_unverified`, not a healthy empty scan. It is treated as unavailable by merge and regression checks. This prevents a broken selector or caught HTTP error from aging out last-known records. A source can be declared `success_empty_verified` only after a future explicit adapter contract proves the fetch and full parse succeeded and the result is genuinely empty.
