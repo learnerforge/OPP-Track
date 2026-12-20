@@ -77,6 +77,7 @@ from scripts.scrapers.base import (
     infer_location_mode,
     next_missing_run_count,
     classify_scrape_result,
+    preserve_last_known_fields,
 )
 from scripts.scrapers.devfolio import scrape_devfolio
 from scripts.scrapers.devpost import scrape_devpost
@@ -476,6 +477,7 @@ def merge_with_previous(
             normalize_link(item.link)
         )
         if old is not None:
+            preserve_last_known_fields(item, old)
             item.date_added = old.date_added or item.date_added
             item.first_seen = old.first_seen or old.date_added or now_iso
             if not item.location_mode:
