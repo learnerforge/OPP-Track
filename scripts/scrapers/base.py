@@ -17,7 +17,7 @@ class ScrapeItem:
     """Normalized scraped opportunity — matches the Opportunity TypeScript type."""
 
     title: str
-    type: str  # 'Hackathon' | 'Internship' | 'Certification'
+    type: str  # one of the canonical opportunity categories
     source: str
     link: str
     deadline: str  # YYYY-MM-DD
@@ -174,23 +174,6 @@ def coursera_primary_type(product_type: str) -> str | None:
     return None
 
 
-def is_professional_certificate_type(product_type: str) -> bool:
-    """True only for structured product types that explicitly award a certificate."""
-    normalized = re.sub(r"[\s-]+", "_", (product_type or "").strip()).upper()
-    return normalized in {"PROFESSIONAL_CERTIFICATE", "PROFESSIONAL_CERTIFICATION"}
-
-
-def has_credential_evidence(course: dict) -> bool:
-    """Require explicit credential-award metadata before treating a course as certification."""
-    for key in ("educationalCredentialAwarded", "credentialCategory"):
-        value = course.get(key)
-        if isinstance(value, str) and value.strip():
-            return True
-        if isinstance(value, (list, dict)) and bool(value):
-            return True
-    return False
-
-
 def is_internship_slug(slug: str) -> bool:
     """Match explicit internship tokens without matching 'international'."""
     return bool(re.search(r"(?:^|[-_])intern(?:ship)?s?(?:$|[-_])", slug, re.I))
@@ -198,9 +181,11 @@ def is_internship_slug(slug: str) -> bool:
 
 def is_explicit_internship(title: str, employment_type: str = "") -> bool:
     """Accept internship only when structured type or title explicitly says so."""
-    if employment_type and employment_type.strip():
-        return bool(re.search(r"\bintern(?:ship)?\b", employment_type, re.I))
-    return bool(re.search(r"(?<![a-z])intern(?:ship)?(?![a-z])", title or "", re.I))
+    title_text = title if isinstance(title, str) else ""
+    type_text = employment_type if isinstance(employment_type, str) else ""
+    if type_text.strip():
+        return bool(re.search(r"\\bintern(?:ship)?\\b", type_text, re.I))
+    return bool(re.search(r"(?<![a-z])intern(?:ship)?(?![a-z])", title_text, re.I))
 
 
 def is_linkedin_job_detail_url(raw_url: str) -> bool:
