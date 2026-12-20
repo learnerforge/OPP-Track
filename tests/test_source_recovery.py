@@ -1,8 +1,16 @@
 """Tests for last-known-good retention after scraper failures."""
 
+import importlib.util
+import sys
 import unittest
+from pathlib import Path
 
-from scripts.scrapers.base import next_missing_run_count
+MODULE_PATH = Path(__file__).resolve().parents[1] / "scripts" / "scrapers" / "base.py"
+SPEC = importlib.util.spec_from_file_location("scraper_base_for_tests", MODULE_PATH)
+scraper_base = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = scraper_base
+SPEC.loader.exec_module(scraper_base)
+next_missing_run_count = scraper_base.next_missing_run_count
 
 
 class SourceRecoveryTest(unittest.TestCase):
