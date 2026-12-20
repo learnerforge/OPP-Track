@@ -149,9 +149,9 @@ This guard prevents destructive false absence. It does not repair individual par
 A repository-wide adapter review found generic category-page placeholders being appended whenever a scrape returned no records. These records were indistinguishable from real opportunities and converted parser outages or selector drift into apparently successful listings. The fallback records have been removed from these adapters:
 
 - AIESEC, Forage, Mitacs, USAJobs, YC Jobs, NSF REU
-- Flipkart, JPMorgan, DAAD RISE, Wellfound
+- Flipkart, JPMorgan, DAAD RISE, Wellfound, Goldman Sachs, Handshake
 - Apple Jobs, Amazon Jobs, Meta Careers, Google Careers
-- NASA Internships, CERN Internships, Virtual Internships
+- NASA Internships, CERN Internships, Virtual Internships, ScholarshipOwl
 - Microsoft Careers and Fastweb
 
 Non-200 responses in Apple and Amazon now return an empty result rather than a synthetic opportunity. Under the source outcome contract, an empty result is `empty_unverified`; previous records are retained and missing-run counters do not advance. This is intentionally conservative: it prevents a placeholder from being presented as a real opening, but it does not yet prove that these adapters can distinguish a healthy zero-result page from a parser failure.
