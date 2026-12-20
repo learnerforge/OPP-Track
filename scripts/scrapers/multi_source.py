@@ -307,6 +307,9 @@ def _parse_cards(cards: list, source: dict, base_url: str) -> list[ScrapeItem]:
     """Extract ScrapeItem objects from CSS-matched card elements."""
     sel = source.get("selectors", {})
     opp_type = _TYPE_MAP.get(source.get("type", "").lower())
+    if not opp_type:
+        logger.warning("[%s] Unknown source category %r; skipping", source.get("id"), source.get("type"))
+        return []
     source_name = source["name"]
     items: list[ScrapeItem] = []
     seen_titles: set[str] = set()
@@ -366,7 +369,10 @@ def _parse_cards(cards: list, source: dict, base_url: str) -> list[ScrapeItem]:
 
 def _parse_api_items(items_list: list[dict], source: dict) -> list[ScrapeItem]:
     """Extract ScrapeItem objects from a list of JSON dicts (API response)."""
-    opp_type = _TYPE_MAP.get(source.get("type", "").lower(), "Hackathon")
+    opp_type = _TYPE_MAP.get(source.get("type", "").lower())
+    if not opp_type:
+        logger.warning("[%s] Unknown source category %r; skipping", source.get("id"), source.get("type"))
+        return []
     source_name = source["name"]
     base_url = source["url"]
     items: list[ScrapeItem] = []
