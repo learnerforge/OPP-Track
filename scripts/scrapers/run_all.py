@@ -300,14 +300,7 @@ def _load_multi_sources() -> dict[str, dict]:
 
 
 def run_scraper(name: str, func, *, retries: int = 1) -> tuple[list[ScrapeItem], dict]:
-    """Run a scraper and classify its outcome conservatively.
-
-    A complete non-empty result is ``ok``; a capped/incomplete scan raises ``ScrapePartial``. An empty list is ``empty_unverified`` because
-    legacy adapters return [] for both a genuinely empty page and transport,
-    selector, or parser failures. No adapter currently supplies the evidence
-    required for ``success_empty_verified``. Unverified empties therefore
-    preserve last-known records and do not advance missing-run counters.
-    """
+    """Run a scraper and classify its outcome conservatively."""
     for attempt in range(1, retries + 2):
         logging.info(f"--- Running {name} scraper" + (f" (attempt {attempt})" if attempt > 1 else "") + " ---")
         t0 = time.time()
@@ -329,18 +322,7 @@ def run_scraper(name: str, func, *, retries: int = 1) -> tuple[list[ScrapeItem],
                 "status_code": e.status_code,
                 "parser_version": e.parser_version,
             }
-        except ScrapeEmptyVerified as e:
-        logging.info(f"Multi-source scraper {source_id} verified empty: {e.evidence}")
-        return [], {
-            "status": "success_empty_verified",
-            "items": 0,
-            "elapsed_s": 0.0,
-            "evidence": e.evidence[:200],
-            "pages_checked": e.pages_checked,
-            "status_code": e.status_code,
-            "parser_version": e.parser_version,
-        }
-    except ScrapePartial as e:
+        except ScrapePartial as e:
             elapsed = time.time() - t0
             logging.warning(f"    {name} PARTIAL after {elapsed:.1f}s ({e}) — preserving unseen prior records")
             return e.items, {"status": "partial", "items": len(e.items), "elapsed_s": round(elapsed, 1), "detail": str(e)[:200]}
@@ -375,7 +357,6 @@ def run_scraper(name: str, func, *, retries: int = 1) -> tuple[list[ScrapeItem],
             }
     return [], {"status": "error", "items": 0, "elapsed_s": 0.0, "detail": "unreachable"}
 
-
 def probe_source(url: str, *, timeout: float = 10.0) -> int:
     """Cheap reachability probe: return the HTTP status of ``url``.
 
@@ -402,11 +383,7 @@ def probe_source(url: str, *, timeout: float = 10.0) -> int:
 
 
 def run_multi_source_scraper(source_id: str, source_config: dict) -> tuple[list[ScrapeItem], dict]:
-    """Attempt to scrape a source from sources.json via multi_source module.
-
-    Returns ``(items, status)`` using the same conservative classification as
-    ``run_scraper``; an empty result is not treated as verified absence.
-    """
+    """Run a multi-source adapter using the same conservative outcome contract."""
     try:
         from scripts.scrapers.multi_source import scrape_source
         t0 = time.time()
@@ -416,6 +393,17 @@ def run_multi_source_scraper(source_id: str, source_config: dict) -> tuple[list[
         status = classify_scrape_result(results)
         logging.info(f"    {source_id} finished in {elapsed:.1f}s — {len(results)} items [{status}]")
         return results, {"status": status, "items": len(results), "elapsed_s": round(elapsed, 1)}
+    except ScrapeEmptyVerified as e:
+        logging.info(f"Multi-source scraper {source_id} verified empty: {e.evidence}")
+        return [], {
+            "status": "success_empty_verified",
+            "items": 0,
+            "elapsed_s": 0.0,
+            "evidence": e.evidence[:200],
+            "pages_checked": e.pages_checked,
+            "status_code": e.status_code,
+            "parser_version": e.parser_version,
+        }
     except ScrapePartial as e:
         logging.warning(f"Multi-source scraper {source_id} PARTIAL: {e}")
         return e.items, {"status": "partial", "items": len(e.items), "elapsed_s": 0.0, "detail": str(e)[:200]}
@@ -431,7 +419,6 @@ def run_multi_source_scraper(source_id: str, source_config: dict) -> tuple[list[
     except Exception as e:
         logging.error(f"Multi-source scraper {source_id} failed: {e}")
         return [], {"status": "error", "items": 0, "elapsed_s": 0.0, "detail": str(e)[:200]}
-
 
 def score_items(items: list[ScrapeItem]) -> list[ScrapeItem]:
     """Fill in location + location_mode and return the same list."""
