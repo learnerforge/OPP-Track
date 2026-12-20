@@ -40,8 +40,6 @@ def scrape_goldman_sachs() -> list[ScrapeItem]:
         seen.add(full_url)
         items.append(ScrapeItem(title=f"[Goldman Sachs] {title}", type="Internship", source="Goldman Sachs", link=full_url, deadline="", eligibility="Students; global; finance and tech", tags=["goldman sachs", "finance", "internship"], location="Various", organizer="Goldman Sachs", notes="Source: goldmansachs.com."))
 
-    if not items:
-        items.append(ScrapeItem(title="Goldman Sachs Internships", type="Internship", source="Goldman Sachs", link=GS_URL, deadline="", eligibility="Students; global; finance and tech", tags=["goldman sachs", "finance", "internship"], location="Various", organizer="Goldman Sachs", notes="Visit link for current programs."))
     items = deduplicate_by_link(items)
     logger.info("Goldman Sachs: %d items", len(items))
     return items
