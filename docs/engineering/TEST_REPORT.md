@@ -52,3 +52,11 @@ test/build commands were rerun with approved local execution and passed.
 - Failed: published-data integrity (canonical/manifest checksum mismatch) and live sanity gate (3,869 vs 2,887 baseline; source deltas unresolved).
 - Added and passed a regression test proving that a matching canonical hash with incomplete public artifacts triggers repair rather than an idempotent early-return failure.
 - Publisher now writes the immutable snapshot first, updates the private manifest, and atomically replaces the public manifest last as the serving pointer. This improves recovery but does not resolve the current legacy manifest mismatch.
+
+
+## 2026-12-20 — matched-record preservation verification
+
+- Workflow run #691, commit `bab025ba`: [GitHub Actions](https://github.com/learnerforge/OPP-Track/actions/runs/50646267496).
+- Passed: root/app/API TypeScript, npm tests, both builds, Node validation, read-only catalogue audit and Python unittest discovery (**51 tests**).
+- Failed: published-data integrity and Python sanity gate; the same canonical/manifest checksum mismatch and unexplained source-level deltas remain.
+- Added and passed a regression test showing that empty/unknown values from a new parse no longer erase previously populated deadline, eligibility, location/mode, organiser, prize, participant, duration or notes fields; corrected type and new non-empty values still win.
