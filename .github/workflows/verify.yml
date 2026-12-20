@@ -81,6 +81,9 @@ jobs:
       - name: Node data validation
         run: npm run validate
 
+      - name: Read-only catalogue quality audit
+        run: npm run audit:data
+
       - name: Published data integrity
         shell: bash
         run: |
