@@ -1,3 +1,5 @@
+**Current implementation note (2026-12-20):** This policy applies to the legacy root `src/` path only. The active frontend is `app/`; do not mistake the frozen-path policy for a restriction on active application development. See [repository map](engineering/REPOSITORY_MAP.md).
+
 # `src/` freeze allowlist — Exception B
 
 This file is read by [`scripts/check_freeze.py`](../scripts/check_freeze.py),
