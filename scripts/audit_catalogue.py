@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Read-only catalogue quality audit. Never modifies canonical or published data."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+from collections import Counter
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_DATASET = ROOT / "data" / "scraped_opportunities.json"
+
+# Source-specific primary categories supported by the current adapter contract.
+ALLOWED_TYPES = {
+    "fastweb": {"Scholarship"},
+    "buddy4study": {"Scholarship", "Fellowship"},
+    "coursera": {"Course", "Certification"},
+    "edx": {"Course"},
+    "nptel": {"Course"},
+    "swayam": {"Course"},
+    "himalayas": {"Job", "Internship"},
+    "remotive": {"Job", "Internship"},
+    "indeed": {"Internship"},
+    "linkedin jobs": {"Internship"},
+    "microsoft careers": {"Internship"},
+    "console.dev": set(),
+}
+
+DISABLED_SOURCES = {"console.dev"}
+REMOTE_TAGS = {"remote", "remote-only", "fully-remote", "virtual"}
+
+
+def source_key(value: object) -> str:
+    return " ".join(str(value or "").strip().casefold().split())
+
+
+def is_individual_detail_url(source: str, raw_url: str) -> bool | None:
+    """Return True/False for sources with a known detail URL contract, else None."""
+    try:
+        url = urlparse(raw_url)
+    except ValueError:
+        return False
+    host = (url.hostname or "").casefold()
+    path = url.path.rstrip("/").casefold()
+    if source == "indeed":
+        return (
+            (host == "indeed.com" or host.endswith(".indeed.com"))
+            and path in {"/viewjob", "/rc/clk"}
+            and bool(parse_qs(url.query).get("jk", [""])[0].strip())
+        )
+    if source == "linkedin jobs":
+        return (
+            (host == "linkedin.com" or host.endswith(".linkedin.com"))
+            and bool(re.fullmatch(r"/jobs/view/[^/]+", path))
+        )
+    if source == "fastweb":
+        return (
+            host == "fastweb.com" or host.endswith(".fastweb.com")
+        ) and bool(re.fullmatch(r"/college-scholarships/scholarships/\d+-[^/]+", path))
+    return None
+
+
+def audit_items(items: list[dict]) -> dict:
+    source_counts = Counter(source_key(item.get("source")) for item in items)
+    type_counts = Counter(str(item.get("type") or "UNKNOWN") for item in items)
+    issues: list[dict] = []
+
+    def add(code: str, item: dict, detail: str) -> None:
+        issues.append({
+            "code": code,
+            "source": item.get("source", ""),
+            "title": item.get("title", ""),
+            "link": item.get("link", ""),
+            "detail": detail,
+        })
+
+    seen_links: set[str] = set()
+    seen_fingerprints: set[str] = set()
+    for item in items:
+        source = source_key(item.get("source"))
+        item_type = str(item.get("type") or "")
+        title = str(item.get("title") or "")
+        link = str(item.get("link") or "")
+        mode = str(item.get("location_mode") or "unknown").casefold()
+        location = str(item.get("location") or "").strip().casefold()
+        tags = {str(tag).strip().casefold() for tag in (item.get("tags") or [])}
+
+        allowed = ALLOWED_TYPES.get(source)
+        if allowed is not None and item_type not in allowed:
+            add("source_type_mismatch", item, f"{item_type!r} not in allowed types {sorted(allowed)}")
+        if source in DISABLED_SOURCES:
+            add("disabled_source_record", item, "Source is not part of the active opportunity catalogue")
+        if source in {"himalayas", "remotive"} and item_type == "Internship":
+            if not re.search(r"(?<![a-z])intern(?:ship)?(?![a-z])", title, re.I):
+                add("job_board_internship_without_title_evidence", item, "Internship title evidence is absent; inspect structured employment type")
+        if source == "microsoft careers" and item_type == "Internship":
+            if not re.search(r"(?:^|\W)intern(?:ship)?(?:$|\W)", title, re.I):
+                add("microsoft_internship_without_title_evidence", item, "Title has no explicit internship token")
+        if source in {"indeed", "linkedin jobs", "fastweb"}:
+            detail_ok = is_individual_detail_url(source, link)
+            if detail_ok is False:
+                add("non_detail_listing_url", item, "URL is a search, category, promotion or non-detail page")
+        if "remote" in tags and mode == "offline":
+            add("remote_tag_offline_mode", item, "Remote tag conflicts with offline participation mode")
+        if location in {"online", "offline", "hybrid"} and mode not in {"unknown", location}:
+            add("location_mode_label_conflict", item, f"location={location!r}, location_mode={mode!r}")
+        if not title.strip():
+            add("missing_title", item, "Title is empty")
+        if not link.startswith(("http://", "https://")):
+            add("missing_or_invalid_link", item, "Opportunity has no valid HTTP(S) link")
+
+        normalized_link = link.strip().lower().rstrip("/")
+        if normalized_link:
+            if normalized_link in seen_links:
+                add("duplicate_link", item, "Normalized URL was already seen")
+            seen_links.add(normalized_link)
+        fingerprint = str(item.get("fingerprint") or "")
+        if fingerprint:
+            if fingerprint in seen_fingerprints:
+                add("duplicate_fingerprint", item, "Fingerprint was already seen")
+            seen_fingerprints.add(fingerprint)
+
+    by_code = Counter(issue["code"] for issue in issues)
+    return {
+        "item_count": len(items),
+        "source_count": len(source_counts),
+        "source_counts": dict(sorted(source_counts.items())),
+        "type_counts": dict(sorted(type_counts.items())),
+        "issue_count": len(issues),
+        "issue_counts": dict(sorted(by_code.items())),
+        "examples": issues[:100],
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)
+    parser.add_argument("--json", action="store_true", help="print the full JSON report")
+    args = parser.parse_args()
+
+    try:
+        items = json.loads(args.dataset.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"Cannot read dataset: {exc}")
+        return 2
+    if not isinstance(items, list):
+        print("Dataset must be a JSON array")
+        return 2
+
+    report = audit_items([item for item in items if isinstance(item, dict)])
+    if args.json:
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0
+
+    print(f"Catalogue audit: {report['item_count']} items across {report['source_count']} sources")
+    print("Types: " + ", ".join(f"{key}={value}" for key, value in report["type_counts"].items()))
+    print(f"Quality signals: {report['issue_count']} across {len(report['issue_counts'])} rule(s)")
+    for code, count in report["issue_counts"].items():
+        print(f"  {code}: {count}")
+    for issue in report["examples"][:20]:
+        print(f"  [{issue['code']}] {issue['source']}: {issue['title']} — {issue['detail']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
