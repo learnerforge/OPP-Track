@@ -182,3 +182,23 @@ The taxonomy now distinguishes `Course` from `Certification` and `Job` from `Int
 - Dependency-free tests cover the new Job/Course mappings.
 
 These are forward-ingestion fixes. Existing canonical records have not been bulk edited. Source-level reconciliation must run through the guarded pipeline and be reviewed before publication.
+
+
+## 8. Automated catalogue audit evidence
+
+The read-only `scripts/audit_catalogue.py` is now run in the verification workflow through `npm run audit:data`. It does not edit canonical or published files and does not make CI fail by itself; it reports evidence for the blocking gates and subsequent remediation.
+
+Verification run **#647** (commit `fa93f8f4`) audited the unchanged 3,869-record candidate and reported:
+
+| Signal | Records flagged |
+|---|---:|
+| Source/type mismatch | 1,105 |
+| Location label/mode conflict | 499 |
+| Job-board Internship without title evidence | 106 |
+| Non-detail listing URL | 99 |
+| Remote tag with Offline mode | 55 |
+| Disabled Console.dev source | 26 |
+| Microsoft Internship without title evidence | 6 |
+| **Total quality signals** | **1,896** |
+
+Signals can overlap; 1,896 is not a count of unique bad records. These are diagnostic flags requiring review, not permission to delete or bulk-reclassify records. The current dataset still has only four observed primary types (Certification, Competition, Hackathon and Internship); the new Job and Course categories will appear only after corrected scraper output is generated and accepted.
