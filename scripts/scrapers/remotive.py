@@ -19,7 +19,7 @@ from scripts.scrapers.base import (
     ScrapePartial,
     clean_text,
     deduplicate_by_link,
-    is_explicit_internship,
+    classify_job_type,
 )
 
 logger = logging.getLogger(__name__)
@@ -100,7 +100,7 @@ def scrape_remotive() -> list[ScrapeItem]:
 
         title = clean_text(job.get("title", ""))
         url = job.get("url", "")
-        if not title or len(title) < 3 or not url or not is_explicit_internship(title, job.get("job_type", "")):
+        if not title or len(title) < 3 or not url:
             continue
 
         full_url = url if url.startswith("http") else f"https://remotive.com{url}"
@@ -122,7 +122,7 @@ def scrape_remotive() -> list[ScrapeItem]:
 
         item = ScrapeItem(
             title=title + (f" — {company}" if company else ""),
-            type="Internship",
+            type=classify_job_type(title, job.get("job_type", "")),
             source="Remotive",
             link=full_url,
             deadline="",
