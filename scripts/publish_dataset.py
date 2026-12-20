@@ -367,16 +367,20 @@ def main() -> int:
             prev_manifest = None
 
     if prev_manifest and prev_manifest.get("sha256") == sha256:
-        print(f"no changes — publish skipped (sha256 {sha8})")
-        # Still run verifier even on early/idempotent return
+        # A matching canonical hash does not prove that the public snapshot and
+        # both manifests were committed together. Verify before skipping. If a
+        # previous process crashed between atomic file replacements, fall
+        # through and repair the publication artifacts instead of returning a
+        # permanent idempotent failure.
         if VERIFY_PUBLISHED_DATA.is_file():
-            proc = run_step([sys.executable, str(VERIFY_PUBLISHED_DATA)], "verify published data integrity")
-            if proc.returncode != 0:
-                print("[publish] ERROR: post-skip data integrity verification failed", file=sys.stderr)
-                return 2
+            proc = run_step([sys.executable, str(VERIFY_PUBLISHED_DATA)], "verify existing publication")
+            if proc.returncode == 0:
+                print(f"no changes — publish skipped (sha256 {sha8})")
+                return 0
+            print("[publish] WARNING: existing publication is incomplete; repairing artifacts")
         else:
-            print("[publish] WARNING: verify_published_data.py not found, skipping verification", file=sys.stderr)
-        return 0
+            print("[publish] ERROR: verify_published_data.py is missing; cannot safely skip or publish", file=sys.stderr)
+            return 1
 
     type_hist = dict(sorted(Counter(str(i.get("type", "")) for i in items).items()))
     src_counts = dict(sorted(Counter(str(i.get("source", "")) for i in items).items()))
@@ -401,8 +405,13 @@ def main() -> int:
     # --- d. atomic writes: manifest + published asset + public manifest ---
     # Write canonicalized form
     manifest_bytes = canonical_json_bytes(manifest)
+    # Install the immutable payload first, then the private manifest, and
+    # replace the public manifest last. The public manifest is the serving
+    # pointer: until that final atomic replacement, clients continue to see
+    # the previous complete snapshot. If a process stops earlier, the next
+    # run detects the mismatch in the idempotence check and repairs it.
+    atomic_write_bytes(PUBLIC_DATA_DIR / manifest["published_file"], canonical_bytes)
     atomic_write_bytes(MANIFEST_FILE, manifest_bytes)
-    atomic_write_bytes(PUBLIC_DATA_DIR / manifest["published_file"], canonical_bytes)  # byte-identical canonicalized
     atomic_write_bytes(PUBLIC_DATA_DIR / "manifest.json", manifest_bytes)
     print(f"[publish] wrote data/manifest.json (sha256 {sha8}, {manifest['item_count']} items)")
     print(f"[publish] wrote public/data/{manifest['published_file']} + public/data/manifest.json")
