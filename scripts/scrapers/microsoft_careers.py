@@ -17,7 +17,7 @@ from urllib.parse import unquote
 
 import httpx
 
-from scripts.scrapers.base import ScrapeItem, clean_text, deduplicate_by_link
+from scripts.scrapers.base import ScrapeItem, clean_text, deduplicate_by_link, is_internship_slug
 
 logger = logging.getLogger(__name__)
 
@@ -107,11 +107,6 @@ def _slug_to_location(rest: str) -> str:
     return location
 
 
-def _is_internship_slug(slug: str) -> bool:
-    """Match internship tokens, never the substring in 'international'."""
-    return bool(re.search(r"(?:^|[-_])internships?(?:$|[-_])", slug, re.I))
-
-
 def scrape_microsoft_careers() -> list[ScrapeItem]:
     items: list[ScrapeItem] = []
     logger.info("Fetching Microsoft Careers")
@@ -133,7 +128,7 @@ def scrape_microsoft_careers() -> list[ScrapeItem]:
         if "/careers/job/" not in loc:
             continue
         slug = loc.split("/")[-1]
-        if not _is_internship_slug(slug):
+        if not is_internship_slug(slug):
             continue
         m = re.match(r"(\d+)-(.+)", slug)
         if not m:
