@@ -6,6 +6,8 @@ name: scrape-full
 # one data-pipeline-alert issue on failure (docs/ENGINE.md has the runbook).
 
 on:
+  schedule:
+    - cron: "0 */8 * * *"
   workflow_dispatch:
 
 concurrency:
