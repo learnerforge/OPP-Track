@@ -40,16 +40,6 @@ def scrape_amazon_jobs() -> list[ScrapeItem]:
 
     if resp.status_code != 200:
         logger.warning("Amazon Jobs returned %d", resp.status_code)
-        item = ScrapeItem(
-            title="Amazon Internships", type="Internship", source="Amazon Jobs",
-            link=AMAZON_JOBS_URL, deadline="",
-            eligibility="Students and recent graduates; global",
-            tags=["amazon", "internship", "swe", "tech"],
-            location="Various", organizer="Amazon",
-            notes="Visit link to search current openings. Source: amazon.jobs.",
-        )
-        if not item.validate():
-            items.append(item)
         return items
 
     try:
@@ -95,18 +85,6 @@ def scrape_amazon_jobs() -> list[ScrapeItem]:
             location=location or "Various",
             organizer="Amazon",
             notes="Source: amazon.jobs public API.",
-        )
-        if not item.validate():
-            items.append(item)
-
-    if not items:
-        item = ScrapeItem(
-            title="Amazon Internships", type="Internship", source="Amazon Jobs",
-            link=AMAZON_JOBS_URL, deadline="",
-            eligibility="Students and recent graduates; global",
-            tags=["amazon", "internship", "swe", "tech"],
-            location="Various", organizer="Amazon",
-            notes="Visit link for current openings. Source: amazon.jobs.",
         )
         if not item.validate():
             items.append(item)
