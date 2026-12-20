@@ -103,6 +103,13 @@ def audit_items(items: list[dict]) -> dict:
             detail_ok = is_individual_detail_url(source, link)
             if detail_ok is False:
                 add("non_detail_listing_url", item, "URL is a search, category, promotion or non-detail page")
+        if source == "coursera":
+            path = urlparse(link).path.casefold()
+            if path.startswith("/specializations/") or path.startswith("/learn/"):
+                if item_type != "Course":
+                    add("coursera_course_type_mismatch", item, "Course/specialization URL must use Course type")
+            elif path.startswith("/professional-certificates/") and item_type != "Certification":
+                add("coursera_certificate_type_mismatch", item, "Professional certificate URL must use Certification type")
         if "remote" in tags and mode == "offline":
             add("remote_tag_offline_mode", item, "Remote tag conflicts with offline participation mode")
         if location in {"online", "offline", "hybrid"} and mode not in {"unknown", location}:
