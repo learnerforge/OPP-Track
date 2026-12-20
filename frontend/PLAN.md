@@ -1,3 +1,5 @@
+**Legacy status note (2026-12-20):** This plan describes an earlier Supabase prototype and is not an active roadmap. The active frontend is `app/`; the current project roadmap is [Master engineering plan](../docs/engineering/MASTER_PLAN.md).
+
 # frontend/PLAN.md
 
 Working prototype of **OppTrack as an event website** — a public, deployable frontend with account creation, login, and a Supabase-backed database. Written in the same phased/checklist style as `docs/TASKS.md`. Work proceeds per this plan.
