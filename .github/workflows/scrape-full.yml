@@ -1,9 +1,8 @@
 name: scrape-full
 
-# fullstack.md §11.6 — THE scheduled engine. Full pass every 8 hours
-# (0 */8 * * * = 00:00 / 08:00 / 16:00 UTC, decided 2026-10-19) + manual runs.
-# Guard rails: single concurrency group, explicit timeout, guarded bot push,
-# one data-pipeline-alert issue on failure (docs/ENGINE.md has the runbook).
+# Temporarily paused while the data pipeline is being rebuilt.
+# No schedule is registered; the job is also guarded by ENABLE_DATA_PIPELINE.
+# Restore scheduled operation only after data quality and publication gates pass.
 
 on:
   # Temporarily paused during data-engineering development.
