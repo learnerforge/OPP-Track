@@ -74,7 +74,7 @@ def _parse_card(card) -> ScrapeItem | None:
 
     return ScrapeItem(
         title=title,
-        type="Certification",
+        type="Course",
         source="NPTEL",
         link=link,
         deadline="",  # self-paced courses — no enrollment deadline on listing
