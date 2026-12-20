@@ -1,3 +1,5 @@
+**Research status (2026-12-20):** Treat platform listings, URLs, API availability and source coverage here as dated research, not verified current scraper support. Revalidate official source pages and terms before adapter work. The machine-readable source registry planned in [Master engineering plan](docs/engineering/MASTER_PLAN.md) will become the operational source of truth.
+
 # Comprehensive Platform Directory: Certifications, Scholarships, Training & Fellowships
 
 > Last updated: August 2026 | 120+ platforms catalogued
