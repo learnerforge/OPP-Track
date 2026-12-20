@@ -416,7 +416,7 @@ def normalize_link(url: str) -> str:
 
 
 _OFFLINE_KEYWORDS = re.compile(
-    r'\b(in[- ]?person|on[- ]?site|campus|onsite|physical|venue|address|auditorium|conference hall)\b', re.I
+    r'\b(offline|in[- ]?person|on[- ]?site|campus|onsite|physical|venue|address|auditorium|conference hall)\b', re.I
 )
 _ONLINE_KEYWORDS = re.compile(
     r'\b(virtual|remote|online|digital|anywhere|worldwide|global|webinar|zoom|meet|discord)\b', re.I
