@@ -40,8 +40,6 @@ def scrape_yc_jobs() -> list[ScrapeItem]:
     except Exception as e:
         logger.error("YC API failed: %s", e)
 
-    if not items:
-        items.append(ScrapeItem(title="YC Startup Internships", type="Internship", source="YC Jobs", link=YC_URL, deadline="", eligibility="Students and graduates; startups", tags=["yc", "y combinator", "startup", "internship"], location="Various", notes="Visit link for current YC startup jobs."))
     items = deduplicate_by_link(items)
     logger.info("YC Jobs: %d items", len(items))
     return items
