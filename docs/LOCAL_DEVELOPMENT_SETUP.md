@@ -1,3 +1,5 @@
+**Current implementation note (2026-12-20):** Active frontend is `app/`; active data runtime is JSON-backed. Use this guide with the current scripts and package lockfile. Database migration is deferred and admin writes remain disabled.
+
 # OPP-Track local development setup
 
 This guide targets the application selected by the current Vercel configuration. Develop the public app in **app/**; do not accidentally run or modify the frozen root frontend.
