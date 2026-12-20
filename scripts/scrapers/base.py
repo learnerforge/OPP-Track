@@ -52,7 +52,7 @@ class ScrapeItem:
         errors = []
         if not self.title.strip():
             errors.append("title is empty")
-        if self.type not in ("Hackathon", "Internship", "Certification", "Competition", "Scholarship", "Fellowship", "Event"):
+        if self.type not in ("Hackathon", "Internship", "Job", "Course", "Certification", "Competition", "Scholarship", "Fellowship", "Event"):
             errors.append(f"invalid type: {self.type}")
         if not self.source.strip():
             errors.append("source is empty")
@@ -155,6 +155,23 @@ class ScrapePartial(Exception):
     def __init__(self, items: list["ScrapeItem"], detail: str = "incomplete source scan"):
         super().__init__(detail)
         self.items = items
+
+
+def classify_job_type(title: str, employment_type: str = "") -> str:
+    """Classify a general job-board record as Internship or Job using explicit evidence."""
+    if is_explicit_internship(title, employment_type):
+        return "Internship"
+    return "Job"
+
+
+def coursera_primary_type(product_type: str) -> str | None:
+    """Map structured Coursera product types without calling every course a certification."""
+    normalized = re.sub(r"[\s-]+", "_", (product_type or "").strip()).upper()
+    if normalized in {"PROFESSIONAL_CERTIFICATE", "PROFESSIONAL_CERTIFICATION"}:
+        return "Certification"
+    if normalized in {"COURSE", "SPECIALIZATION", "GUIDED_PROJECT"}:
+        return "Course"
+    return None
 
 
 def is_professional_certificate_type(product_type: str) -> bool:
