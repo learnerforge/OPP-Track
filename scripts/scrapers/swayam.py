@@ -69,7 +69,7 @@ def _parse_card(card) -> ScrapeItem | None:
 
     return ScrapeItem(
         title=title,
-        type="Certification",
+        type="Course",
         source="SWAYAM",
         link=link,
         deadline="",  # enrollment windows vary per course — not on the card
