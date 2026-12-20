@@ -9,7 +9,7 @@ Run before every publish:
 Checks (absolute, always):
   * current dataset is a non-empty JSON array
   * every ``deadline`` is '' (rolling/evergreen) or a real YYYY-MM-DD date
-  * every ``type`` is in the canonical seven-category taxonomy
+  * every ``type`` is in the canonical nine-category taxonomy
   * every ``link`` is a valid http(s) URL or ''
   * no duplicate ids (identity = ``id`` if present, else ``fingerprint``)
   * type histogram is non-degenerate (no single type > 98% of items)
@@ -18,7 +18,7 @@ Checks (relative, when a baseline is available):
   * total item count within +/-20% of the previous manifest's ``item_count``
   * per-source counts within +/-50%
   * per-source counts below ``MIN_SOURCE_BASELINE`` warn instead of error
-  * sources marked ``blocked`` or ``error`` in the health report warn instead
+  * sources marked unavailable, partial or ``empty_unverified`` in the health report warn instead
     of error; their last-known records are retained by the merge stage
 
 Baseline resolution:
