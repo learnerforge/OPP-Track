@@ -32,8 +32,6 @@ def scrape_aiesec() -> list[ScrapeItem]:
     except Exception as e:
         logger.error("AIESEC API failed: %s", e)
 
-    if not items:
-        items.append(ScrapeItem(title="AIESEC Global Opportunities", type="Internship", source="AIESEC", link=AIESEC_URL, deadline="", eligibility="Students aged 18-30; global", tags=["aiesec", "global", "internship"], location="Various", notes="Visit link for current opportunities."))
     items = deduplicate_by_link(items)
     logger.info("AIESEC: %d items", len(items))
     return items
