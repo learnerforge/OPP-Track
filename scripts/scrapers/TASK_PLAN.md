@@ -1,3 +1,5 @@
+**Historical status note (2026-12-20):** This is an earlier scraper audit. File lengths, selectors, bugs and task status may be stale. Verify every finding against the current adapter implementation. Current priorities and acceptance gates are in [docs/engineering/MASTER_PLAN.md](../../docs/engineering/MASTER_PLAN.md).
+
 # TASK_PLAN.md — OPP-Track Scraper System Audit & Execution Plan
 > Generated: 2026-08-19 23:58 IST
 > Methodology: Live-tested every scraper, inspected raw HTML, traced data flow end-to-end
