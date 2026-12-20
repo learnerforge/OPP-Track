@@ -41,8 +41,6 @@ def scrape_fastweb() -> list[ScrapeItem]:
         seen.add(full_url)
         items.append(ScrapeItem(title=f"[Fastweb] {title}", type="Scholarship", source="Fastweb", link=full_url, deadline="", eligibility="US students; college scholarships", tags=["fastweb", "scholarship", "us", "financial-aid"], location="US", notes="US scholarship search engine. Source: fastweb.com."))
 
-    if not items:
-        items.append(ScrapeItem(title="Fastweb Scholarships", type="Scholarship", source="Fastweb", link=FW_URL, deadline="", eligibility="US students; college scholarships", tags=["fastweb", "scholarship", "us"], location="US", notes="Visit link for scholarship listings."))
     items = deduplicate_by_link(items)
     logger.info("Fastweb: %d items", len(items))
     return items
