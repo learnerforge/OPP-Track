@@ -1,3 +1,5 @@
+**Research status (2026-12-20):** Historical research snapshot. Do not interpret it as a current opportunity list or scraper health report. Revalidate deadlines and organiser links before use.
+
 # Hackathon Research 2026 — MGIT Hyderabad Student
 
 > Researched Jul 29, 2026 via agent-reach (10 platforms + deep web search)
