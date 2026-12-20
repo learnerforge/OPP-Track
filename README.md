@@ -11,7 +11,7 @@ The project is under active reliability work. The current committed public snaps
 - Canonical dataset: `data/scraped_opportunities.json`.
 - Last committed published catalogue: 2,887 records; its manifest is dated 2026-10-23.
 - The canonical dataset was audited at 3,869 records, but its manifest checksum does not match and the live regression gate rejects the current candidate.
-- Latest inspected CI run #476 failed the published-data integrity and live sanity gates. See [engineering progress](docs/engineering/PROGRESS.md) for exact evidence.
+- Latest inspected code verification run #656 passed compilation/build and 48 Python tests, but failed the published-data integrity and live sanity gates. See [engineering progress](docs/engineering/PROGRESS.md) for exact evidence.
 - Admin writes are disabled until server-side authentication and authorization are implemented.
 - PostgreSQL migration files are preparatory; the active runtime uses JSON snapshots.
 
@@ -28,7 +28,7 @@ Root `src/` and `frontend/` are legacy paths and are not the active deployed app
 
 ## Product classification
 
-The target taxonomy separates primary opportunity type from topic tags. Geography and participation mode are independent dimensions:
+The nine primary opportunity types are Hackathon, Competition, Event, Internship, Job, Scholarship, Fellowship, Course and Certification. Topic tags are separate. Geography and participation mode are independent dimensions:
 - Geography: global, India-national, India-state, India-city, country-specific, unknown.
 - Participation: online, offline, hybrid, unknown.
 - Online availability must be supported by organiser evidence; an Indian source domain does not prove an India-only restriction.
@@ -45,6 +45,7 @@ Requirements: Node version specified in `.nvmrc`; Python 3.13 for scraper develo
 npm ci
 npm run dev:app
 npm run build:app
+npm run audit:data
 npm run preview:app
 ```
 
