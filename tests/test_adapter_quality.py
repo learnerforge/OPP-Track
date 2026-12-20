@@ -55,6 +55,7 @@ class JobBoardTypeTests(unittest.TestCase):
         self.assertTrue(is_explicit_internship("ML Intern", "Internship"))
         self.assertFalse(is_explicit_internship("Software Engineer", "Full-time"))
         self.assertFalse(is_explicit_internship("Payments Operations Specialist"))
+        self.assertFalse(is_explicit_internship("International Sales Director"))
 
 
 if __name__ == "__main__":
