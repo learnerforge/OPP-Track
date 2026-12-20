@@ -67,8 +67,10 @@ def scrape_turing() -> list[ScrapeItem]:
 
     job_urls = _get_job_urls(limit=50)
     if not job_urls:
-        logger.warning("No Turing job URLs from sitemap")
-        return items
+        raise RuntimeError(
+            "Turing sitemap returned no matching job URLs; the sitemap contract "
+            "may have changed, so do not treat this as an empty jobs catalogue"
+        )
 
     for url in job_urls:
         try:
