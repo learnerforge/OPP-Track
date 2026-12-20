@@ -2,53 +2,43 @@
 
 ## Current phase
 
-P0 integrity remediation complete; P1 persistence and deployed-app correctness in progress.
+P0 — restore trustworthy data gates and source reliability.
 
-## Completed
+## Work completed in this session
 
-- Audited the deployment, API, data pipeline, legacy frontend trees, workflows,
-  and current test commands.
-- Recorded verified risks in `issues_working.txt`.
-- Added an engineering map, requirements matrix, implementation plan, and test
-  report to avoid repeated repository-wide discovery.
-- Added a read-only published-data integrity verifier, wired it into the
-  guarded publisher and CI, and republished the verified 2,887-item snapshot.
-- Made edit saves preserve earlier overridden fields and refuse to write when
-  the existing Blob document cannot be read reliably.
-- Fixed the API fallback so it retrieves every paginated catalog page.
+- Reconfirmed that `app/` is the Vercel-deployed frontend, root `src/` is frozen, and `frontend/` is a legacy tracker tree.
+- Confirmed the active catalogue path is JSON-backed; the PostgreSQL migration is not connected to the active application.
+- Updated the repository README to describe the actual deployed architecture and the current stale-publication condition.
+- Expanded the implementation plan with authoritative paths, taxonomy, phased delivery and release acceptance criteria.
+- Aligned `scripts/sanity_gate.py` with the seven categories already accepted by `scripts/validate-data.mjs`.
+- Expanded sanity-gate tests to accept all seven canonical categories while still rejecting unknown categories.
 
-## Important findings
+## Latest CI evidence
 
-- Vercel deploys `app/`, while root CI targets legacy `src/`.
-- The manifest SHA did not match the canonical/published bytes at audit time.
-- Editing is not securely authenticated and can lose prior field overrides.
+- Verification run #442 is testing commit `b065da5f1477bdc3fb5e6407f44d4a5141c3338f`: [GitHub Actions](https://github.com/learnerforge/OPP-Track/actions/runs/50640379440).
+- Typecheck, deployed-app typecheck, API typecheck, npm test, npm audit and the frozen-`src/` check passed in the observed run. Build and later gates were still running at the last inspection.
+- The previous scheduled run #142 completed the scrape stage and produced 3,025 candidate records, but the regression gate blocked publication.
+- That run exposed the old four-category sanity-gate enum, plus source regressions: NPTEL and SWAYAM returned zero records; Turing's sitemap parser found zero job URLs; several other sources changed sharply.
+- The scheduled run did not publish or overwrite the committed 2,887-record catalogue. The last published manifest remains dated 2026-10-23.
 
-## Files changed in this batch
+## Current risks / blockers
 
-- `issues_working.txt`
-- `docs/engineering/REPOSITORY_MAP.md`
-- `docs/engineering/REQUIREMENTS_MATRIX.md`
-- `docs/engineering/IMPLEMENTATION_PLAN.md`
-- `docs/engineering/TEST_REPORT.md`
-- `docs/engineering/PROGRESS.md`
+1. NPTEL's adapter found no course cards despite HTTP 200; its page selectors likely no longer match the live page.
+2. SWAYAM's configured `/explorer` URL returned HTTP 404.
+3. Turing's sitemap parser found no matching job URLs.
+4. The remaining source-count shifts require investigation before any regression threshold is changed.
+5. The shared edit flow still lacks enforceable server-side authentication; a browser gate or Vite-exposed token is not security.
+6. Production deployment and live API health have not been verified.
 
-## Tests run
+## Next implementation actions
 
-- `npm run typecheck`, `npm run typecheck:app`, and `npm run typecheck:api`: pass.
-- `npm run validate` and `npm run verify:data-integrity`: pass.
-- `npm test`: 23/23 pass.
-- `npm run build:app`: pass.
-- `python -m pytest tests -q`: 13/13 pass.
+1. Inspect the current markup/API contracts for NPTEL, SWAYAM and Turing; add fixture-based parser tests before changing selectors.
+2. Make source health distinguish transport failures, parser failures, genuine empty results and successful non-empty results.
+3. Add tests proving a failed source cannot erase its last-known-good records.
+4. Re-run all data gates on a candidate; publish only after the regression and integrity checks pass.
+5. Add API and deployed-app regression tests, then harden or disable shared editing.
+6. Verify the live deployment and scheduled publication path.
 
-## Known blockers
+## Protected data policy
 
-- Secure server-side authentication needs a deployment-owned identity/session
-  decision and environment configuration; the existing browser-only gate is
-  deliberately not claimed as security.
-
-## Next three priorities
-
-1. Replace browser-shipped edit authentication with server-side sessions.
-2. Add edit/API regression tests and align CI/package scripts with `app/` and `api/`.
-3. Consolidate legacy frontend trees and reconcile product documentation.
-
+Do not hand-edit `data/scraped_opportunities.json`, `data/manifest.json`, `public/data/` or generated seed files to make CI green. These files are changed only by the guarded publication process after the candidate passes validation and regression checks.
