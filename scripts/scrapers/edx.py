@@ -14,7 +14,7 @@ import re
 
 import httpx
 
-from scripts.scrapers.base import ScrapeItem, clean_text, deduplicate_by_link, has_credential_evidence
+from scripts.scrapers.base import ScrapeItem, clean_text, deduplicate_by_link
 
 logger = logging.getLogger(__name__)
 
@@ -86,9 +86,6 @@ def scrape_edx() -> list[ScrapeItem]:
             if not course:
                 continue
 
-            if not has_credential_evidence(course):
-                continue
-
             title = clean_text(course.get("name", ""))
             if not title:
                 continue
@@ -110,7 +107,7 @@ def scrape_edx() -> list[ScrapeItem]:
 
             item = ScrapeItem(
                 title=title,
-                type="Certification",
+                type="Course",
                 source="edX",
                 link=url,
                 deadline="",
