@@ -68,6 +68,7 @@ from scripts.scrapers.base import (
     ScrapeItem,
     ScrapeBlocked,
     ScrapePartial,
+    ScrapeEmptyVerified,
     deduplicate,
     deduplicate_by_link,
     filter_stale,
@@ -316,7 +317,30 @@ def run_scraper(name: str, func, *, retries: int = 1) -> tuple[list[ScrapeItem],
             status = classify_scrape_result(results)
             logging.info(f"    {name} finished in {elapsed:.1f}s — {len(results)} items [{status}]")
             return results, {"status": status, "items": len(results), "elapsed_s": round(elapsed, 1)}
-        except ScrapePartial as e:
+        except ScrapeEmptyVerified as e:
+            elapsed = time.time() - t0
+            logging.info(f"    {name} verified empty after {elapsed:.1f}s: {e.evidence}")
+            return [], {
+                "status": "success_empty_verified",
+                "items": 0,
+                "elapsed_s": round(elapsed, 1),
+                "evidence": e.evidence[:200],
+                "pages_checked": e.pages_checked,
+                "status_code": e.status_code,
+                "parser_version": e.parser_version,
+            }
+        except ScrapeEmptyVerified as e:
+        logging.info(f"Multi-source scraper {source_id} verified empty: {e.evidence}")
+        return [], {
+            "status": "success_empty_verified",
+            "items": 0,
+            "elapsed_s": 0.0,
+            "evidence": e.evidence[:200],
+            "pages_checked": e.pages_checked,
+            "status_code": e.status_code,
+            "parser_version": e.parser_version,
+        }
+    except ScrapePartial as e:
             elapsed = time.time() - t0
             logging.warning(f"    {name} PARTIAL after {elapsed:.1f}s ({e}) — preserving unseen prior records")
             return e.items, {"status": "partial", "items": len(e.items), "elapsed_s": round(elapsed, 1), "detail": str(e)[:200]}
@@ -772,6 +796,7 @@ def main():
     blocked = sorted(k for k, v in source_status.items() if v["status"] == "blocked")
     errored = sorted(k for k, v in source_status.items() if v["status"] == "error")
     empties = sorted(k for k, v in source_status.items() if v["status"] == "empty_unverified")
+    verified_empties = sorted(k for k, v in source_status.items() if v["status"] == "success_empty_verified")
     partial = sorted(k for k, v in source_status.items() if v["status"] == "partial")
     if blocked:
         logging.warning(f"\nBLOCKED sources ({len(blocked)}): {', '.join(blocked)}")
@@ -779,7 +804,7 @@ def main():
         logging.warning(f"ERRORED sources ({len(errored)}): {', '.join(errored)}")
     logging.info(
         f"Source outcomes — ok: {sum(1 for v in source_status.values() if v['status'] == 'ok')}, "
-        f"empty_unverified: {len(empties)}, partial: {len(partial)}, blocked: {len(blocked)}, error: {len(errored)}"
+        f"empty_unverified: {len(empties)}, verified_empty: {len(verified_empties)}, partial: {len(partial)}, blocked: {len(blocked)}, error: {len(errored)}"
     )
 
     logging.info(f"\nTotal scraped items: {len(all_items)}")
@@ -890,6 +915,10 @@ def main():
                     "items": st["items"],
                     "time_s": st["elapsed_s"],
                     **({"detail": st["detail"]} if st.get("detail") else {}),
+                    **({"evidence": st["evidence"]} if st.get("evidence") else {}),
+                    **({"pages_checked": st["pages_checked"]} if st.get("pages_checked") is not None else {}),
+                    **({"status_code": st["status_code"]} if st.get("status_code") is not None else {}),
+                    **({"parser_version": st["parser_version"]} if st.get("parser_version") else {}),
                 }
                 for name, st in sorted(source_status.items())
             },
