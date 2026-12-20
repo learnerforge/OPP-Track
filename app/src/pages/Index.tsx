@@ -1,11 +1,8 @@
 import Nav from "../components/Nav";
 import { navigate } from "../router";
-import { isLoggedIn } from "../auth";
 
 /** Public landing page — visible to everyone. */
 export default function Index() {
-  const authed = isLoggedIn();
-
   return (
     <>
       <Nav />
@@ -23,21 +20,12 @@ export default function Index() {
         </p>
 
         <div className="mt-8 flex flex-wrap gap-3">
-          {authed ? (
-            <button
-              onClick={() => navigate("/events")}
-              className="rounded-md bg-ink px-5 py-2.5 font-medium text-paper hover:opacity-90"
-            >
-              Browse events
-            </button>
-          ) : (
-            <button
-              onClick={() => navigate("/login")}
-              className="rounded-md bg-ink px-5 py-2.5 font-medium text-paper hover:opacity-90"
-            >
-              Log in to view events
-            </button>
-          )}
+          <button
+            onClick={() => navigate("/events")}
+            className="rounded-md bg-ink px-5 py-2.5 font-medium text-paper hover:opacity-90"
+          >
+            Explore opportunities
+          </button>
           <a
             href="/api/health"
             className="rounded-md border border-rule-strong px-5 py-2.5 font-medium text-ink-soft hover:bg-paper-raised"
