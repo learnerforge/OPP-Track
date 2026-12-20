@@ -12,11 +12,11 @@
 
 ## Immediate work queue
 
-- [ ] Reproduce and diagnose verification run #476.
+- [x] Reproduce the original verification failure: canonical/manifest checksum mismatch and unexplained source-level deltas.
 - [ ] Explain each source-level count delta before accepting or rejecting the new candidate.
-- [ ] Define source outcome contract and source registry.
-- [ ] Add fixture-based regression tests for adapters with stale/broken parsers.
-- [ ] Build a labelled classification evaluation set.
+- [x] Add conservative `empty_unverified` and `partial` source outcomes; preserve last-known records on incomplete scans.\n- [ ] Complete a structured source registry with parser version, access method, allowed types/geographies and last-success metadata.
+- [~] Add fixture-based regression tests for Microsoft, Indeed, LinkedIn, Himalayas, Remotive and location inference; continue across remaining adapters.
+- [ ] Build a labelled classification evaluation set and measure precision/recall by category and participation mode.
 - [ ] Enforce artifact parity and checksum verification from one build directory.
 - [ ] Expand deployed-app/API integration tests.
 - [ ] Implement secure admin sessions and production smoke tests.
