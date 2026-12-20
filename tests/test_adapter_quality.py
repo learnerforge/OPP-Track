@@ -19,6 +19,8 @@ infer_location_mode = base.infer_location_mode
 classify_location = base.classify_location
 classify_job_type = base.classify_job_type
 coursera_primary_type = base.coursera_primary_type
+is_fastweb_scholarship_detail_url = base.is_fastweb_scholarship_detail_url
+buddy4study_primary_type = base.buddy4study_primary_type
 ScrapePartial = base.ScrapePartial
 
 
@@ -35,6 +37,22 @@ class OpportunityTypeTests(unittest.TestCase):
         self.assertEqual(coursera_primary_type("SPECIALIZATION"), "Course")
         self.assertEqual(coursera_primary_type("GUIDED_PROJECT"), "Course")
         self.assertIsNone(coursera_primary_type("DEGREE"))
+
+
+class ScholarshipSourceUrlTests(unittest.TestCase):
+    def test_fastweb_requires_individual_scholarship_detail_url(self):
+        self.assertTrue(is_fastweb_scholarship_detail_url(
+            "https://www.fastweb.com/college-scholarships/scholarships/195827-example-scholarship"
+        ))
+        self.assertFalse(is_fastweb_scholarship_detail_url("https://www.fastweb.com/"))
+        self.assertFalse(is_fastweb_scholarship_detail_url("https://www.fastweb.com/college-scholarships"))
+
+    def test_buddy4study_accepts_scholarships_and_fellowships_only(self):
+        self.assertEqual(buddy4study_primary_type("/scholarship/example-award"), "Scholarship")
+        self.assertEqual(buddy4study_primary_type("/fellowship/example-research"), "Fellowship")
+        self.assertEqual(buddy4study_primary_type("/page/example-scholarship-program"), "Scholarship")
+        self.assertIsNone(buddy4study_primary_type("/page/buddy4study-career-test"))
+        self.assertIsNone(buddy4study_primary_type("/collegeboard"))
 
 
 class MicrosoftInternshipSlugTests(unittest.TestCase):
