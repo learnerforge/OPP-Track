@@ -1,16 +1,17 @@
 # OPP-Track
 
-A personal opportunity discovery and tracking dashboard for students. OppTrack automatically scrapes hackathons, internships, competitions, and certifications from 70+ platforms into a single JSON catalog, then lets you track your own progress on top of it — deadline sorting, urgency color-coding, countdown timers, status tracking, and browser reminders so nothing is ever missed.
+OPP-Track is being evolved into a public technology-events and opportunities discovery platform inspired by the browsing experience of Techsnap Events. The target product combines a structured event catalogue, accurate multi-dimensional classification, source-linked listings, city/date/topic filters and a compact database-backed API. The existing React/Vite app and scraper adapters are being retained where they are sound.
 
 **Last committed published catalog: 2,887 opportunities from 70 sources** (497 hackathons, 937 competitions, 656 internships, 797 certifications; 1,685 rolling + 1,202 with dated deadlines). Its manifest timestamp is 2026-10-23; newer scrape results remain unpublished until the regression gate passes.
 
-## Tech Stack
+## Target architecture
 
-- **React 18** + **TypeScript** (strict), bundled with **Vite 6**
-- **Tailwind CSS v4** + **shadcn/ui** components
-- **No database** — JSON files are the single source of truth; the app is a self-contained SPA on Vercel
-- **Scheduled data engine** — GitHub Actions re-scrapes every 8 hours and publishes a fresh catalog
-- **Read-only API** — Vercel serverless functions serve the full dataset as JSON/CSV/ICS
+- **Frontend:** React 18, TypeScript, Vite 6 and Tailwind CSS v4.
+- **Runtime:** Vercel static deployment plus serverless API functions.
+- **Database:** Neon PostgreSQL through the Vercel Marketplace integration (schema prepared; production connection and cutover are still pending).
+- **Ingestion:** Existing Python 3.13 scraper adapters → normalized candidate records → validation → transactional database promotion.
+- **Search:** PostgreSQL full-text search and indexed filters; no Elasticsearch or Redis in the first release.
+- **Storage discipline:** no raw HTML, screenshots, browser traces or repeated full JSON snapshots in Git.
 
 ## Features
 
@@ -22,6 +23,15 @@ A personal opportunity discovery and tracking dashboard for students. OppTrack a
 - **Stats panel** — counts by status, type, and monthly progress
 - **Export** — JSON/CSV download; the API also serves iCalendar (ICS)
 - **Complete data, always** — every copy of the catalog is the full set; never truncated or sampled
+
+## Product and engineering plan
+
+- [Techsnap Events implementation plan](docs/TECHSNAP_EVENTS_IMPLEMENTATION_PLAN.md)
+- [Local development setup](docs/LOCAL_DEVELOPMENT_SETUP.md)
+- [Neon + Vercel deployment guide](docs/VERCEL_NEON_DEPLOYMENT.md)
+- [Database migration 0001](db/migrations/0001_initial.sql)
+
+**Migration status:** the initial relational schema is committed, but the live Neon database has not yet been provisioned/connected and the public API has not yet cut over. Until that happens, the legacy JSON catalogue remains the fallback source. The committed snapshot manifest is dated 2026-10-23 and must be treated as stale until a single approved ingestion run is completed.
 
 ## Quick Start
 
@@ -44,7 +54,7 @@ Node.js is pinned to **26.15.1 LTS** (`.nvmrc`; `engines` enforces ≥26 <27).
 The catalog lives in `data/scraped_opportunities.json` (canonical, committed). A scheduled engine refreshes it and the app redeploys — you never edit it by hand:
 
 ```bash
-npm run scrape              # run all scrapers (writes the canonical JSON)
+npm run scrape              # legacy scraper command; do not run before DB importer/candidate workflow is ready
 npm run scrape:quick        # fast subset
 npm run validate            # schema/contract validation (exit 1 on errors)
 npm run validate:links      # additionally HTTP-checks every link (network)
@@ -62,7 +72,7 @@ py -3.13 scripts/scrapers/run_all.py            # Windows
 python3.13 scripts/scrapers/run_all.py          # macOS / Linux
 ```
 
-**Freshness:** `.github/workflows/scrape-full.yml` runs every 8 hours (00:00/08:00/16:00 UTC), scrapes all sources, runs the publish pipeline, commits the new dataset + regenerated seed bundle, and Vercel rebuilds. `scrape-quick.yml` is manual-only. `verify.yml` gates every push/PR (freeze check, typecheck, 23 migration tests, dataset validation, sanity gate).
+**Freshness:** the existing scheduled scraper workflow belongs to the legacy JSON publication path. It must be disabled or redirected to database staging before the relational database becomes the source of truth. Do not let scheduled jobs write to the production catalogue during migration.
 
 **Integrity:** every publish records `sha256`, counts, and provenance in `data/manifest.json`, copies the byte-identical dataset to `public/data/opportunities.<sha8>.json` (immutable), and rotates backups into `data/backups/` (7 daily + 8 weekly). The sanity gate refuses to publish a dataset that collapsed >20% or lost >50% of any source.
 
