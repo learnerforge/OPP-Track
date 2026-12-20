@@ -66,3 +66,18 @@ Run: https://github.com/learnerforge/OPP-Track/actions/runs/50641238276
 ## Protected data policy
 
 Do not hand-edit `data/scraped_opportunities.json`, `data/manifest.json`, `data/scraper_health.json`, `public/data/`, or generated seed files to make CI green. Change them only through their owning, guarded pipeline. Preserve dated reports as historical evidence.
+
+
+## Additional work completed after the baseline audit
+
+- Completed the Markdown inventory and added `docs/INDEX.md` plus the authoritative `docs/engineering/MASTER_PLAN.md`.
+- Removed four superseded personal-tracker documents: `docs/ARCHITECTURE.md`, `docs/TASKS.md`, `docs/KNOWN_ISSUES_AND_DECISIONS.md`, and the expired `docs/act-this-week.md`.
+- Rewrote stale project overview, coding rules and scraping workflow guidance; marked research and legacy prototype notes as historical/non-authoritative.
+- Added [source delta audit](SOURCE_DELTA_AUDIT.md), comparing the 2,887-item published snapshot with the 3,869-item canonical candidate and recording item-level examples.
+- Fixed a destructive source-outcome ambiguity: empty adapter results are now `empty_unverified`, not healthy empty scans. These sources are treated as unavailable by merge and sanity-gate logic, preserving last-known records and missing-run counters.
+- Tightened Microsoft internship slug matching so “international” is not treated as “intern”.
+- Restricted Indeed extraction to individual job-detail URLs with a job key; generic anchors and the synthetic search-page fallback were removed.
+- Himalayas and Remotive adapters now accept only explicit internship records rather than labelling every general remote job as an internship; accepted records are marked Online with remote region restrictions retained in notes.
+- Added adapter regression tests for Microsoft slug matching, Indeed job URLs and job-board internship type checks.
+
+**Verification note:** these newest adapter/pipeline commits have been pushed to `master`, but their GitHub Actions run has not yet been confirmed green. Do not treat these changes as verified until the workflow completes.
