@@ -209,7 +209,7 @@ def buddy4study_primary_type(raw_url: str) -> str | None:
     if path.startswith("/scholarship/") or (path.startswith("/page/") and "scholarship" in path):
         return "Scholarship"
     if path.startswith("/grant/"):
-        return "Fellowship"
+        return "Scholarship"
     return None
 
 
