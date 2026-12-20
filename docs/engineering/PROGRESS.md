@@ -85,3 +85,6 @@ Do not hand-edit `data/scraped_opportunities.json`, `data/manifest.json`, `data/
 - Added a shared dependency-free parser contract in `scripts/scrapers/base.py` for Microsoft internship slugs, Indeed individual-job URLs, and explicit internship evidence. Adapter tests now exercise these helpers without importing optional scraping dependencies.
 - Added `ScrapePartial` handling for capped/incomplete scans. Himalayas and Remotive no longer allow their page/item limits to masquerade as complete source scans; partial records may be merged while unseen prior records are retained and missing-run counters do not advance.
 - Added tests for partial source outcomes and updated the data contract/runbooks to document the distinction between complete, partial and unverified-empty scans.
+
+- Verification run #562 (commit `c2f08606`) passed all compile/build/npm checks and Python unittest discovery (31 tests). It still failed published-data integrity and the live sanity gate; exact reasons are recorded in [TEST_REPORT.md](TEST_REPORT.md).
+- Later Indeed/LinkedIn and partial-scan edits are awaiting their own final CI result.
