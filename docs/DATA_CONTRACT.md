@@ -1,115 +1,124 @@
-**Current implementation note (2026-12-20):** This contract must be reconciled against the active JSON pipeline before any schema migration. The canonical file, manifest and public snapshot are currently inconsistent; publication is blocked. Do not hand-edit generated artifacts. The [master engineering plan](engineering/MASTER_PLAN.md) governs release gates.
+# Data contract
 
-# Data Contract — OPP-Track
+**Status:** Active transitional contract (2026-12-20)  
+**Owners:** Scraper pipeline and publication pipeline  
+**Authority:** [Master engineering plan](engineering/MASTER_PLAN.md)  
+**Runtime references:** `scripts/scrapers/base.py`, `scripts/validate-data.mjs`, `scripts/sanity_gate.py`, `app/src/data.ts`, `api/_lib/types.ts`
 
-> Distilled from `fullstack.md` §11.2 (the data contract), §11.3 (protection
-> controls **#1, #3, #8, #9**), §14.2 (target layout) and §14.3 (ownership).
-> Milestone **E1 — protect the data**. This file documents the contract;
-> enforcement lives in the pipeline (`run_all.py` → validation →
-> `sanity_gate.py` → `publish_dataset.py`).
+## 1. Data flow and ownership
 
-## 1. The store — one JSON file, complete
-
-`data/scraped_opportunities.json` is **the only data store**: a plain **array**
-of opportunity objects — no wrapper object, so nothing about the current app
-breaks. All metadata (counts, histograms, checksum, provenance) lives in
-`data/manifest.json`, not in the data file. The canonical file is **tracked in
-git** (control #1): until E1 it was gitignored and existed on exactly one
-machine — that was the protection gap (B9/B26).
-
-## 2. File inventory — one writer each (§14.3)
-
-| Path | Role | Sole writer | Readers | Git |
-|---|---|---|---|---|
-| `data/scraped_opportunities.json` | **canonical dataset — the only data store** | `run_all.py` (pipeline) | `publish_dataset.py`, `regenerate_seeds.py`, `api/_lib/loadDataset.ts` | **tracked** |
-| `data/manifest.json` | `schema_version`, counts, `type_histogram`, `per_source_counts`, `sha256`, `run_id`, `git_commit`, versions | `publish_dataset.py` | `verify.yml`, `/api/health`, the SPA | tracked |
-| `data/reports/publish-YYYYMMDD.md` | publish report: validation result + new/removed/changed diff | `publish_dataset.py` | humans, `/api/report/latest` | tracked (append-only) |
-| `data/scraper_health.json` | per-source health map (feeds `/api/sources`) — real filename is singular **`scraper_health`** | pipeline (`health_check.py` via `run_all.py`) | `/api/sources` | tracked |
-| `public/data/manifest.json` | published pointer the app reads first (cache-busting) | `publish_dataset.py` | browser, monitors | generated at publish, ignored |
-| `public/data/opportunities.<sha8>.json` | published copy, **byte-identical**, immutable filename | `publish_dataset.py` | browser, monitors | generated at publish, ignored |
-| `data/backups/scraped_YYYYMMDD_HHMMSS.json` | rotation: newest per day × 7 + newest per ISO week × 8 | `scripts/rotate_backups.py` | restore drill | **ignored** |
-| `src/lib/storage.ts` → `SEED_DATA` | bundled snapshot, first paint / offline fallback only | `scripts/regenerate_seeds.py` **only** | Vite build, `tests/migration.test.mjs` | tracked (`src/` frozen) |
-
-**Rule: no file has two writers.** That is the point of the table — the class
-of bug where a refresh overwrites a fix (B6/B7/B8) becomes structurally
-impossible rather than merely unlikely.
-
-## 3. Item shape
-
-Required fields:
-
-`id`, `title`, `type`, `source`, `link`, `deadline`, `eligibility`, `tags[]`,
-`status`, `notes`, `date_added`
-
-Optional fields:
-
-`location`, `prize_pool`, `participants`, `organizer`, `duration`,
-`quality_score`
-
-## 4. Contracts (hard rules — both sides must honour them)
-
-1. **Enum:** `type ∈ {Hackathon, Internship, Certification, Competition}`.
-   Validation rejects anything else.
-2. **`deadline: ''` means rolling/evergreen.** An empty deadline is a real,
-   meaningful value (B2/F1) — **never fabricate a date** for an evergreen
-   item. Dated deadlines are `YYYY-MM-DD`.
-3. **`link` is a valid `http(s)` URL or empty, and is never fabricated** (B11).
-   A missing link stays empty (with a `link_missing` marker) — synthesised
-   `<base>/search?q=…` URLs are forbidden.
-4. **Identity = stable fingerprint-hash ids** (B6/B24). The `id` is the join
-   key between the published JSON and a visitor's local state; it must not
-   churn across refreshes unless the item's content fingerprint changes.
-5. **Integrity = `sha256` of the exact bytes**, computed **after** validation
-   (never before), recorded in `data/manifest.json`, verified by
-   `/api/health` and by the app when it fetches.
-6. **Completeness:** every copy of the data is the **COMPLETE** set (2,588
-   validated items as of 2026-10-19) — **never truncated, sampled or top-N**.
-   Bundled snapshot, browser cache, published asset and exports are all the
-   same complete set, so a visitor with no network still sees the whole
-   catalog.
-
-## 5. Protection controls in E1 scope (§11.3)
-
-| # | Control | Where it lives |
-|---|---|---|
-| 1 | **Track the canonical JSON in git** | removed from `.gitignore`; acceptance: `git ls-files data/scraped_opportunities.json` is non-empty |
-| 3 | **Atomic writes** in every writer: temp file → `fsync` → `os.replace` | all writers, including `scripts/rotate_backups.py` |
-| 8 | **Backups + a tested restore drill** (revert commit → tag → artifact → Release) | `data/backups/` via `scripts/rotate_backups.py` |
-| 9 | **Bounded repo growth** | `data/*` ignored except canonical/manifest/reports; `linguist-generated` via `.gitattributes`; monthly squash decision point |
-
-### Backup rotation — exact CLI
-
-```
-python scripts/rotate_backups.py --file data/scraped_opportunities.json --dir data/backups --keep-daily 7 --keep-weekly 8 [--dry-run]
+```text
+source adapters
+  -> normalized ScrapeItem records
+  -> deduplication and merge/lifecycle
+  -> data/scraped_opportunities.json (canonical candidate)
+  -> guarded publisher
+  -> data/manifest.json + public/data/immutable snapshot
+  -> app/ and read-only API
 ```
 
-- Writes `data/backups/scraped_YYYYMMDD_HHMMSS.json` (UTC timestamp) atomically.
-- Retention: the newest backup of each of the last **7 distinct calendar
-  days** and the newest of each of the last **8 distinct ISO weeks**; the rest
-  are deleted. Files whose names don't match the backup pattern are never
-  touched.
-- The canonical file is only ever **read** — rotation never modifies it.
-- `--dry-run` prints the plan and changes nothing. Exit 0 on success, 1 on
-  error. Stdlib only; safe to re-run (idempotent).
+| Artifact | Role | Writer | Rule |
+|---|---|---|---|
+| `data/scraped_opportunities.json` | Canonical candidate dataset | `scripts/scrapers/run_all.py` | Never hand-edit |
+| `data/scraper_health.json` | Per-source outcome report | Scraper orchestrator | Failure must be distinguishable from absence |
+| `data/manifest.json` | Canonical publication metadata | `scripts/publish_dataset.py` | Never hand-edit |
+| `public/data/manifest.json` | Public snapshot pointer | Publisher | Generated only |
+| `public/data/opportunities.<sha8>.json` | Immutable public dataset | Publisher | Generated only; checksum and record parity required |
+| `data/reports/publish-*.md` | Historical publication report | Publisher | Append-only evidence |
 
-## 6. Filename gotcha
+The application is currently JSON-backed. Database migration files are preparatory and are not used by the active runtime.
 
-The health file is `data/scraper_health.json` — **singular** `scraper`.
-There is no `scrapers_health.json`.
+## 2. Current opportunity type taxonomy
 
+The active Python validator and sanity gate accept exactly these seven values:
 
-## Source-run outcome contract (active safety rule)
+- `Hackathon`
+- `Internship`
+- `Certification`
+- `Competition`
+- `Scholarship`
+- `Fellowship`
+- `Event`
 
-The scraper orchestrator records a source outcome separately from the number of records returned.
+This is a transitional taxonomy. The current model has no dedicated `Job`, `Course`, `Grant`, or `Resource` primary type. Do not silently map a regular job to Internship, a course to Certification, or a developer tool to Certification. Until a versioned taxonomy expansion is approved, exclude or quarantine records that cannot honestly fit one of the seven categories. Any taxonomy expansion requires migration, frontend/API compatibility, validation, tests and data reclassification evidence.
 
-| Outcome | Meaning | Merge/lifecycle behavior |
+Topic tags are not primary types. Examples: `AI`, `ML`, `Robotics`, `Cybersecurity`, `Web3`, `Space`.
+
+## 3. Record fields
+
+The scraper's `ScrapeItem` currently serializes:
+
+| Field | Meaning | Contract |
 |---|---|---|
-| `ok` | Adapter returned one or more parsed records | Merge returned records; missing counters may advance for previously unseen records only after a complete source run |
-| `partial` | Adapter explicitly reports a capped or incomplete scan; partial records may be merged but absence is not proven | Preserve unseen prior records and do not advance missing counters |
-| `empty_unverified` | Adapter returned an empty list without proving a successful complete parse | Treat as unavailable; preserve prior records and do not advance missing counters |
-| `blocked` | Access denied, challenge or rate-limited response | Treat as unavailable; preserve prior records |
-| `error` | Adapter raised or failed unexpectedly | Treat as unavailable; preserve prior records |
-| `timeout`, `network_error`, `parse_error`, `schema_error` | Explicit future fine-grained failure outcomes | Treat as unavailable; preserve prior records |
-| `success_empty_verified` | Reserved for a future adapter that proves a complete successful scan with zero relevant records | May advance lifecycle only after explicit evidence and tests |
+| `title` | Human-readable opportunity name | Required, non-empty |
+| `type` | Primary opportunity category | Required; one of seven values above |
+| `source` | Source/platform label | Required, non-empty |
+| `link` | Original opportunity/application URL | HTTP(S) URL or empty; never fabricate |
+| `deadline` | Application/registration deadline | Empty for unknown/rolling; otherwise valid `YYYY-MM-DD` |
+| `eligibility` | Audience/region/education requirements | Preserve source evidence; do not claim global eligibility by default |
+| `tags` | Topic and useful facets | Array of strings |
+| `notes` | Provenance, restrictions and context | Do not replace structured fields with guesses |
+| `date_added` | First catalogue date | Preserve through merge |
+| `location` | Transitional free-text location/mode field | Currently overloaded; do not assume it is a city |
+| `location_mode` | Participation mode | `online`, `offline`, `hybrid` or `unknown`; not yet fully surfaced by app/API |
+| `organizer` | Organiser/company | Optional |
+| `prize_pool` | Prize/benefit | Optional |
+| `participants` | Participant information | Optional |
+| `duration` | Opportunity duration | Optional |
+| `first_seen`, `last_seen`, `last_verified` | Lifecycle timestamps | Preserve and update only on evidence |
+| `missing_runs` | Consecutive complete healthy misses | Never advance for unavailable/partial sources |
 
-Current legacy adapters return lists and do not provide the evidence needed for `success_empty_verified`. Therefore **an empty list is never treated as verified absence**. A 200 HTTP response with zero selector matches is not sufficient evidence: the selector may have broken. The outcome contract is enforced by `classify_scrape_result()`, `run_all.py`, and `sanity_gate.py`.
+Fingerprint identity is currently derived from normalized title, source and type. URL normalization is used as a secondary merge key. Identity strategy needs cross-source collision tests before schema expansion.
+
+## 4. Geography and participation mode
+
+Geography and participation mode are independent dimensions.
+
+- A city or country mention is not proof of physical attendance.
+- “Remote” does not mean worldwide; preserve candidate-region restrictions.
+- “Open to students in India” is eligibility/geography evidence, not proof of offline mode.
+- Explicit in-person/on-site/venue evidence supports offline.
+- Explicit remote/online/virtual evidence supports online.
+- Explicit hybrid evidence supports hybrid.
+- If evidence is insufficient or contradictory, use `unknown` and route it for review.
+
+The current `location` field mixes mode labels, countries, cities and placeholders. A future versioned schema should separate `participation_mode`, `country`, `state`, `city`, `venue`, `remote_eligible_regions`, and evidence/confidence. Do not bulk-convert existing values without item-level evidence.
+
+## 5. Source outcome and lifecycle contract
+
+| Outcome | Meaning | Merge behavior |
+|---|---|---|
+| `ok` | Non-empty adapter result | Merge observed records; missing counters may advance only for a complete source scan |
+| `partial` | Explicit capped/incomplete scan | Merge observed records; preserve unseen prior records; do not advance missing counters |
+| `empty_unverified` | Empty list without proof of a complete successful parse | Treat as unavailable; preserve prior records |
+| `blocked` | Access denied/challenge/rate limit | Treat as unavailable; preserve prior records |
+| `error` | Unexpected adapter failure | Treat as unavailable; preserve prior records |
+| `timeout`, `network_error`, `parse_error`, `schema_error` | Fine-grained future outcomes | Treat as unavailable; preserve prior records |
+| `success_empty_verified` | Reserved for a future adapter with explicit proof of complete successful zero-result scan | Only then may absence advance lifecycle |
+
+A successful HTTP status with zero selector matches is not sufficient evidence of a verified empty result. Legacy list-returning adapters cannot currently prove `success_empty_verified`; empty means `empty_unverified`.
+
+## 6. Publication invariants
+
+- The canonical candidate, manifest and public immutable snapshot must describe the same dataset generation.
+- SHA-256 is calculated from canonical JSON (compact separators, UTF-8, trailing LF) by the publisher/verifier.
+- Manifest record count, filename digest, `published_sha8`, full checksum and public manifest must match.
+- Publication must fail closed on a checksum/count/schema/source-regression mismatch.
+- A failed publish must preserve the last-known-good public snapshot.
+- No generated data file may be edited manually to bypass a gate.
+
+## 7. Current known integrity blocker
+
+The published baseline manifest is dated 2026-10-23 and describes 2,887 records with digest prefix `34630a54`. The current canonical candidate was observed at 3,869 records, and its canonicalized SHA-256 does not match the manifest. This is an unresolved integrity and regression blocker, not permission to regenerate the manifest over an unreviewed candidate. See [source delta audit](engineering/SOURCE_DELTA_AUDIT.md) and [progress](engineering/PROGRESS.md).
+
+## 8. Acceptance tests
+
+Before a candidate can publish, CI must prove:
+1. Required fields and seven-category taxonomy validate.
+2. Dates and URLs are valid or explicitly unknown.
+3. Duplicate identity and URL collisions are detected.
+4. Blocked, error, empty-unverified and partial sources preserve prior records.
+5. Location mode does not infer offline from city, country or student-audience mentions.
+6. Classification changes have fixture/gold-set evidence.
+7. Manifest checksum/count/filename and public snapshot content are identical.
+8. Regression thresholds pass or every approved exception is explicitly documented with source-level evidence.
