@@ -14,7 +14,7 @@ import re
 
 import httpx
 
-from scripts.scrapers.base import ScrapeItem, clean_text, deduplicate_by_link
+from scripts.scrapers.base import ScrapeItem, clean_text, deduplicate_by_link, has_credential_evidence
 
 logger = logging.getLogger(__name__)
 
@@ -84,6 +84,9 @@ def scrape_edx() -> list[ScrapeItem]:
 
             course = _extract_jsonld_course(resp.text)
             if not course:
+                continue
+
+            if not has_credential_evidence(course):
                 continue
 
             title = clean_text(course.get("name", ""))
