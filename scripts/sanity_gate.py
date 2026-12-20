@@ -42,7 +42,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 
-VALID_TYPES = ("Hackathon", "Internship", "Certification", "Competition", "Scholarship", "Fellowship", "Event")
+VALID_TYPES = ("Hackathon", "Internship", "Job", "Course", "Certification", "Competition", "Scholarship", "Fellowship", "Event")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 TOTAL_TOLERANCE = 0.20
 SOURCE_TOLERANCE = 0.50
