@@ -1,0 +1,127 @@
+# Source delta and ingestion defect audit
+
+**Audit date:** 2026-12-20  
+**Baseline:** published snapshot `opportunities.34630a54.json` (2,887 records)  
+**Candidate:** `data/scraped_opportunities.json` (3,869 records)  
+**Scope:** read-only comparison of the current canonical dataset against the last published snapshot, plus source adapter inspection. No dataset records were changed.
+
+## 1. Count reconciliation
+
+| Measure | Published baseline | Current canonical | Delta |
+|---|---:|---:|---:|
+| Records | 2,887 | 3,869 | +982 (+34.0%) |
+| Sources | 70 | 70 | 0 |
+| Manifest checksum | 34630a54… | Does not match canonical | Integrity failure |
+
+Largest source changes:
+
+| Source | Baseline | Candidate | Change | Initial assessment |
+|---|---:|---:|---:|---|
+| Unstop | 611 | 866 | +255 (+42%) | Under threshold; still sample for duplicates and event eligibility |
+| Fastweb | 130 | 277 | +147 (+113%) | Scholarship source; candidate records incorrectly show Internship |
+| Microsoft Careers | 81 | 170 | +89 (+110%) | Adapter substring filter captures `international` as `intern` |
+| LinkedIn Jobs | 57 | 145 | +88 (+154%) | Listing-card expansion; audit job detail URLs and relevance |
+| Heap Heap Hurray | 317 | 253 | -64 (-20%) | Below configured source threshold; inspect source health |
+| Indeed | 1 | 64 | +63 | Candidate contains search, resume-upload and salary pages, not only individual jobs |
+| Buddy4Study | 75 | 136 | +61 (+81%) | Candidate records show Certification despite scholarship/fellowship URLs |
+| Himalayas | 30 | 90 | +60 (+200%) | Adapter hardcodes every record as Internship, including senior jobs |
+| Internshala | 63 | 115 | +52 (+83%) | Inspect individual listing relevance, expired listings and location evidence |
+| edX | 50 | 100 | +50 (+100%) | Courses are labelled Certification; course vs credential semantics need review |
+| Console.dev | 7 | 26 | +19 (+271%) | Developer tools/beta products are not opportunities under current taxonomy |
+| Devfolio | 19 | 35 | +16 (+84%) | Inspect source query and listing status |
+| Google Careers | 17 | 31 | +14 (+82%) | Sample locations and role eligibility |
+| HackerOne | 15 | 27 | +12 (+80%) | Bug bounty programs are classified as Competition; validate taxonomy fit |
+| Coursera | 9 | 20 | +11 (+122%) | Course/specialization/professional-certificate distinction needed |
+| Remotive | 10 | 17 | +7 (+70%) | Remote-only job source records contain Internship type and Offline mode in candidate |
+
+These are source-count deltas, not proof that every additional record is invalid. Source-level acceptance must be based on item-level evidence.
+
+## 2. Confirmed candidate-record defects
+
+Representative new records were inspected from the candidate dataset:
+
+| Source | Candidate record example | Observed defect |
+|---|---|---|
+| Fastweb | USTA Foundation College Success Scholarship | Type is `Internship`; URL and source indicate scholarship |
+| Buddy4Study | IndiaAI Research Fellowships for PhD Students 2026 | Type is `Certification`; URL and title indicate fellowship |
+| Microsoft Careers | Finance Director, Consumer Sales Finance…International Emerging Markets | Type is `Internship`; role is a director position |
+| Indeed | Upload your resume | Not an individual opportunity |
+| Indeed | Alpharetta jobs / Veeam Software jobs in Alpharetta | Search/category page rather than a specific job detail |
+| Indeed | Customer Experience Intern salaries… | Salary page rather than an opportunity |
+| Himalayas | Principal ASIC Physical Design Engineer | Senior role labelled `Internship` |
+| Remotive | Payments Operations Specialist | Regular job labelled `Internship`; source is a remote-job board |
+| Remotive | Customer Service Representative | Candidate mode is `Offline` despite source being a remote-job board |
+
+The candidate also contains global and US-only opportunities. The product must explicitly distinguish global online eligibility from country-restricted remote work; “remote” does not mean “available worldwide”.
+
+## 3. Adapter-level findings
+
+### 3.1 Microsoft Careers — confirmed parser filter defect
+
+`scripts/scrapers/microsoft_careers.py` selects sitemap slugs with:
+
+```python
+if "intern" not in slug.lower():
+    continue
+```
+
+This substring test matches the word `international`. The candidate includes a director role whose slug contains “International Emerging Markets”, demonstrating a false positive. Replace the substring check with token-aware internship markers and add fixtures for:
+- `research-intern` — accepted;
+- `internship-opportunities` — accepted;
+- `international-emerging-markets` — rejected;
+- `finance-director` — rejected;
+- `senior-engineer` — rejected.
+
+Do not infer student eligibility solely from a matching slug.
+
+### 3.2 Indeed — confirmed permissive link extraction
+
+`scripts/scrapers/indeed.py` falls back from job-specific selectors to the first generic anchor in a card. This can capture resume, salary and search/category pages. Remove the generic-anchor fallback. Accept only canonical individual job-detail URLs with a stable job identifier; reject search, promo, salary, employer and navigation URLs. If the parser finds no valid job cards, return an unverified empty outcome and retain prior records.
+
+### 3.3 Himalayas — confirmed type overgeneralization
+
+`scripts/scrapers/himalayas.py` reads a general remote-jobs API but sets `type="Internship"` for every returned role. It must distinguish internships from regular jobs using structured employment type and conservative title/evidence rules. Seniority signals must not be treated as internship evidence. The adapter must preserve unknown type rather than forcing Internship.
+
+### 3.4 Remotive — confirmed type overgeneralization
+
+`scripts/scrapers/remotive.py` reads a general remote-jobs API but sets `type="Internship"` for every job. It must use API employment type and explicit internship evidence; otherwise classify as Job or Unknown. Remote source semantics must not be written into a physical location field as Offline.
+
+### 3.5 Fastweb and Buddy4Study — data/code mismatch
+
+Current adapter code assigns `Scholarship` for Fastweb and Buddy4Study. The current canonical candidate contains records from these sources with Internship and Certification types respectively. This suggests stale or legacy-normalized records in the canonical dataset, or that the candidate was produced by older adapter code. Before reclassification, trace record provenance and compare the latest source-run output. Do not bulk-rewrite records based on source name alone.
+
+### 3.6 Console.dev — source/product mismatch
+
+The current adapter extracts developer tools and beta releases and labels them Certification. These are software products/resources, not necessarily learning opportunities or credentials. Disable/quarantine this source from the opportunity catalogue unless a separate `resource` product type is deliberately approved.
+
+### 3.7 Empty results — confirmed pipeline lifecycle risk
+
+Legacy adapters commonly catch HTTP, status and parser errors and return `[]`. The orchestrator previously treated every `[]` as a healthy empty scan, allowing missing-run counters to advance and the regression gate to interpret parser failure as source disappearance.
+
+A conservative fix now classifies all empty lists as `empty_unverified`, treats them as unavailable for merge and regression purposes, and preserves last-known records. No adapter is yet permitted to claim `success_empty_verified` without explicit evidence.
+
+## 4. Implemented guard change in this tranche
+
+- `run_scraper` and `run_multi_source_scraper` classify empty lists as `empty_unverified`.
+- `merge_with_previous` receives these sources as unavailable, so their missing-run counters do not advance.
+- The sanity gate treats `empty_unverified`, timeout, network, parse and schema outcomes as unavailable rather than regressions.
+- Added regression tests for empty-unverified source retention and sanity-gate handling.
+
+This guard prevents destructive false absence. It does not repair individual parsers or prove that any empty source was successfully checked.
+
+## 5. Required next work
+
+1. Add parser fixtures and tests for Microsoft Careers, Indeed, Himalayas and Remotive.
+2. Correct Microsoft token-aware role filtering and Indeed detail-URL validation.
+3. Introduce a structured `Job` type and separate course/resource taxonomy through a versioned migration plan; do not overload Internship/Certification.
+4. Reconcile Fastweb and Buddy4Study candidate records against current adapter output and source evidence.
+5. Audit all source adapters for generic fallback records, hardcoded types, and silent `[]` returns.
+6. Add explicit source outcomes and verified-empty criteria; do not classify a 200 response with zero selector matches as verified empty.
+7. Re-run source-level deltas and full CI before publication.
+
+## 6. Non-actions
+
+- No source-count threshold was loosened.
+- No canonical data, manifest or public snapshot was edited.
+- No candidate records were deleted or bulk reclassified.
+- No production deployment was attempted.
