@@ -42,6 +42,12 @@ class SourceRecoveryTest(unittest.TestCase):
             2,
         )
 
+    def test_partial_source_does_not_advance_missing_counter(self):
+        self.assertEqual(
+            next_missing_run_count("Himalayas", 2, {"Himalayas"}),
+            2,
+        )
+
     def test_missing_counter_is_clamped_to_non_negative(self):
         self.assertEqual(next_missing_run_count("Devpost", -5, set()), 1)
 
