@@ -1,92 +1,117 @@
 # Engineering progress
 
 **Last audited:** 2026-12-20  
-**Branch:** `master`  
-**Current phase:** Phase 0 documentation control, then Phase 1 data pipeline integrity.
+**Branch:** `master` only  
+**Current phase:** Phase 1 — data pipeline integrity, with classification fixes in parallel  
+**Current HEAD at this update:** `61e89f0cb0f5f6078cbb207db0580565714f694d`
 
-## Repository baseline
+## 1. Active architecture
 
-- Audited head at start of this tranche: `295a87d7ec0312f3511609f3826cbcd94d5bdc69`.
-- Active frontend: `app/`; Vercel functions: `api/`; scraper pipeline: `scripts/scrapers/`.
-- Canonical data: `data/scraped_opportunities.json`; publication metadata: `data/manifest.json`; static artifacts: `public/data/`.
-- Root `src/` and `frontend/` are legacy paths. PostgreSQL migration files are preparatory; active runtime is JSON-backed.
-- Shared admin writes are fail-closed and disabled pending server-side authentication.
+- Frontend: `app/`
+- Serverless API: `api/`
+- Scraper adapters/orchestration: `scripts/scrapers/`
+- Validation and quality audit: `scripts/`
+- Canonical candidate: `data/scraped_opportunities.json`
+- Publication metadata: `data/manifest.json`
+- Published immutable assets: `public/data/`
 
-## Work already completed
+Root `src/` and `frontend/` are legacy paths. PostgreSQL migration files are preparatory; the active runtime is JSON-backed. Admin writes remain fail-closed and disabled until server-side authentication is implemented.
 
-- Public catalogue access no longer requires the disabled login flow.
-- Scheduled full scraper workflow is configured every eight hours.
-- Blocked/error sources no longer count as verified disappearance events.
-- Added source-recovery/missing-run policy tests.
-- Disabled browser-visible edit-token authentication; edit POST fails closed.
-- Updated local development and README guidance to match the active application and JSON-backed architecture.
-- Python test suite previously passed 19 tests; TypeScript checks, application builds and Node validation passed in run #472.
+## 2. Implemented in the current engineering tranche
 
-## Latest verified CI evidence
+### Documentation and repository control
+- Inventoried the Markdown documentation and added `docs/INDEX.md`, `docs/engineering/MASTER_PLAN.md`, and the source-level audit.
+- Removed four obsolete personal-tracker/expired documents: `docs/ARCHITECTURE.md`, `docs/TASKS.md`, `docs/KNOWN_ISSUES_AND_DECISIONS.md`, and `docs/act-this-week.md`.
+- Reconciled active data, API, research, risk, scraping and implementation guidance; marked prototype and old research documents as historical/non-authoritative.
 
-GitHub Actions verification run **#476**, run ID `50641238276`, commit `295a87d7ec0312f3511609f3826cbcd94d5bdc69`: **failed**.
+### Data pipeline safety
+- Legacy empty adapter results are classified as `empty_unverified`, not successful empty scans.
+- Incomplete/capped scans use `partial`; both states preserve unseen last-known records and do not advance missing-run counters.
+- Blocked/error/network/parse/schema failures are treated as unavailable, not evidence of source disappearance.
+- Removed generic synthetic fallback opportunities from 22 scraper adapters.
+- Added an AST regression test that scans scraper modules and rejects `if not items` branches that append generic `ScrapeItem` placeholders.
+- Added `scripts/audit_catalogue.py` and `npm run audit:data`; CI reports source/type, URL, duplicate and location/mode quality signals without mutating data.
 
-- Published data integrity failed because `data/manifest.json` SHA-256 does not match the canonicalized dataset.
-- Python test suite passed: 19 tests.
-- Sanity-gate unit fixtures passed their expected pass/fail scenarios.
-- Live sanity gate failed: canonical dataset 3,869 records vs manifest baseline 2,887 (+34%), outside the configured ±20% total threshold.
-- Fourteen source-level growth deltas exceeded the ±50% threshold, including Buddy4Study, Console.dev, Coursera, Devfolio, Fastweb, Google Careers, HackerOne, Himalayas, Internshala, LinkedIn Jobs, Meta Careers, Microsoft Careers, Remotive and edX.
-- These deltas are investigation targets, not proof of bad data. Do not relax thresholds or publish until source-level evidence explains them.
+### Classification and adapter quality
+- Expanded the primary taxonomy from seven to nine categories: Hackathon, Competition, Event, Internship, Job, Scholarship, Fellowship, Course and Certification.
+- Added Job/Course to the scraper model, Node data validator and Python sanity gate. The active app's type filter is data-driven.
+- Himalayas and Remotive now distinguish structured/title-evidenced internships from regular jobs.
+- Coursera maps professional certificates to Certification and courses/specializations/guided projects to Course; degree products are excluded.
+- edX, NPTEL and SWAYAM course records are typed as Course.
+- Microsoft internship slug matching no longer treats “international” as “intern”.
+- Indeed and LinkedIn now require individual job-detail URLs; generic anchors and synthetic catalogue placeholders are removed.
+- Fastweb now requires an individual scholarship detail URL.
+- Buddy4Study now accepts only scholarship/fellowship/grant detail URL patterns and distinguishes Scholarship from Fellowship.
+- Console.dev has been removed from the active opportunity scraper registry because developer tools are not opportunities.
+- Location inference no longer treats city/country or student-audience mentions as proof of offline attendance; explicit Offline, venue, in-person and on-site evidence is required.
 
-Run: https://github.com/learnerforge/OPP-Track/actions/runs/50641238276
+These changes are forward-ingestion safeguards. They do not rewrite the current generated dataset.
 
-## Data observations from the previous read-only audit
+## 3. Latest verified CI evidence
 
-- Canonical file: 3,869 records from 70 sources; published manifest/snapshot: 2,887 records.
-- Zero duplicate normalized links and zero duplicate fingerprints were found in that audit.
-- 1,608 records had `missing_runs` equal to 1 or 2; this requires a lifecycle review, not automatic deletion.
-- Health report dated 2026-12-19 showed 66 sources with results and 21 empty sources. NPTEL, SWAYAM and Turing require adapter investigation.
-- These counts are point-in-time observations and must be recomputed before data-changing work.
+Verification run **#656**, run ID `50645287797`, commit `49db7337`: **failed only at the two data release gates**.
 
-## Current blockers
+Passed:
+- Root TypeScript check.
+- Active app TypeScript check.
+- API TypeScript check.
+- npm tests.
+- Root and active app builds.
+- Node data validation.
+- Python unittest discovery: **48 tests passed**.
+- Read-only catalogue audit executed successfully.
 
-1. Canonical dataset checksum and manifest are inconsistent.
-2. Total and per-source candidate growth is outside regression thresholds.
-3. Several source adapters need current-page/API fixtures and parser repairs.
-4. Classification evidence and accuracy are not yet measured against a labelled gold set.
-5. Publication parity must be demonstrated from a single generated build artifact.
-6. Admin writes remain disabled until server-side authentication and authorization are implemented.
-7. No verified production URL or end-to-end production smoke-test evidence is recorded.
+Failed:
+1. Published data integrity: `data/manifest.json` SHA-256 does not match the canonicalized dataset.
+2. Python sanity gate: canonical candidate has 3,869 records against the published baseline of 2,887 (+34%), outside the configured ±20% threshold; multiple source deltas remain outside ±50%.
 
-## Next actions
+Run: https://github.com/learnerforge/OPP-Track/actions/runs/50645287797
 
-1. Inspect source-level deltas and representative records for every outlier.
-2. Define explicit source outcomes and distinguish verified empty from transport/parser failure.
-3. Add source fixtures and adapter contract tests before parser changes.
-4. Define classification taxonomy/evidence schema and build a stratified labelled set.
-5. Implement atomic publication from one validated artifact and prove rollback.
-6. Test deployed catalogue search/filter/sort against the published snapshot.
-7. Implement server-side admin security and verify production only after a real URL/configuration is established.
+The latest commit after that run changed documentation only. No production deployment or live production smoke test has been verified.
 
-## Protected data policy
+## 4. Current data audit evidence
 
-Do not hand-edit `data/scraped_opportunities.json`, `data/manifest.json`, `data/scraper_health.json`, `public/data/`, or generated seed files to make CI green. Change them only through their owning, guarded pipeline. Preserve dated reports as historical evidence.
+The candidate and published snapshot remain unchanged by this tranche:
 
+| Measure | Published snapshot | Canonical candidate |
+|---|---:|---:|
+| Records | 2,887 | 3,869 |
+| Sources | 70 | 70 |
+| Checksum | Manifest value | Mismatch |
 
-## Additional work completed after the baseline audit
+The automated audit in run #656 reported **1,934 quality signals across eight rules**. Signals can overlap and are not a count of unique invalid records.
 
-- Completed the Markdown inventory and added `docs/INDEX.md` plus the authoritative `docs/engineering/MASTER_PLAN.md`.
-- Removed four superseded personal-tracker documents: `docs/ARCHITECTURE.md`, `docs/TASKS.md`, `docs/KNOWN_ISSUES_AND_DECISIONS.md`, and the expired `docs/act-this-week.md`.
-- Rewrote stale project overview, coding rules and scraping workflow guidance; marked research and legacy prototype notes as historical/non-authoritative.
-- Added [source delta audit](SOURCE_DELTA_AUDIT.md), comparing the 2,887-item published snapshot with the 3,869-item canonical candidate and recording item-level examples.
-- Fixed a destructive source-outcome ambiguity: empty adapter results are now `empty_unverified`, not healthy empty scans. These sources are treated as unavailable by merge and sanity-gate logic, preserving last-known records and missing-run counters.
-- Tightened Microsoft internship slug matching so “international” is not treated as “intern”.
-- Restricted Indeed extraction to individual job-detail URLs with a job key; generic anchors and the synthetic search-page fallback were removed.
-- Himalayas and Remotive adapters now accept only explicit internship records rather than labelling every general remote job as an internship; accepted records are marked Online with remote region restrictions retained in notes.
-- Added adapter regression tests for Microsoft slug matching, Indeed job URLs and job-board internship type checks.
+| Audit rule | Flags |
+|---|---:|
+| Source/type mismatch | 1,105 |
+| Location label/mode conflict | 499 |
+| Job-board Internship without title evidence | 106 |
+| Non-detail listing URL | 131 |
+| Remote tag with Offline mode | 55 |
+| Disabled Console.dev records | 26 |
+| Microsoft Internship without title evidence | 6 |
+| Coursera course URL labelled Certification | 6 |
 
-**Verification note:** these newest adapter/pipeline commits have been pushed to `master`, but their GitHub Actions run has not yet been confirmed green. Do not treat these changes as verified until the workflow completes.
+The candidate still contains only four primary types (Certification, Competition, Hackathon and Internship); Job and Course will appear only after corrected scraper output is generated and accepted.
 
-- Added a shared dependency-free parser contract in `scripts/scrapers/base.py` for Microsoft internship slugs, Indeed individual-job URLs, and explicit internship evidence. Adapter tests now exercise these helpers without importing optional scraping dependencies.
-- Added `ScrapePartial` handling for capped/incomplete scans. Himalayas and Remotive no longer allow their page/item limits to masquerade as complete source scans; partial records may be merged while unseen prior records are retained and missing-run counters do not advance.
-- Added tests for partial source outcomes and updated the data contract/runbooks to document the distinction between complete, partial and unverified-empty scans.
+Other previously observed signals:
+- 1,608 records had `missing_runs` equal to 1 or 2; these require lifecycle review, not automatic deletion.
+- The 2026-12-19 source health report showed 66 sources with results and 21 empty sources. NPTEL, SWAYAM and Turing require parser/source verification.
+- The previous source comparison identified 14 source-count deltas outside configured thresholds. Do not relax the thresholds to make CI green.
 
-- Verification run #562 (commit `c2f08606`) passed all compile/build/npm checks and Python unittest discovery (31 tests). It still failed published-data integrity and the live sanity gate; exact reasons are recorded in [TEST_REPORT.md](TEST_REPORT.md).
-- Later Indeed/LinkedIn and partial-scan edits are awaiting their own final CI result.
+## 5. Remaining blockers and next work
 
-- Verification run #565 passed all compile/build/npm checks and all 31 Python tests, including the adapter false-positive and partial-source retention tests. Publication integrity and live source-regression gates still fail. Later documentation-only commits do not alter the tested code.
+1. Execute corrected adapters against a scratch candidate and inspect actual outputs before any canonical update.
+2. Re-run the automated audit on that candidate; review each source/type/URL/mode anomaly and explain source-level count deltas.
+3. Reconcile old records using the guarded merge/lifecycle process. Do not hand-edit the canonical JSON.
+4. Complete explicit verified-empty criteria; an HTTP 200 with zero selector matches is not sufficient.
+5. Add source fixtures for remaining adapters, especially Devfolio, Unstop, Internshala, HackerOne, Google Careers and source-specific course providers.
+6. Build a labelled classification evaluation set and measure precision/recall for type, geography and participation mode.
+7. Make publication atomic from one validated build directory and prove manifest/public snapshot checksum and record-count parity.
+8. Complete website query/filter/sort tests against the accepted snapshot.
+9. Implement server-side admin sessions, authorization and CSRF protections.
+10. Verify the actual production deployment URL with health, catalogue and error-path smoke tests.
+
+## 6. Protected data policy
+
+Do not hand-edit `data/scraped_opportunities.json`, `data/manifest.json`, `data/scraper_health.json`, `public/data/`, or generated seed files to make CI green. Change them only through their owning, guarded pipeline. Preserve dated reports as historical evidence. Never weaken source regression thresholds without item-level evidence and an explicit review record.
