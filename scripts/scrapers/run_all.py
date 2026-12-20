@@ -308,11 +308,11 @@ def run_scraper(name: str, func, *, retries: int = 1) -> tuple[list[ScrapeItem],
     is retried once after a short back-off (a 429 or a transient Cloudflare
     challenge often clears), whereas a hard error is not retried.
 
-    The three previous outcomes and their replacements:
+    An empty list is not proof that the source is genuinely empty: adapters historically return [] for transport, parser and selector failures. Until an adapter explicitly reports a verified empty result, classify [] as empty_unverified and preserve prior records.\n\nThe three previous outcomes and their replacements:
 
         raised  -> status "error"   (unchanged: still ``[]`` items)
         []      -> status "blocked" if the scraper raised ScrapeBlocked,
-                   otherwise "empty"
+                   otherwise "empty_unverified"
         items   -> status "ok"
     """
     for attempt in range(1, retries + 2):
@@ -321,7 +321,7 @@ def run_scraper(name: str, func, *, retries: int = 1) -> tuple[list[ScrapeItem],
         try:
             results = func()
             elapsed = time.time() - t0
-            status = "ok" if results else "empty"
+            status = "ok" if results else "empty_unverified"
             logging.info(f"    {name} finished in {elapsed:.1f}s — {len(results)} items [{status}]")
             return results, {"status": status, "items": len(results), "elapsed_s": round(elapsed, 1)}
         except ScrapeBlocked as e:
@@ -771,14 +771,14 @@ def main():
     # from "the source shrank".
     blocked = sorted(k for k, v in source_status.items() if v["status"] == "blocked")
     errored = sorted(k for k, v in source_status.items() if v["status"] == "error")
-    empties = sorted(k for k, v in source_status.items() if v["status"] == "empty")
+    empties = sorted(k for k, v in source_status.items() if v["status"] == "empty_unverified")
     if blocked:
         logging.warning(f"\nBLOCKED sources ({len(blocked)}): {', '.join(blocked)}")
     if errored:
         logging.warning(f"ERRORED sources ({len(errored)}): {', '.join(errored)}")
     logging.info(
         f"Source outcomes — ok: {sum(1 for v in source_status.values() if v['status'] == 'ok')}, "
-        f"empty: {len(empties)}, blocked: {len(blocked)}, error: {len(errored)}"
+        f"empty_unverified: {len(empties)}, blocked: {len(blocked)}, error: {len(errored)}"
     )
 
     logging.info(f"\nTotal scraped items: {len(all_items)}")
@@ -796,7 +796,7 @@ def main():
         unavailable_sources = {
             name
             for name, status in source_status.items()
-            if status.get("status") in {"blocked", "error"}
+            if status.get("status") in {"blocked", "error", "empty_unverified"}
         }
         all_items = merge_with_previous(
             all_items, previous_path, now_iso, unavailable_sources=unavailable_sources
