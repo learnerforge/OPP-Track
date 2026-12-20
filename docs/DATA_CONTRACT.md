@@ -106,6 +106,8 @@ A successful HTTP status with zero selector matches is not sufficient evidence o
 - SHA-256 is calculated from canonical JSON (compact separators, UTF-8, trailing LF) by the publisher/verifier.
 - Manifest record count, filename digest, `published_sha8`, full checksum and public manifest must match.
 - Publication must fail closed on a checksum/count/schema/source-regression mismatch.
+- The publisher writes the immutable payload first, updates the private manifest, then atomically replaces the public manifest as the serving pointer.
+- If an interrupted publish leaves the private manifest updated but public artifacts incomplete, the next publish attempt must verify and repair rather than take an idempotent early return.
 - A failed publish must preserve the last-known-good public snapshot.
 - No generated data file may be edited manually to bypass a gate.
 
