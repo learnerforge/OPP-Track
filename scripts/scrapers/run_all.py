@@ -297,23 +297,13 @@ def _load_multi_sources() -> dict[str, dict]:
 
 
 def run_scraper(name: str, func, *, retries: int = 1) -> tuple[list[ScrapeItem], dict]:
-    """Run a single scraper, classifying the outcome.
+    """Run a scraper and classify its outcome conservatively.
 
-    Returns ``(items, status)`` where ``status`` is a dict with keys
-    ``status`` (``ok`` | ``empty`` | ``blocked`` | ``error``), ``items``,
-    ``elapsed_s`` and an optional ``detail`` string.
-
-    Classification matters because a blocked source and an empty source were
-    previously indistinguishable — both were just ``[]``. A ``blocked`` outcome
-    is retried once after a short back-off (a 429 or a transient Cloudflare
-    challenge often clears), whereas a hard error is not retried.
-
-    An empty list is not proof that the source is genuinely empty: adapters historically return [] for transport, parser and selector failures. Until an adapter explicitly reports a verified empty result, classify [] as empty_unverified and preserve prior records.\n\nThe three previous outcomes and their replacements:
-
-        raised  -> status "error"   (unchanged: still ``[]`` items)
-        []      -> status "blocked" if the scraper raised ScrapeBlocked,
-                   otherwise "empty_unverified"
-        items   -> status "ok"
+    A non-empty result is ``ok``. An empty list is ``empty_unverified`` because
+    legacy adapters return [] for both a genuinely empty page and transport,
+    selector, or parser failures. No adapter currently supplies the evidence
+    required for ``success_empty_verified``. Unverified empties therefore
+    preserve last-known records and do not advance missing-run counters.
     """
     for attempt in range(1, retries + 2):
         logging.info(f"--- Running {name} scraper" + (f" (attempt {attempt})" if attempt > 1 else "") + " ---")
@@ -384,8 +374,8 @@ def probe_source(url: str, *, timeout: float = 10.0) -> int:
 def run_multi_source_scraper(source_id: str, source_config: dict) -> tuple[list[ScrapeItem], dict]:
     """Attempt to scrape a source from sources.json via multi_source module.
 
-    Returns ``(items, status)`` using the same classification as
-    ``run_scraper`` so blocked/empty/error stay distinguishable.
+    Returns ``(items, status)`` using the same conservative classification as
+    ``run_scraper``; an empty result is not treated as verified absence.
     """
     try:
         from scripts.scrapers.multi_source import scrape_source
