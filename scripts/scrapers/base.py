@@ -149,6 +149,32 @@ def parse_deadline(raw: str) -> str:
     return ""
 
 
+class ScrapeEmptyVerified(Exception):
+    """A source scan completed successfully and proved there are zero records."""
+
+    def __init__(
+        self,
+        *,
+        evidence: str,
+        pages_checked: int,
+        status_code: int,
+        parser_version: str,
+    ):
+        if not isinstance(evidence, str) or not evidence.strip():
+            raise ValueError("verified-empty outcome requires evidence")
+        if not isinstance(parser_version, str) or not parser_version.strip():
+            raise ValueError("verified-empty outcome requires parser_version")
+        if not isinstance(pages_checked, int) or pages_checked < 1:
+            raise ValueError("verified-empty outcome requires pages_checked >= 1")
+        if not isinstance(status_code, int) or not 200 <= status_code < 300:
+            raise ValueError("verified-empty outcome requires a successful HTTP status")
+        super().__init__(evidence)
+        self.evidence = evidence.strip()
+        self.pages_checked = pages_checked
+        self.status_code = status_code
+        self.parser_version = parser_version.strip()
+
+
 class ScrapePartial(Exception):
     """An incomplete source scan; prior unseen records must be retained."""
 
