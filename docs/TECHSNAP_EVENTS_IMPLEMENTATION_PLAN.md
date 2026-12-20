@@ -1,3 +1,5 @@
+**Status note (2026-12-20):** Product-reference document only. It does not override the current reliability-first delivery sequence. The [Master engineering plan](engineering/MASTER_PLAN.md) is authoritative; do not begin frontend expansion until data, classification and publication gates are met.
+
 # OPP-Track → Techsnap Events implementation plan
 
 ## Product target
