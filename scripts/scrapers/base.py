@@ -149,6 +149,14 @@ def parse_deadline(raw: str) -> str:
     return ""
 
 
+class ScrapePartial(Exception):
+    """An incomplete source scan; prior unseen records must be retained."""
+
+    def __init__(self, items: list["ScrapeItem"], detail: str = "incomplete source scan"):
+        super().__init__(detail)
+        self.items = items
+
+
 def is_internship_slug(slug: str) -> bool:
     """Match explicit internship tokens without matching 'international'."""
     return bool(re.search(r"(?:^|[-_])internships?(?:$|[-_])", slug, re.I))
