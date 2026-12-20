@@ -1,3 +1,5 @@
+**Evidence policy:** This file is a dated record of test observations, not a live CI dashboard. Append new run evidence with commit SHA and workflow URL; do not overwrite prior historical results. Current status is tracked in [PROGRESS.md](PROGRESS.md).
+
 # Test report
 
 ## Baseline (2026-10-22)
