@@ -35,7 +35,9 @@
     "merge:seeds": "python scripts/merge_seeds.py",
     "check:freeze": "python scripts/check_freeze.py",
     "publish:data": "python scripts/publish_dataset.py --with-seeds",
-    "verify:all": "npm run typecheck && npm run typecheck:app && npm run typecheck:api && npm test && npm run validate && npm run verify:data-integrity"
+    "verify:all": "npm run typecheck && npm run typecheck:app && npm run typecheck:api && npm test && npm run validate && npm run verify:data-integrity",
+    "dev:app": "vite --config app/vite.config.ts",
+    "preview:app": "vite preview --config app/vite.config.ts"
   },
   "dependencies": {
     "@vercel/blob": "^2.8.2",
