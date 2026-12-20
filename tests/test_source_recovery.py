@@ -12,6 +12,8 @@ sys.modules[SPEC.name] = scraper_base
 SPEC.loader.exec_module(scraper_base)
 next_missing_run_count = scraper_base.next_missing_run_count
 classify_scrape_result = scraper_base.classify_scrape_result
+preserve_last_known_fields = scraper_base.preserve_last_known_fields
+ScrapeItem = scraper_base.ScrapeItem
 
 
 class SourceRecoveryTest(unittest.TestCase):
@@ -47,6 +49,52 @@ class SourceRecoveryTest(unittest.TestCase):
             next_missing_run_count("Himalayas", 2, {"Himalayas"}),
             2,
         )
+
+    def test_empty_new_fields_preserve_last_known_verified_values(self):
+        old = ScrapeItem(
+            title="Research Internship",
+            type="Internship",
+            source="Example Source",
+            link="https://example.org/opportunity",
+            deadline="2027-01-15",
+            eligibility="India; undergraduate students",
+            tags=["AI", "Research"],
+            notes="Prior source evidence",
+            location="Hyderabad",
+            location_mode="offline",
+            organizer="Example University",
+            prize_pool="₹50,000",
+            participants="Teams of 2",
+            duration="8 weeks",
+        )
+        new = ScrapeItem(
+            title="Research Internship",
+            type="Job",
+            source="Example Source",
+            link="https://example.org/opportunity",
+            deadline="",
+            eligibility="",
+            tags=["AI", "ML"],
+            notes="",
+            location="Various",
+            location_mode="unknown",
+            organizer="",
+            prize_pool="",
+            participants="",
+            duration="",
+        )
+        merged = preserve_last_known_fields(new, old)
+        self.assertEqual(merged.type, "Job")
+        self.assertEqual(merged.deadline, "2027-01-15")
+        self.assertEqual(merged.eligibility, "India; undergraduate students")
+        self.assertEqual(merged.location, "Hyderabad")
+        self.assertEqual(merged.location_mode, "offline")
+        self.assertEqual(merged.organizer, "Example University")
+        self.assertEqual(merged.prize_pool, "₹50,000")
+        self.assertEqual(merged.participants, "Teams of 2")
+        self.assertEqual(merged.duration, "8 weeks")
+        self.assertEqual(merged.notes, "Prior source evidence")
+        self.assertEqual(merged.tags, ["AI", "Research", "ML"])
 
     def test_missing_counter_is_clamped_to_non_negative(self):
         self.assertEqual(next_missing_run_count("Devpost", -5, set()), 1)
