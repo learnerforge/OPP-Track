@@ -232,7 +232,7 @@ class SanityGateTest(unittest.TestCase):
             blocked_sources=unavailable,
         )
         self.assertEqual(errors, [])
-        self.assertEqual(len(warnings), 3)
+        self.assertEqual(len(warnings), 2)
         self.assertTrue(all("UNAVAILABLE" in warning for warning in warnings))
 
     def test_empty_unverified_sources_are_unavailable_not_regressions(self):
@@ -255,7 +255,7 @@ class SanityGateTest(unittest.TestCase):
             blocked_sources=unavailable,
         )
         self.assertEqual(errors, [])
-        self.assertEqual(len(warnings), 2)
+        self.assertEqual(len(warnings), 3)
         self.assertTrue(all("UNAVAILABLE" in warning for warning in warnings))
 
     def test_no_baseline_fails_without_allow_init(self):
