@@ -1,3 +1,5 @@
+**Status note (2026-12-20):** Original product requirements; parts of this document describe an earlier personal tracker and are not authoritative for the current public catalogue. Resolve conflicts in favour of [Master engineering plan](engineering/MASTER_PLAN.md), which defines the current taxonomy, delivery order and release gates.
+
 # PRD: OppTrack — Personal Opportunity Discovery & Tracking System
 
 **Author:** Ganesh (3rd Year, MGIT)
