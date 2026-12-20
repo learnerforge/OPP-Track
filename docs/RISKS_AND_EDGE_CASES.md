@@ -1,3 +1,5 @@
+**Status note (2026-12-20):** Risk register to be maintained against the active JSON-backed architecture. Resolve conflicts with current code and [Master engineering plan](engineering/MASTER_PLAN.md); record mitigation status only when verified.
+
 # RISKS_AND_EDGE_CASES.md
 
 ## 1. Product-Level Risks
