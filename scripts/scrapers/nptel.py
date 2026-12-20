@@ -94,16 +94,21 @@ def scrape_nptel() -> list[ScrapeItem]:
     try:
         resp = httpx.get(NPTEL_COURSES_URL, timeout=60, follow_redirects=True, headers=HEADERS)
     except Exception as e:
-        logger.error(f"Error fetching NPTEL: {e}")
-        return items
+        raise RuntimeError(f"NPTEL request failed: {e}") from e
 
     if resp.status_code != 200:
-        logger.warning(f"NPTEL returned status {resp.status_code} for {NPTEL_COURSES_URL}")
-        return items
+        raise RuntimeError(
+            f"NPTEL returned HTTP {resp.status_code} for {NPTEL_COURSES_URL}"
+        )
 
     page = Selector(resp.text)
     cards = page.css("div.course-card")
     logger.info(f"NPTEL: found {len(cards)} course cards")
+    if not cards:
+        raise RuntimeError(
+            "NPTEL returned HTTP 200 but no course cards matched the expected "
+            "DOM selector; treat this as parser drift, not a genuinely empty catalog"
+        )
 
     seen_links: set[str] = set()
     for card in cards:
