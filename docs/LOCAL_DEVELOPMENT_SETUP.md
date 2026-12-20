@@ -84,7 +84,7 @@ Do not run a full scraper directly against the canonical dataset while developin
 py -3.13 scripts/scrapers/run_all.py --multi --quick --output data/_scratch.json
 ~~~
 
-Review the run summary and source-health report. Validate the candidate separately before any promotion. Do not hand-edit data/scraped_opportunities.json, data/manifest.json, public/data/ or generated seed files.
+Review the console source-outcome summary and generated scratch candidate. Scratch runs do not rewrite the tracked source-health report. Validate the candidate separately before any promotion. Do not hand-edit data/scraped_opportunities.json, data/manifest.json, public/data/ or generated seed files.
 
 A blocked, errored or structurally changed source must not erase its last-known-good records. A zero-result scrape is not automatically a successful scrape.
 
