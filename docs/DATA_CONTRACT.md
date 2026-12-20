@@ -1,3 +1,5 @@
+**Current implementation note (2026-12-20):** This contract must be reconciled against the active JSON pipeline before any schema migration. The canonical file, manifest and public snapshot are currently inconsistent; publication is blocked. Do not hand-edit generated artifacts. The [master engineering plan](engineering/MASTER_PLAN.md) governs release gates.
+
 # Data Contract — OPP-Track
 
 > Distilled from `fullstack.md` §11.2 (the data contract), §11.3 (protection
