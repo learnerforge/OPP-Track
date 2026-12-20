@@ -107,6 +107,11 @@ def _slug_to_location(rest: str) -> str:
     return location
 
 
+def _is_internship_slug(slug: str) -> bool:
+    """Match internship tokens, never the substring in 'international'."""
+    return bool(re.search(r"(?:^|[-_])internships?(?:$|[-_])", slug, re.I))
+
+
 def scrape_microsoft_careers() -> list[ScrapeItem]:
     items: list[ScrapeItem] = []
     logger.info("Fetching Microsoft Careers")
@@ -128,7 +133,7 @@ def scrape_microsoft_careers() -> list[ScrapeItem]:
         if "/careers/job/" not in loc:
             continue
         slug = loc.split("/")[-1]
-        if "intern" not in slug.lower():
+        if not _is_internship_slug(slug):
             continue
         m = re.match(r"(\d+)-(.+)", slug)
         if not m:
