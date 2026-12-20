@@ -1,3 +1,5 @@
+**Research status (2026-12-20):** Historical platform discovery notes. Availability, source behavior and platform URLs may have changed. Do not use this document as an active scraper registry; verify against official sources and the future source registry.
+
 # Comprehensive Hackathon & Coding Competition Platforms Directory
 
 > **Last Updated:** August 2026  
