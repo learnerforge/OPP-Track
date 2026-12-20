@@ -13,7 +13,7 @@ import logging
 
 import httpx
 
-from scripts.scrapers.base import ScrapeItem
+from scripts.scrapers.base import ScrapeItem, is_professional_certificate_type
 
 logger = logging.getLogger(__name__)
 
@@ -100,9 +100,10 @@ def _map_product(card: dict, entity: dict, state: dict) -> ScrapeItem | None:
     if not title or not url_path:
         return None
 
-    product_type = PRODUCT_TYPE_LABELS.get(
-        card.get("marketingProductType", ""), card.get("marketingProductType", "")
-    )
+    raw_product_type = card.get("marketingProductType", "")
+    if not is_professional_certificate_type(raw_product_type):
+        return None
+    product_type = PRODUCT_TYPE_LABELS.get(raw_product_type, raw_product_type)
 
     # Partner/instructor organizations
     partners = []
