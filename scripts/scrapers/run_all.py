@@ -185,7 +185,7 @@ ENRICH_THRESHOLD = 50
 BLOCK_RETRY_DELAY_S = 5.0
 
 SCRAPERS = {
-    "devfolio": ("Devfolio", scrape_devfolio),
+    # Console.dev intentionally omitted: it publishes developer tools, not opportunity records.\n    "devfolio": ("Devfolio", scrape_devfolio),
     "devpost": ("Devpost", scrape_devpost),
     "unstop": ("Unstop", scrape_unstop),
     "hackerearth": ("HackerEarth", scrape_hackerearth),
