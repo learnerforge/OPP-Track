@@ -1,59 +1,68 @@
 # Engineering progress
 
-## Current phase
+**Last audited:** 2026-12-20  
+**Branch:** `master`  
+**Current phase:** Phase 0 documentation control, then Phase 1 data pipeline integrity.
 
-P0 — restore trustworthy publication, source recovery and safe public access.
+## Repository baseline
 
-## Work completed in this session
+- Audited head at start of this tranche: `295a87d7ec0312f3511609f3826cbcd94d5bdc69`.
+- Active frontend: `app/`; Vercel functions: `api/`; scraper pipeline: `scripts/scrapers/`.
+- Canonical data: `data/scraped_opportunities.json`; publication metadata: `data/manifest.json`; static artifacts: `public/data/`.
+- Root `src/` and `frontend/` are legacy paths. PostgreSQL migration files are preparatory; active runtime is JSON-backed.
+- Shared admin writes are fail-closed and disabled pending server-side authentication.
 
-- Confirmed the Vercel-deployed frontend is app/; root src/ is frozen and frontend/ is legacy.
-- Confirmed the active catalogue is JSON-backed; the Neon/PostgreSQL migration is not used by the active application and is now documented as deferred.
-- Added explicit dev:app and preview:app commands so local development uses the same frontend root as Vercel.
-- Corrected README and local-development instructions to reflect the active app, current feature scope, JSON storage and disabled admin writes.
-- Expanded the engineering implementation plan and requirements matrix around authoritative paths, taxonomy, release gates and acceptance criteria.
-- Aligned scripts/sanity_gate.py with the seven-category taxonomy already accepted by the Node validator.
-- Added tests for all seven current categories and for unavailable-source regression handling.
-- Changed the verification workflow so independent Python tests and the sanity gate still run after the published-data integrity step fails.
-- Changed NPTEL, SWAYAM and Turing adapters to report transport/parser/sitemap failures as errors rather than silently claiming a valid empty result.
-- Changed the merge stage so records from blocked/errored sources do not accumulate missing-run counts while those sources are unavailable.
-- Added a small, dependency-free helper and tests for the missing-run policy.
-- Removed the browser-side credential check and Vite edit-token mechanism from the active app. POST /api/edits now returns HTTP 503 until server-side authentication exists; GET can still read existing edit overlays and reports editing as disabled.
+## Work already completed
 
-## Latest data and pipeline evidence
+- Public catalogue access no longer requires the disabled login flow.
+- Scheduled full scraper workflow is configured every eight hours.
+- Blocked/error sources no longer count as verified disappearance events.
+- Added source-recovery/missing-run policy tests.
+- Disabled browser-visible edit-token authentication; edit POST fails closed.
+- Updated local development and README guidance to match the active application and JSON-backed architecture.
+- Python test suite previously passed 19 tests; TypeScript checks, application builds and Node validation passed in run #472.
 
-- The committed canonical dataset contains 3,869 records from 70 sources. The committed manifest and public snapshot still describe 2,887 records.
-- The canonical dataset has zero duplicate normalized links and zero duplicate fingerprints in the read-only audit.
-- 1,608 records currently have missing_runs of 1 or 2; this is a meaningful stale-data signal that needs review before publication.
-- The canonical dataset's health report is dated 2026-12-19. It reports 66 sources with results and 21 empty sources. NPTEL, SWAYAM and Turing are among the empty sources.
-- A previous canonical dataset commit from 2026-12-10 contained 3,380 records. The current 3,869 records are +14.5% against that recent candidate baseline, but several individual source counts still exceed the current +/-50% source regression threshold.
-- The published-data integrity check still fails because data/manifest.json and public/data/manifest.json do not identify the current canonical dataset. No generated data or published snapshot has been hand-edited to bypass this check.
+## Latest verified CI evidence
 
-## CI evidence
+GitHub Actions verification run **#476**, run ID `50641238276`, commit `295a87d7ec0312f3511609f3826cbcd94d5bdc69`: **failed**.
 
-- Verification run #472 passed root TypeScript, deployed-app TypeScript, API TypeScript, npm tests, both production builds, Node data validation and all 19 Python unit tests.
-- The same run failed published-data integrity and the live-dataset sanity gate. These are expected blockers from the canonical/manifest mismatch and source-count changes; they were not bypassed.
-- The Python test import issue was corrected by loading the base module directly from its file path; the new 19-test suite passes.
-- Latest workflow runs: [GitHub Actions](https://github.com/learnerforge/OPP-Track/actions).
+- Published data integrity failed because `data/manifest.json` SHA-256 does not match the canonicalized dataset.
+- Python test suite passed: 19 tests.
+- Sanity-gate unit fixtures passed their expected pass/fail scenarios.
+- Live sanity gate failed: canonical dataset 3,869 records vs manifest baseline 2,887 (+34%), outside the configured ±20% total threshold.
+- Fourteen source-level growth deltas exceeded the ±50% threshold, including Buddy4Study, Console.dev, Coursera, Devfolio, Fastweb, Google Careers, HackerOne, Himalayas, Internshala, LinkedIn Jobs, Meta Careers, Microsoft Careers, Remotive and edX.
+- These deltas are investigation targets, not proof of bad data. Do not relax thresholds or publish until source-level evidence explains them.
+
+Run: https://github.com/learnerforge/OPP-Track/actions/runs/50641238276
+
+## Data observations from the previous read-only audit
+
+- Canonical file: 3,869 records from 70 sources; published manifest/snapshot: 2,887 records.
+- Zero duplicate normalized links and zero duplicate fingerprints were found in that audit.
+- 1,608 records had `missing_runs` equal to 1 or 2; this requires a lifecycle review, not automatic deletion.
+- Health report dated 2026-12-19 showed 66 sources with results and 21 empty sources. NPTEL, SWAYAM and Turing require adapter investigation.
+- These counts are point-in-time observations and must be recomputed before data-changing work.
 
 ## Current blockers
 
-1. The canonical dataset, manifest and immutable public snapshot are inconsistent.
-2. The current source-count deltas need review; do not loosen thresholds just to force a green pipeline.
-3. NPTEL's current page no longer matches the old course-card selector; SWAYAM's old explorer URL returns 404; Turing's old sitemap parser finds no job URLs. These adapters now fail visibly and retain their last-known records, but their new source contracts are not yet implemented.
-4. Many source records are missing on consecutive runs. Their deadlines and freshness need an explicit stale/expired policy before a new publish.
-5. Administrative writes are safely disabled. Server-side sessions, authorization, CSRF protection and rate limiting are not yet implemented.
-6. No production URL or live deployment smoke-test has been verified.
+1. Canonical dataset checksum and manifest are inconsistent.
+2. Total and per-source candidate growth is outside regression thresholds.
+3. Several source adapters need current-page/API fixtures and parser repairs.
+4. Classification evidence and accuracy are not yet measured against a labelled gold set.
+5. Publication parity must be demonstrated from a single generated build artifact.
+6. Admin writes remain disabled until server-side authentication and authorization are implemented.
+7. No verified production URL or end-to-end production smoke-test evidence is recorded.
 
-## Next implementation actions
+## Next actions
 
-1. Verify the new source-recovery tests and all Python tests in CI.
-2. Audit source deltas against the last committed candidate dataset and inspect high-growth sources for parser over-capture.
-3. Implement and fixture-test current NPTEL and SWAYAM source contracts; decide whether Turing belongs in the student catalogue and classify it correctly.
-4. Add freshness/stale badges and an explicit expired-record policy.
-5. Reconcile canonical data, manifest and public snapshot through the guarded publisher only after all data gates pass.
-6. Complete server-side admin authentication before re-enabling writes.
-7. Run full app/API integration tests and verify a real production deployment.
+1. Inspect source-level deltas and representative records for every outlier.
+2. Define explicit source outcomes and distinguish verified empty from transport/parser failure.
+3. Add source fixtures and adapter contract tests before parser changes.
+4. Define classification taxonomy/evidence schema and build a stratified labelled set.
+5. Implement atomic publication from one validated artifact and prove rollback.
+6. Test deployed catalogue search/filter/sort against the published snapshot.
+7. Implement server-side admin security and verify production only after a real URL/configuration is established.
 
 ## Protected data policy
 
-Do not hand-edit data/scraped_opportunities.json, data/manifest.json, data/scraper_health.json, public/data/ or generated seed files to make CI green. The canonical dataset and publication artifacts are changed only by the guarded pipeline after validation and regression checks pass.
+Do not hand-edit `data/scraped_opportunities.json`, `data/manifest.json`, `data/scraper_health.json`, `public/data/`, or generated seed files to make CI green. Change them only through their owning, guarded pipeline. Preserve dated reports as historical evidence.
