@@ -47,8 +47,6 @@ def scrape_forage() -> list[ScrapeItem]:
 
         items.append(ScrapeItem(title=f"[Forage] {title}" + (f" -- {company}" if company else ""), type="Internship", source="Forage", link=full_url, deadline="", eligibility="Students worldwide; free virtual programs", tags=["forage", "virtual", "internship", "simulation", "free"], location="Online", organizer=company, notes="Virtual work simulation programs. Source: theforage.com."))
 
-    if not items:
-        items.append(ScrapeItem(title="Forage Virtual Internships", type="Internship", source="Forage", link=FORAGE_URL, deadline="", eligibility="Students worldwide; free virtual programs", tags=["forage", "virtual", "internship", "free"], location="Online", notes="Visit link for current programs."))
     items = deduplicate_by_link(items)
     logger.info("Forage: %d items", len(items))
     return items
