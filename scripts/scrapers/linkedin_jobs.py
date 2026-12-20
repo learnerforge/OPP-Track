@@ -5,7 +5,7 @@ LinkedIn Jobs scraper.
 from __future__ import annotations
 import logging
 import httpx
-from scripts.scrapers.base import ScrapeItem, clean_text, deduplicate_by_link
+from scripts.scrapers.base import ScrapeItem, clean_text, deduplicate_by_link, is_explicit_internship
 
 logger = logging.getLogger(__name__)
 LINKEDIN_URL = "https://www.linkedin.com/jobs/search/?keywords=intern&f_TPR=r604800"
@@ -36,8 +36,7 @@ def scrape_linkedin_jobs() -> list[ScrapeItem]:
         title = clean_text(title_el[0].text) if title_el else clean_text(link_el[0].text)
         if not title or len(title) < 3:
             continue
-        tl = title.lower()
-        if "intern" not in tl and "apprentice" not in tl:
+        if not is_explicit_internship(title):
             continue
         full_url = href.split("?")[0] if href.startswith("http") else f"https://www.linkedin.com{href}"
         if full_url in seen:
