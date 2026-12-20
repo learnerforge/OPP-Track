@@ -12,6 +12,18 @@ INDEED_URL = "https://www.indeed.com/jobs?q=intern&sort=date"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 
 
+def _is_job_detail_url(raw_url: str) -> bool:
+    """Accept only Indeed individual job-detail URLs with a stable job key."""
+    url = urlparse(urljoin("https://www.indeed.com", raw_url))
+    host = (url.hostname or "").lower()
+    if host != "indeed.com" and not host.endswith(".indeed.com"):
+        return False
+    path = url.path.rstrip("/").lower()
+    if path not in {"/viewjob", "/rc/clk"}:
+        return False
+    return bool(parse_qs(url.query).get("jk", [""])[0].strip())
+
+
 def scrape_indeed() -> list[ScrapeItem]:
     items: list[ScrapeItem] = []
     logger.info("Fetching Indeed")
@@ -26,17 +38,17 @@ def scrape_indeed() -> list[ScrapeItem]:
     cards = page.css(".job_seen_beacon, .jobsearch-ResultsList li, [class*='job'], article")
     seen = set()
     for card in cards:
-        link_el = card.css("a[href*='/rc/clk'], a[href*='/viewjob'], a[id*='job']")
-        if not link_el:
-            link_el = card.css("a")
+        link_el = card.css("a[href*='/rc/clk'], a[href*='/viewjob']")
         if not link_el:
             continue
         href = link_el[0].attrib.get("href", "")
+        if not _is_job_detail_url(href):
+            continue
+        full_url = urljoin("https://www.indeed.com", href)
         title_el = card.css("h2.jobTitle, .jobTitle, [class*='title'] a")
         title = clean_text(title_el[0].text) if title_el else clean_text(link_el[0].text)
         if not title or len(title) < 3:
             continue
-        full_url = href if href.startswith("http") else f"https://www.indeed.com{href}"
         if full_url in seen:
             continue
         seen.add(full_url)
@@ -48,8 +60,6 @@ def scrape_indeed() -> list[ScrapeItem]:
 
         items.append(ScrapeItem(title=f"[Indeed] {title}" + (f" -- {company}" if company else ""), type="Internship", source="Indeed", link=full_url, deadline="", eligibility="Students and graduates; global", tags=["indeed", "internship", "jobs"], location=loc or "Various", organizer=company, notes="Source: indeed.com."))
 
-    if not items:
-        items.append(ScrapeItem(title="Indeed Internships", type="Internship", source="Indeed", link=INDEED_URL, deadline="", eligibility="Students and graduates; global", tags=["indeed", "internship", "jobs"], location="Various", notes="Visit link for current listings."))
     items = deduplicate_by_link(items)
     logger.info("Indeed: %d items", len(items))
     return items
