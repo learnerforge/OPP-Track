@@ -99,13 +99,6 @@ def scrape_meta_careers() -> list[ScrapeItem]:
         if not item.validate():
             items.append(item)
 
-    if not items:
-        items.append(ScrapeItem(
-            title="Meta Internships", type="Internship", source="Meta Careers", link=META_URL,
-            deadline="", eligibility="Students and recent graduates; global",
-            tags=["meta", "facebook", "internship"], location="Various", organizer="Meta",
-            notes="Visit link for current openings.",
-        ))
     items = deduplicate_by_link(items)
     logger.info("Meta Careers: %d items", len(items))
     return items
