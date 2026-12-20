@@ -4,6 +4,7 @@ Indeed scraper.
 
 from __future__ import annotations
 import logging
+from urllib.parse import parse_qs, urljoin, urlparse
 import httpx
 from scripts.scrapers.base import ScrapeItem, clean_text, deduplicate_by_link
 
