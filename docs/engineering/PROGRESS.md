@@ -30,7 +30,7 @@ P0 — restore trustworthy publication, source recovery and safe public access.
 
 ## CI evidence
 
-- Verification run #449 passed root TypeScript, deployed-app TypeScript, API TypeScript, npm tests, both production builds, Node data validation and all 19 Python unit tests.
+- Verification run #472 passed root TypeScript, deployed-app TypeScript, API TypeScript, npm tests, both production builds, Node data validation and all 19 Python unit tests.
 - The same run failed published-data integrity and the live-dataset sanity gate. These are expected blockers from the canonical/manifest mismatch and source-count changes; they were not bypassed.
 - The Python test import issue was corrected by loading the base module directly from its file path; the new 19-test suite passes.
 - Latest workflow runs: [GitHub Actions](https://github.com/learnerforge/OPP-Track/actions).
