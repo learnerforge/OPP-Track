@@ -22,7 +22,7 @@ The read-only audit reports source/type mismatches, non-detail URLs, duplicates,
 
 ## Scheduled scraper workflow
 
-The full scraper workflow is scheduled every eight hours and supports manual dispatch. It runs the multi-source detailed scrape and enrichment/validation stages, then checks candidate data before publication. A scheduled run is not a successful publication unless all required gates and the publisher succeed.
+**Temporarily paused:** `.github/workflows/scrape-full.yml` has no schedule and its job is guarded by the repository variable `ENABLE_DATA_PIPELINE == 'true'`. Scraping and publication cannot run until that variable is deliberately enabled. The verification workflow remains active. Resume only after source-level data review and publication gates are ready.
 
 Empty legacy adapter results are `empty_unverified`; capped scans are `partial`. Both preserve unseen last-known records. A zero selector match or an HTTP 200 response does not prove a source is genuinely empty. Synthetic generic fallback listings have been removed from the audited adapters.
 
