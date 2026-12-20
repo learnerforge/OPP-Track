@@ -9,7 +9,7 @@ Run before every publish:
 Checks (absolute, always):
   * current dataset is a non-empty JSON array
   * every ``deadline`` is '' (rolling/evergreen) or a real YYYY-MM-DD date
-  * every ``type`` is in {Hackathon, Internship, Certification, Competition}
+  * every ``type`` is in the canonical seven-category taxonomy
   * every ``link`` is a valid http(s) URL or ''
   * no duplicate ids (identity = ``id`` if present, else ``fingerprint``)
   * type histogram is non-degenerate (no single type > 98% of items)
@@ -42,7 +42,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 
-VALID_TYPES = ("Hackathon", "Internship", "Certification", "Competition")
+VALID_TYPES = ("Hackathon", "Internship", "Certification", "Competition", "Scholarship", "Fellowship", "Event")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 TOTAL_TOLERANCE = 0.20
 SOURCE_TOLERANCE = 0.50
