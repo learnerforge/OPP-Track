@@ -1,99 +1,46 @@
-# Scraping Workflow
+# Scraping workflow
 
-OPP-Track uses [Scrapling](https://github.com/D4Vinci/Scrapling) to scrape hackathon, internship, and certification data from various platforms.
+**Status:** Current operator guide; verify commands against `package.json` and `.github/workflows/`.  
+**Authority:** [Master engineering plan](engineering/MASTER_PLAN.md).
 
-## Prerequisites
+## Runtime paths
 
-```bash
-pip install "scrapling[fetchers]"
-patchright install chromium
-```
+- Source adapters and orchestration: `scripts/scrapers/`
+- Canonical committed dataset: `data/scraped_opportunities.json`
+- Source health output: `data/scraper_health.json`
+- Publication metadata: `data/manifest.json`
+- Immutable public artifacts: `public/data/`
 
-## Directory Structure
+The active application reads the published JSON catalogue. Root `src/` and `frontend/` are legacy paths; do not manually merge scraper results into either frontend.
 
-```
-scripts/
-  scrapers/
-    __init__.py          # Package exports
-    base.py              # ScrapeItem schema, utilities, dedup
-    devfolio.py          # Devfolio hackathons (StealthyFetcher)
-    devpost.py           # Devpost hackathons (StealthyFetcher)
-    unstop.py            # Unstop hackathons + internships (StealthyFetcher)
-    internshala.py       # Internshala internships (StealthyFetcher)
-    run_all.py           # Orchestrator → data/scraped_opportunities.json
-  merge_seeds.py         # Reads scraped JSON, generates SEED_DATA entries
-data/
-  scraped_opportunities.json   # Raw scraped output (gitignored)
-  new_seed_entries.json        # New entries for review (gitignored)
-  new_seed_entries.ts          # TypeScript entries for manual merge (gitignored)
-```
+## Local setup
 
-## Usage
+Use Python 3.13 for scraper development and the Node version pinned by `.nvmrc`. Follow [local development setup](LOCAL_DEVELOPMENT_SETUP.md) for installation.
 
-### Run all scrapers
-```bash
-npm run scrape
-# or
-python scripts/scrapers/run_all.py
-```
+## Safe workflow
 
-### Run a single scraper
-```bash
-npm run scrape:devfolio
-# or
-python scripts/scrapers/run_all.py --devfolio
-```
+1. Inspect source health and recent reports before running a scrape.
+2. Run the scraper against a scratch output path during development; do not overwrite canonical data during parser debugging.
+3. Validate the candidate schema and required fields.
+4. Review source-level item counts, new records, changed records, duplicates and suspicious spikes/drops.
+5. Confirm source outcomes distinguish verified-empty from unavailable or parser-failed.
+6. Run Python unit tests, Node validation, sanity gate and publication integrity checks.
+7. Publish only through the guarded publisher after all gates pass.
+8. Verify manifest checksum, record count and exact parity with the public immutable snapshot.
+9. Inspect the generated report and CI run before considering the publication successful.
 
-### Validate scraped data
-```bash
-npm run scrape:validate
-```
+## Failure handling
 
-### Preview new entries (deduplicated against existing SEED_DATA)
-```bash
-python scripts/merge_seeds.py --preview
-```
+- Blocked, timeout, network, parse and schema errors are not successful empty results.
+- A failed source must retain its last-known records.
+- A partial scrape must not replace a complete source snapshot.
+- A failed quality or integrity gate must preserve the last-known-good public snapshot.
+- Never relax source regression limits without explaining the source-level delta and recording the decision.
 
-### Generate merge file
-```bash
-npm run merge:seeds
-```
+## Scheduled execution
 
-## Workflow
+The full scrape workflow is scheduled every eight hours and can also be dispatched manually. Scheduled execution is not equivalent to successful publication: inspect the workflow conclusion and publication report.
 
-1. **Scrape**: Run `npm run scrape` to fetch data from all sources
-2. **Review**: Check `data/scraped_opportunities.json` for accuracy
-3. **Preview**: Run `python scripts/merge_seeds.py --preview` to see new entries
-4. **Merge**: Run `npm run merge:seeds` to generate TypeScript entries
-5. **Manual**: Copy entries from `data/new_seed_entries.ts` into `src/lib/storage.ts` SEED_DATA array
-6. **Bump**: Increment `SEED_VERSION` in `storage.ts`
-7. **Validate**: Run `npm run validate` and `npm test`
-8. **Commit**: `npm run build` then commit
+## Current known limitation
 
-## Source Protection Levels
-
-| Source     | Fetcher         | JS Required | Notes                          |
-|------------|-----------------|-------------|--------------------------------|
-| Devfolio   | StealthyFetcher | Yes         | Next.js SPA, themes + dates    |
-| Devpost    | StealthyFetcher | Yes         | React SPA                      |
-| Unstop     | StealthyFetcher | Yes         | Cookies + JS required          |
-| Internshala| StealthyFetcher | Yes         | Heavy SPA, login-gated         |
-
-## Output Schema
-
-Each scraper produces `ScrapeItem` objects matching the `Opportunity` TypeScript type:
-
-```json
-{
-  "title": "string",
-  "type": "Hackathon | Internship | Certification",
-  "source": "string",
-  "link": "string",
-  "deadline": "YYYY-MM-DD",
-  "eligibility": "string",
-  "tags": ["string"],
-  "notes": "string",
-  "date_added": "YYYY-MM-DD",
-  "fingerprint": "string (auto-generated hash for dedup)"
-}
-```
+The canonical dataset and manifest checksum were inconsistent in verification run #476. The live regression gate also rejected the 3,869-record candidate against the 2,887-record manifest baseline. Publication remains blocked until the cause is investigated and a guarded candidate passes.
