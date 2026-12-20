@@ -143,7 +143,6 @@ def scrape_himalayas() -> list[ScrapeItem]:
         location_str = ", ".join(locations[:3]) if locations else "Remote"
         description = job.get("description", "") or ""
 
-        location = classify_location(location_str)
         eligibility = _extract_eligibility(description)
 
         tags = ["remote", "jobs"]
