@@ -108,7 +108,8 @@ OPP-Track/
 │   ├── scraper_health.json         # per-source health map
 │   ├── reports/                    # one publish report per run
 │   └── backups/                    # rotation: 7 daily + 8 weekly (gitignored)
-├── public/data/                # published immutable copies + manifest
+├── public/data/                # legacy published immutable copies + manifest
+├── db/migrations/              # normalized PostgreSQL schema migrations
 ├── .github/workflows/          # verify.yml, scrape-full.yml (0 */8 * * *), scrape-quick.yml
 ├── scripts/
 │   ├── scrapers/               # 8 source scrapers + orchestrator (run_all.py)
@@ -130,7 +131,7 @@ OPP-Track/
 
 ## Data Contract (summary)
 
-- Types: `Hackathon | Internship | Certification | Competition`
+- Legacy v1 categories: `Hackathon | Internship | Certification | Competition`; target catalogue categories: `Hackathon | Internship | Competition | Certification | Scholarship | Fellowship | Event`
 - `deadline: ""` means **rolling/evergreen** — dates are never fabricated
 - `link` is a valid `http(s)` URL or empty — never fabricated
 - Every file has exactly **one writer** (see `docs/DATA_CONTRACT.md`)
@@ -148,6 +149,10 @@ OPP-Track/
 | `docs/API.md` | API routes, parameters, cache policies |
 | `docs/ENGINE.md` | scheduled-refresh runbook (ops: runs, restore, alerts) |
 | `docs/FREEZE_ALLOWLIST.md` | freeze policy + exceptions |
+| `docs/TECHSNAP_EVENTS_IMPLEMENTATION_PLAN.md` | product requirements, taxonomy and delivery plan |
+| `docs/LOCAL_DEVELOPMENT_SETUP.md` | supported workstation software and setup |
+| `docs/VERCEL_NEON_DEPLOYMENT.md` | database provisioning and Vercel deployment runbook |
+| `db/migrations/0001_initial.sql` | initial normalized catalogue schema |
 
 ## License
 
