@@ -188,6 +188,31 @@ def is_explicit_internship(title: str, employment_type: str = "") -> bool:
     return bool(re.search(r"(?<![a-z])intern(?:ship)?(?![a-z])", title_text, re.I))
 
 
+def is_fastweb_scholarship_detail_url(raw_url: str) -> bool:
+    """Accept only individual Fastweb scholarship detail pages."""
+    url = urlparse(urljoin("https://www.fastweb.com", raw_url or ""))
+    host = (url.hostname or "").lower()
+    return (host == "fastweb.com" or host.endswith(".fastweb.com")) and bool(
+        re.fullmatch(r"/college-scholarships/scholarships/\d+-[^/]+", url.path, re.I)
+    )
+
+
+def buddy4study_primary_type(raw_url: str) -> str | None:
+    """Infer scholarship/fellowship category only from explicit detail URL path."""
+    url = urlparse(urljoin("https://www.buddy4study.com", raw_url or ""))
+    host = (url.hostname or "").lower()
+    if host != "buddy4study.com" and not host.endswith(".buddy4study.com"):
+        return None
+    path = url.path.casefold()
+    if path.startswith("/fellowship/") or (path.startswith("/page/") and "fellowship" in path):
+        return "Fellowship"
+    if path.startswith("/scholarship/") or (path.startswith("/page/") and "scholarship" in path):
+        return "Scholarship"
+    if path.startswith("/grant/"):
+        return "Fellowship"
+    return None
+
+
 def is_linkedin_job_detail_url(raw_url: str) -> bool:
     """Accept only LinkedIn individual job detail URLs, not generic navigation."""
     url = urlparse(urljoin("https://www.linkedin.com", raw_url or ""))
