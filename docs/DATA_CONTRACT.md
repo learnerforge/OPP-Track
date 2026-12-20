@@ -96,3 +96,19 @@ python scripts/rotate_backups.py --file data/scraped_opportunities.json --dir da
 
 The health file is `data/scraper_health.json` — **singular** `scraper`.
 There is no `scrapers_health.json`.
+
+
+## Source-run outcome contract (active safety rule)
+
+The scraper orchestrator records a source outcome separately from the number of records returned.
+
+| Outcome | Meaning | Merge/lifecycle behavior |
+|---|---|---|
+| `ok` | Adapter returned one or more parsed records | Merge returned records; missing counters may advance for previously unseen records only after a complete source run |
+| `empty_unverified` | Adapter returned an empty list without proving a successful complete parse | Treat as unavailable; preserve prior records and do not advance missing counters |
+| `blocked` | Access denied, challenge or rate-limited response | Treat as unavailable; preserve prior records |
+| `error` | Adapter raised or failed unexpectedly | Treat as unavailable; preserve prior records |
+| `timeout`, `network_error`, `parse_error`, `schema_error` | Explicit future fine-grained failure outcomes | Treat as unavailable; preserve prior records |
+| `success_empty_verified` | Reserved for a future adapter that proves a complete successful scan with zero relevant records | May advance lifecycle only after explicit evidence and tests |
+
+Current legacy adapters return lists and do not provide the evidence needed for `success_empty_verified`. Therefore **an empty list is never treated as verified absence**. A 200 HTTP response with zero selector matches is not sufficient evidence: the selector may have broken. The outcome contract is enforced by `classify_scrape_result()`, `run_all.py`, and `sanity_gate.py`.
