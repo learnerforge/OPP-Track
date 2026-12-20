@@ -157,6 +157,23 @@ class ScrapePartial(Exception):
         self.items = items
 
 
+def is_professional_certificate_type(product_type: str) -> bool:
+    """True only for structured product types that explicitly award a certificate."""
+    normalized = re.sub(r"[\s-]+", "_", (product_type or "").strip()).upper()
+    return normalized in {"PROFESSIONAL_CERTIFICATE", "PROFESSIONAL_CERTIFICATION"}
+
+
+def has_credential_evidence(course: dict) -> bool:
+    """Require explicit credential-award metadata before treating a course as certification."""
+    for key in ("educationalCredentialAwarded", "credentialCategory"):
+        value = course.get(key)
+        if isinstance(value, str) and value.strip():
+            return True
+        if isinstance(value, (list, dict)) and bool(value):
+            return True
+    return False
+
+
 def is_internship_slug(slug: str) -> bool:
     """Match explicit internship tokens without matching 'international'."""
     return bool(re.search(r"(?:^|[-_])intern(?:ship)?s?(?:$|[-_])", slug, re.I))
