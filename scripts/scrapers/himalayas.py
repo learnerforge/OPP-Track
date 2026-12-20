@@ -19,7 +19,7 @@ from scripts.scrapers.base import (
     ScrapePartial,
     clean_text,
     deduplicate_by_link,
-    is_explicit_internship,
+    classify_job_type,
 )
 
 logger = logging.getLogger(__name__)
@@ -123,7 +123,7 @@ def scrape_himalayas() -> list[ScrapeItem]:
             continue
 
         title = clean_text(job.get("title", ""))
-        if not title or len(title) < 3 or not is_explicit_internship(title, job.get("employmentType", "")):
+        if not title or len(title) < 3:
             continue
 
         link = _build_link(job)
@@ -162,7 +162,7 @@ def scrape_himalayas() -> list[ScrapeItem]:
 
         item = ScrapeItem(
             title=title + (f" — {company}" if company else ""),
-            type="Internship",
+            type=classify_job_type(title, job.get("employmentType", "")),
             source="Himalayas",
             link=link,
             deadline="",
