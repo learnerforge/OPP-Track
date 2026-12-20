@@ -49,7 +49,7 @@ These changes are forward-ingestion safeguards. They do not rewrite the current 
 
 ## 3. Latest verified CI evidence
 
-Verification run **#656**, run ID `50645287797`, commit `49db7337`: **failed only at the two data release gates**.
+Verification run **#677**, run ID `50645898918`, commit `9f837af6`: **failed only at the two data release gates**.
 
 Passed:
 - Root TypeScript check.
@@ -58,14 +58,14 @@ Passed:
 - npm tests.
 - Root and active app builds.
 - Node data validation.
-- Python unittest discovery: **48 tests passed**.
-- Read-only catalogue audit executed successfully.
+- Python unittest discovery: **50 tests passed**.
+- Read-only catalogue audit executed successfully (1,934 diagnostic signals).\n- Publication recovery regression test passed: a matching canonical hash with incomplete public artifacts now triggers repair instead of an idempotent early-return deadlock.
 
 Failed:
 1. Published data integrity: `data/manifest.json` SHA-256 does not match the canonicalized dataset.
 2. Python sanity gate: canonical candidate has 3,869 records against the published baseline of 2,887 (+34%), outside the configured ±20% threshold; multiple source deltas remain outside ±50%.
 
-Run: https://github.com/learnerforge/OPP-Track/actions/runs/50645287797
+Run: https://github.com/learnerforge/OPP-Track/actions/runs/50645898918
 
 The latest commit after that run changed documentation only. No production deployment or live production smoke test has been verified.
 
