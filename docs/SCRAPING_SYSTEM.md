@@ -1,3 +1,5 @@
+**Current implementation note (2026-12-20):** This is a technical reference, not proof that every adapter is currently healthy. Verify every command and adapter claim against the current code. Source outcomes must distinguish verified empty from blocked, timeout, transport, parse and schema failures. See the [master engineering plan](engineering/MASTER_PLAN.md) and [current progress](engineering/PROGRESS.md).
+
 # OPP-Track Scraping System — Definitive Reference
 
 > Version 1.0 | Last updated: August 2026
