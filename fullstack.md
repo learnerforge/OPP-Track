@@ -947,3 +947,19 @@ Net: **E1–E5 and E7–E8 ship with `src/` strictly frozen**, and the E6 patch 
 | Validate seeds (Node) | `npm run validate` · `npm run validate:links` |
 | Health check | `python -m scripts.scrapers.multi_source --list` |
 | App checks | `npm run typecheck` · `npm test` · `npm run build` |
+
+
+---
+
+## 2026-12-20 security correction — browser-side admin credentials retired
+
+The earlier shared-edit design described in §0.9 and its historical addenda is superseded for the current release.
+
+- The browser-side password digest/localStorage flag was not real authentication and has been removed from the active app.
+- The Vite-exposed VITE_EDITS_TOKEN mechanism has been removed. Anything compiled into a Vite bundle is public and must never be treated as a secret.
+- POST /api/edits now fails closed with HTTP 503 until server-side authentication and authorization are implemented.
+- GET /api/edits may continue to read existing edit overlays, but reports editing as unconfigured so the UI disables edit controls.
+- Do not set VITE_EDITS_TOKEN or restore browser-side credentials. Do not treat the old login flow as a security boundary.
+- Any credential that was previously embedded in the public repository must be considered exposed and rotated if it is reused elsewhere.
+
+Before re-enabling administrative writes, implement a server-verified session using HttpOnly, Secure, SameSite cookies; enforce authorization in every write handler; add CSRF protection and rate limiting; and test unauthenticated, expired-session and malformed-request cases. Until then, the public catalogue remains read-only.
