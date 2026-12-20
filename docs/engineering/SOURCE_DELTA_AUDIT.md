@@ -65,7 +65,7 @@ if "intern" not in slug.lower():
     continue
 ```
 
-This substring test matches the word `international`. The candidate includes a director role whose slug contains “International Emerging Markets”, demonstrating a false positive. Replace the substring check with token-aware internship markers and add fixtures for:
+This substring test matches the word `international`. The candidate includes a director role whose slug contains “International Emerging Markets”, demonstrating a false positive. **Implemented:** the adapter now uses the shared token-aware `is_internship_slug()` helper and has regression fixtures for:
 - `research-intern` — accepted;
 - `internship-opportunities` — accepted;
 - `international-emerging-markets` — rejected;
@@ -76,15 +76,15 @@ Do not infer student eligibility solely from a matching slug.
 
 ### 3.2 Indeed — confirmed permissive link extraction
 
-`scripts/scrapers/indeed.py` falls back from job-specific selectors to the first generic anchor in a card. This can capture resume, salary and search/category pages. Remove the generic-anchor fallback. Accept only canonical individual job-detail URLs with a stable job identifier; reject search, promo, salary, employer and navigation URLs. If the parser finds no valid job cards, return an unverified empty outcome and retain prior records.
+`scripts/scrapers/indeed.py` falls back from job-specific selectors to the first generic anchor in a card. This can capture resume, salary and search/category pages. **Implemented:** the generic-anchor fallback and synthetic search-page fallback were removed. The adapter now accepts only `/viewjob` or `/rc/clk` URLs with a `jk` identifier and requires an explicit internship title. Shared URL validation has dependency-free regression tests.
 
 ### 3.3 Himalayas — confirmed type overgeneralization
 
-`scripts/scrapers/himalayas.py` reads a general remote-jobs API but sets `type="Internship"` for every returned role. It must distinguish internships from regular jobs using structured employment type and conservative title/evidence rules. Seniority signals must not be treated as internship evidence. The adapter must preserve unknown type rather than forcing Internship.
+`scripts/scrapers/himalayas.py` reads a general remote-jobs API but sets `type="Internship"` for every returned role. **Implemented:** the adapter now accepts only records with explicit internship evidence from `employmentType` or title. Its 30-item/page cap raises `ScrapePartial`, allowing new observed records to merge while retaining unseen prior records. The new shared type predicate is covered by tests.
 
 ### 3.4 Remotive — confirmed type overgeneralization
 
-`scripts/scrapers/remotive.py` reads a general remote-jobs API but sets `type="Internship"` for every job. It must use API employment type and explicit internship evidence; otherwise classify as Job or Unknown. Remote source semantics must not be written into a physical location field as Offline.
+`scripts/scrapers/remotive.py` reads a general remote-jobs API but sets `type="Internship"` for every job. **Implemented:** because the active seven-type schema does not yet include `Job`, the adapter now accepts only explicit internships rather than mislabelling general jobs. Remote opportunities are marked Online and candidate-region restrictions remain in notes. API/item caps raise `ScrapePartial`.
 
 ### 3.5 Fastweb and Buddy4Study — data/code mismatch
 
@@ -111,12 +111,12 @@ This guard prevents destructive false absence. It does not repair individual par
 
 ## 5. Required next work
 
-1. Add parser fixtures and tests for Microsoft Careers, Indeed, Himalayas and Remotive.
-2. Correct Microsoft token-aware role filtering and Indeed detail-URL validation.
-3. Introduce a structured `Job` type and separate course/resource taxonomy through a versioned migration plan; do not overload Internship/Certification.
-4. Reconcile Fastweb and Buddy4Study candidate records against current adapter output and source evidence.
-5. Audit all source adapters for generic fallback records, hardcoded types, and silent `[]` returns.
-6. Add explicit source outcomes and verified-empty criteria; do not classify a 200 response with zero selector matches as verified empty.
+1. Confirm the latest CI run passes the dependency-free adapter tests and partial-source lifecycle tests.
+2. Introduce a structured `Job` type and separate course/resource taxonomy through a versioned migration plan; do not overload Internship/Certification.
+3. Reconcile Fastweb and Buddy4Study candidate records against current adapter output and source evidence.
+4. Decide whether Console.dev should be disabled or moved to a separate resource catalogue.
+5. Audit all remaining adapters for generic fallback records, hardcoded types, capped scans and silent `[]` returns.
+6. Add explicit verified-empty criteria; do not classify a 200 response with zero selector matches as verified empty.
 7. Re-run source-level deltas and full CI before publication.
 
 ## 6. Non-actions
