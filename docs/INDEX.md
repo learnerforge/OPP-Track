@@ -19,6 +19,8 @@ This index is the entry point for project documentation. The active engineering 
 | [API](API.md) | Public and privileged API contract | Active; audit against handlers |
 | [Local development](LOCAL_DEVELOPMENT_SETUP.md) | Reproducible local setup | Active |
 | [Coding rules](CODING_RULES.md) | Engineering standards | Active |
+| [Risk register](RISKS_AND_EDGE_CASES.md) | Data, classification, publication, security and operational risks | Active |
+| [Research workflow](RESEARCH_WORKFLOW.md) | Source onboarding and evidence capture procedure | Active |
 | [Test report](engineering/TEST_REPORT.md) | Dated test evidence | Active; append evidence, do not rewrite history |
 
 ## Research and product context
