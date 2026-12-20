@@ -65,6 +65,14 @@ class CatalogueAuditTests(unittest.TestCase):
         self.assertIn("remote_tag_offline_mode", report["issue_counts"])
         self.assertIn("disabled_source_record", report["issue_counts"])
 
+    def test_coursera_url_path_must_match_primary_type(self):
+        report = audit.audit_items([
+            item("Coursera", "Certification", "Python for Everybody", "https://www.coursera.org/specializations/python"),
+            item("Coursera", "Course", "Google Data Analytics", "https://www.coursera.org/professional-certificates/google-data-analytics"),
+        ])
+        self.assertEqual(report["issue_counts"]["coursera_course_type_mismatch"], 1)
+        self.assertEqual(report["issue_counts"]["coursera_certificate_type_mismatch"], 1)
+
     def test_duplicate_links_are_reported(self):
         url = "https://example.com/opportunity"
         report = audit.audit_items([
