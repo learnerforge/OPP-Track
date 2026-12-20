@@ -1,3 +1,5 @@
+**Status note (2026-12-20):** Research workflow guidance must feed evidence into the source registry and fixture-backed adapter tests. Research claims alone do not establish scraper correctness. See [Master engineering plan](engineering/MASTER_PLAN.md).
+
 # Research Workflow
 
 How OppTrack's opportunity data is researched and shipped, so updates are repeatable
