@@ -14,6 +14,7 @@ SPEC.loader.exec_module(base)
 is_internship_slug = base.is_internship_slug
 is_explicit_internship = base.is_explicit_internship
 is_indeed_job_detail_url = base.is_indeed_job_detail_url
+ScrapePartial = base.ScrapePartial
 
 
 class MicrosoftInternshipSlugTests(unittest.TestCase):
@@ -43,6 +44,12 @@ class JobBoardTypeTests(unittest.TestCase):
         self.assertTrue(is_explicit_internship("Research Intern", "Internship"))
         self.assertFalse(is_explicit_internship("Principal Engineer", "Full-time"))
         self.assertFalse(is_explicit_internship("Principal ASIC Physical Design Engineer"))
+
+    def test_partial_scan_carries_its_observed_items(self):
+        observed = [object()]
+        outcome = ScrapePartial(observed, "page cap")
+        self.assertIs(outcome.items, observed)
+        self.assertIn("page cap", str(outcome))
 
     def test_remotive_only_accepts_explicit_internships(self):
         self.assertTrue(is_explicit_internship("ML Intern", "Internship"))
