@@ -99,7 +99,7 @@ def _source_matches(a: str, b: str) -> bool:
 
 
 def load_blocked_sources(health_path: Optional[str]) -> set:
-    """Return the set of source *labels* marked ``blocked`` in the health file.
+    """Return source labels whose outcomes are unavailable or not verified complete.
 
     run_all.py records health keyed by source label ("Devpost"), which is the
     same string the dataset uses as ``source``. Missing/unreadable file => empty
@@ -121,7 +121,7 @@ def load_blocked_sources(health_path: Optional[str]) -> set:
         if not isinstance(entry, dict):
             continue
         label = entry.get("source") or name
-        if entry.get("status") in {"blocked", "error"}:
+        if entry.get("status") in {"blocked", "error", "empty_unverified", "timeout", "network_error", "parse_error", "schema_error"}:
             blocked.add(str(label))
             # Also add normalized forms for matching
             blocked.add(normalize_source_name(str(label)))
