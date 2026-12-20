@@ -95,7 +95,7 @@ Do not infer student eligibility solely from a matching slug.
 
 ### 3.4 Remotive — confirmed type overgeneralization
 
-`scripts/scrapers/remotive.py` reads a general remote-jobs API but sets `type="Internship"` for every job. **Implemented:** because the active taxonomy now includes Job and Course does not yet include `Job`, the adapter now accepts only explicit internships rather than mislabelling general jobs. Remote opportunities are marked Online and candidate-region restrictions remain in notes. API/item caps raise `ScrapePartial`.
+`scripts/scrapers/remotive.py` reads a general remote-jobs API but sets `type="Internship"` for every job. **Implemented:** the adapter now classifies explicit internships as `Internship` and other individual remote job records as `Job`, using structured `job_type` first and title evidence second. Remote opportunities are marked Online and candidate-region restrictions remain in notes. API/item caps raise `ScrapePartial`.
 
 ### 3.5 LinkedIn Jobs — token-aware internship filtering
 
