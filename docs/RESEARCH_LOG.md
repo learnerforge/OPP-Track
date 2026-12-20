@@ -1,3 +1,5 @@
+**Status note (2026-12-20):** Dated research evidence. Preserve prior observations; add dated entries rather than rewriting historical findings. Current engineering priorities are defined in [Master engineering plan](engineering/MASTER_PLAN.md).
+
 # Research Log
 
 Dated record of opportunity data audits and corrections. Append a new entry per
