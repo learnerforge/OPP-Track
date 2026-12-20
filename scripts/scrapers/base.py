@@ -148,6 +148,24 @@ def parse_deadline(raw: str) -> str:
     return ""
 
 
+def next_missing_run_count(
+    source: str,
+    current_missing_runs: int | None,
+    unavailable_sources: set[str] | None = None,
+) -> int:
+    """Advance a record's missing-run counter only after a healthy source run.
+
+    A transport/parser failure does not prove that a previously published
+    opportunity disappeared. Preserve its counter until the source recovers.
+    Source labels are compared case-insensitively.
+    """
+    current = max(0, int(current_missing_runs or 0))
+    unavailable = {str(name).strip().casefold() for name in (unavailable_sources or set())}
+    if source.strip().casefold() in unavailable:
+        return current
+    return current + 1
+
+
 def clean_text(text) -> str:
     """Collapse whitespace and strip. Handles Selector/TextHandler objects."""
     if text is None:
