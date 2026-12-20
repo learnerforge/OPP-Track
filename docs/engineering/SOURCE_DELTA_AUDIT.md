@@ -86,15 +86,19 @@ Do not infer student eligibility solely from a matching slug.
 
 `scripts/scrapers/remotive.py` reads a general remote-jobs API but sets `type="Internship"` for every job. **Implemented:** because the active seven-type schema does not yet include `Job`, the adapter now accepts only explicit internships rather than mislabelling general jobs. Remote opportunities are marked Online and candidate-region restrictions remain in notes. API/item caps raise `ScrapePartial`.
 
-### 3.5 Fastweb and Buddy4Study — data/code mismatch
+### 3.5 LinkedIn Jobs — token-aware internship filtering
+
+The LinkedIn adapter previously used a substring check for `intern`, which could accept unrelated titles containing “international”. **Implemented:** it now uses the shared explicit internship-title predicate. Apprenticeship-only and generic job titles are not silently mapped to Internship.
+
+### 3.6 Fastweb and Buddy4Study — data/code mismatch
 
 Current adapter code assigns `Scholarship` for Fastweb and Buddy4Study. The current canonical candidate contains records from these sources with Internship and Certification types respectively. This suggests stale or legacy-normalized records in the canonical dataset, or that the candidate was produced by older adapter code. Before reclassification, trace record provenance and compare the latest source-run output. Do not bulk-rewrite records based on source name alone.
 
-### 3.6 Console.dev — source/product mismatch
+### 3.7 Console.dev — source/product mismatch
 
 The current adapter extracts developer tools and beta releases and labels them Certification. These are software products/resources, not necessarily learning opportunities or credentials. Disable/quarantine this source from the opportunity catalogue unless a separate `resource` product type is deliberately approved.
 
-### 3.7 Empty results — confirmed pipeline lifecycle risk
+### 3.8 Empty results — confirmed pipeline lifecycle risk
 
 Legacy adapters commonly catch HTTP, status and parser errors and return `[]`. The orchestrator previously treated every `[]` as a healthy empty scan, allowing missing-run counters to advance and the regression gate to interpret parser failure as source disappearance.
 
