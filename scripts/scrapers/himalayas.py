@@ -16,6 +16,7 @@ import httpx
 
 from scripts.scrapers.base import (
     ScrapeItem,
+    ScrapePartial,
     clean_text,
     deduplicate_by_link,
     is_explicit_internship,
@@ -99,11 +100,11 @@ def scrape_himalayas() -> list[ScrapeItem]:
             })
         except Exception as e:
             logger.error("Himalayas request failed on page %d: %s", page_num + 1, e)
-            break
+            return []
 
         if resp.status_code != 200:
             logger.warning("Himalayas API returned %d", resp.status_code)
-            break
+            return []
 
         data = resp.json()
         jobs = data.get("jobs", [])
@@ -179,6 +180,8 @@ def scrape_himalayas() -> list[ScrapeItem]:
 
     items = deduplicate_by_link(items)
     logger.info("Himalayas: scraped %d items", len(items))
+    if cursor or len(items) >= MAX_ITEMS:
+        raise ScrapePartial(items, "Himalayas scan hit a page/item limit; unseen records are not confirmed absent")
     return items
 
 
