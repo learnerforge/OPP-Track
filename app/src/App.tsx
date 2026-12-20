@@ -4,7 +4,7 @@ import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Events from "./pages/Events";
 
-/** Route table — index and login are public; events is gated behind login. */
+/** Route table — the public catalogue is open; admin access is currently disabled. */
 export default function App() {
   const [path, setPath] = useState(window.location.pathname);
 
