@@ -43,8 +43,6 @@ def scrape_virtual_internships() -> list[ScrapeItem]:
         seen.add(full_url)
         items.append(ScrapeItem(title=f"[VirtualInternships] {title}", type="Internship", source="Virtual Internships", link=full_url, deadline="", eligibility="Students and graduates; global", tags=["virtual", "internship", "remote", "work-placement"], location="Online", notes="Remote internship programs with placement support. Source: virtualinternships.com."))
 
-    if not items:
-        items.append(ScrapeItem(title="Virtual Internship Programs", type="Internship", source="Virtual Internships", link=VI_URL, deadline="", eligibility="Students and graduates; global", tags=["virtual", "internship", "remote"], location="Online", notes="Visit link for current programs."))
     items = deduplicate_by_link(items)
     logger.info("Virtual Internships: %d items", len(items))
     return items
