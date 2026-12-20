@@ -26,3 +26,11 @@ test/build commands were rerun with approved local execution and passed.
 - Passed: npm security audit, freeze check, root/app/API TypeScript, npm tests, root/app builds, Node data validation, and Python unittest discovery (31 tests).
 - Failed: published data integrity (manifest SHA-256 does not match canonicalized dataset) and live Python sanity gate (3,869 canonical records vs 2,887 manifest baseline; source-level deltas remain unexplained).
 - Adapter changes after this commit require a later workflow run before they can be considered verified.
+
+
+## 2026-12-20 — adapter relevance and partial-scan verification
+
+- Workflow run #565, commit `5feecda545584b1b3dd9431f18d375af92811c51`: [GitHub Actions](https://github.com/learnerforge/OPP-Track/actions/runs/50643226886).
+- Passed: npm security audit, freeze check, root/app/API TypeScript, npm tests, both builds, Node data validation and Python unittest discovery (31 tests).
+- Failed: published data integrity because the manifest SHA-256 does not match the canonicalized dataset; live sanity gate because the canonical candidate is 3,869 vs 2,887 baseline (+34%) and 14 source deltas exceed the configured threshold.
+- This run includes the source-outcome guard, partial-scan retention and Microsoft/Indeed/Himalayas/Remotive/LinkedIn parser safeguards. No canonical or public data was changed.
