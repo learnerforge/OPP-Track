@@ -184,7 +184,7 @@ def is_explicit_internship(title: str, employment_type: str = "") -> bool:
     title_text = title if isinstance(title, str) else ""
     type_text = employment_type if isinstance(employment_type, str) else ""
     if type_text.strip():
-        return bool(re.search(r"\\bintern(?:ship)?\\b", type_text, re.I))
+        return bool(re.search(r"\bintern(?:ship)?\b", type_text, re.I))
     return bool(re.search(r"(?<![a-z])intern(?:ship)?(?![a-z])", title_text, re.I))
 
 
