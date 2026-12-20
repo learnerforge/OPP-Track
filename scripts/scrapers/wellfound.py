@@ -48,8 +48,6 @@ def scrape_wellfound() -> list[ScrapeItem]:
 
         items.append(ScrapeItem(title=f"[Wellfound] {title}" + (f" -- {company}" if company else ""), type="Internship", source="Wellfound", link=full_url, deadline="", eligibility="Students and graduates; startups", tags=["wellfound", "angellist", "startup", "internship"], location=loc or "Various", organizer=company, notes="Startup jobs and internships. Source: wellfound.com."))
 
-    if not items:
-        items.append(ScrapeItem(title="Wellfound Internships", type="Internship", source="Wellfound", link=WF_URL, deadline="", eligibility="Students and graduates; startups", tags=["wellfound", "angellist", "startup", "internship"], location="Various", notes="Visit link for current listings."))
     items = deduplicate_by_link(items)
     logger.info("Wellfound: %d items", len(items))
     return items
