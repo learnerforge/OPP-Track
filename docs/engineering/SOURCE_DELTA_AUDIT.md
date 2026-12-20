@@ -188,7 +188,7 @@ These are forward-ingestion fixes. Existing canonical records have not been bulk
 
 The read-only `scripts/audit_catalogue.py` is now run in the verification workflow through `npm run audit:data`. It does not edit canonical or published files and does not make CI fail by itself; it reports evidence for the blocking gates and subsequent remediation.
 
-Verification run **#677** (commit `9f837af6`) audited the unchanged 3,869-record candidate and reported:
+Verification run **#691** (commit `bab025ba`) audited the unchanged 3,869-record candidate and reported:
 
 | Signal | Records flagged |
 |---|---:|
