@@ -50,6 +50,7 @@ class ScholarshipSourceUrlTests(unittest.TestCase):
     def test_buddy4study_accepts_scholarships_and_fellowships_only(self):
         self.assertEqual(buddy4study_primary_type("/scholarship/example-award"), "Scholarship")
         self.assertEqual(buddy4study_primary_type("/fellowship/example-research"), "Fellowship")
+        self.assertEqual(buddy4study_primary_type("/grant/example-award"), "Scholarship")
         self.assertEqual(buddy4study_primary_type("/page/example-scholarship-program"), "Scholarship")
         self.assertIsNone(buddy4study_primary_type("/page/buddy4study-career-test"))
         self.assertIsNone(buddy4study_primary_type("/collegeboard"))
