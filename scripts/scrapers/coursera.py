@@ -13,7 +13,7 @@ import logging
 
 import httpx
 
-from scripts.scrapers.base import ScrapeItem, is_professional_certificate_type
+from scripts.scrapers.base import ScrapeItem, coursera_primary_type
 
 logger = logging.getLogger(__name__)
 
@@ -101,7 +101,8 @@ def _map_product(card: dict, entity: dict, state: dict) -> ScrapeItem | None:
         return None
 
     raw_product_type = card.get("marketingProductType", "")
-    if not is_professional_certificate_type(raw_product_type):
+    primary_type = coursera_primary_type(raw_product_type)
+    if primary_type is None:
         return None
     product_type = PRODUCT_TYPE_LABELS.get(raw_product_type, raw_product_type)
 
@@ -135,7 +136,7 @@ def _map_product(card: dict, entity: dict, state: dict) -> ScrapeItem | None:
 
     return ScrapeItem(
         title=title,
-        type="Certification",
+        type=primary_type,
         source="Coursera",
         link=f"https://www.coursera.org{url_path}",
         deadline="",
