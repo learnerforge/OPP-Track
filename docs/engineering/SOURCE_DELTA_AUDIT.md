@@ -54,6 +54,17 @@ Representative new records were inspected from the candidate dataset:
 
 The candidate also contains global and US-only opportunities. The product must explicitly distinguish global online eligibility from country-restricted remote work; “remote” does not mean “available worldwide”.
 
+## 2.2 Location and participation-mode consistency
+
+The candidate has 1,317 `online`, 1,145 `offline`, 544 `hybrid` and 863 `unknown` values in `location_mode`. The `location` field is overloaded: common values include `Online` (1,740 records), `Offline` (734), `US` (278), `Various` (228), `India` (144), and actual cities/states. It therefore mixes participation mode, country, city and placeholder text.
+
+A targeted audit found:
+- 55 records tagged `remote` but classified `offline`, including Remotive and Himalayas jobs.
+- 483 records with `location="Online"` but `location_mode="hybrid"`.
+- 54 records with `location="Unknown"` but `location_mode="offline"`.
+
+These are inconsistency signals requiring item-level evidence, not automatic proof that every record is wrong. The next schema/classification work must separate `participation_mode` from `country`, `state`, `city`, `venue` and source-provided candidate-region restrictions. Do not overload `location` with mode labels.
+
 ## 3. Adapter-level findings
 
 ### 3.1 Microsoft Careers — confirmed parser filter defect
