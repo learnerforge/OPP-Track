@@ -3,7 +3,7 @@ Coursera scraper.
 The requested /courseraplus/specializations path 404s, so this falls back to
 the live Coursera Plus landing page and the course catalog browse page. Both
 embed a normalized Apollo cache in `window.__APOLLO_STATE__` containing
-ProductCard and Specialization entities — mapped as type="Certification".
+ProductCard and Specialization entities. Professional certificates map to Certification; courses, specializations and guided projects map to Course. Degrees are excluded.
 """
 
 from __future__ import annotations
@@ -199,7 +199,7 @@ def scrape_coursera() -> list[ScrapeItem]:
         if items:
             break  # first responsive URL is enough
 
-    logger.info(f"Coursera: scraped {len(items)} certifications")
+    logger.info(f"Coursera: scraped {len(items)} learning opportunities")
     return items
 
 
