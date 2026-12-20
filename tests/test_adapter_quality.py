@@ -64,6 +64,8 @@ class LocationModeTests(unittest.TestCase):
 
     def test_explicit_venue_is_offline(self):
         self.assertEqual(infer_location_mode("In-person event at the auditorium"), "offline")
+        self.assertEqual(infer_location_mode("Offline"), "offline")
+        self.assertEqual(classify_location("Offline"), "Offline")
         self.assertEqual(classify_location("Event venue: auditorium"), "Offline")
 
 
