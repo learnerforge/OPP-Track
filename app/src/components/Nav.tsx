@@ -1,6 +1,6 @@
 import { navigate } from "../router";
 
-/** Shared top bar — adapts its links to the session state. */
+/** Shared navigation for the public catalogue and admin status page. */
 export default function Nav() {
   return (
     <header className="border-b border-rule bg-paper-raised">
