@@ -170,3 +170,14 @@ LinkedIn now accepts only individual `/jobs/view/<id>` URLs, rejects generic sea
 - Unknown remains the result when the source does not provide enough evidence.
 
 This is a rule-level improvement, not a full correction of the existing 3,869-record candidate. The current dataset still contains mixed and conflicting values and requires a labelled evaluation set and versioned location schema.
+
+
+### 7.4 Course-provider classification tightened
+
+The seven-value primary taxonomy does not include `Course`. The old edX adapter labelled every JSON-LD Course as `Certification`; the Coursera adapter labelled courses, guided projects, degrees and specializations as certifications. That is a category error.
+
+- Coursera now ingests only structured `PROFESSIONAL_CERTIFICATE` / `PROFESSIONAL_CERTIFICATION` product types.
+- edX now requires explicit `educationalCredentialAwarded` or `credentialCategory` metadata before emitting a Certification record.
+- Dependency-free tests cover accepted/rejected product types and credential metadata.
+
+This is a conservative forward-ingestion fix. Existing canonical records have not been bulk edited. Records that no longer match a source's corrected parser need lifecycle reconciliation or an explicit versioned migration before publication.
