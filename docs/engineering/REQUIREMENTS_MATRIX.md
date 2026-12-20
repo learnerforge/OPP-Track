@@ -2,15 +2,15 @@
 
 | ID | Requirement | Evidence / owner | Status | Acceptance evidence still required |
 |---|---|---|---|---|
-| R1 | Ingest sources without treating failures as empty | `scripts/scrapers/`, source outcome contract | PARTIAL | Explicit outcome enum/registry, per-adapter fixtures, outage fault-injection tests |
-| R2 | Preserve valid records across failed or partial runs | `scripts/scrapers/run_all.py`, `base.py` | PARTIAL | Prove partial parses cannot overwrite good fields and failed scans do not increment missing counters |
-| R3 | Detect duplicates and suspicious source deltas | scraper merge, `scripts/sanity_gate.py` | PARTIAL | Source-level review evidence, cross-source collision tests, explained outliers |
-| R4 | Classify opportunity type accurately | validators and scraper normalization | PARTIAL | Controlled taxonomy, labelled gold set, per-class precision/recall/F1 |
-| R5 | Classify geography and participation mode accurately | `app/src/location.ts`, scraper normalization | PARTIAL | Evidence-backed online/offline/hybrid/unknown rules and gold-set evaluation |
-| R6 | Preserve eligibility, dates and provenance | canonical schema and adapters | PARTIAL | Structured eligibility/date validation and source evidence coverage |
-| R7 | Publish consistent canonical data, manifest and public snapshot | `scripts/publish_dataset.py`, `scripts/verify_published_data.py` | BLOCKED | Current SHA/count parity and atomic publication/rollback test |
-| R8 | Provide student catalogue search, filters and sorting | `app/src/pages/Events.tsx`, `app/src/data.ts` | PARTIAL | Automated interaction coverage, accessibility, mobile and URL-state tests |
-| R9 | Serve read APIs consistently from the published version | `api/` | PARTIAL | API contract tests and snapshot/version parity tests |
+| R1 | Ingest sources without treating failures as empty | `scripts/scrapers/run_all.py`, source outcome contract, 22 removed placeholder fallbacks | PARTIAL | Explicit verified-empty evidence, source registry, per-adapter fixtures and outage fault-injection tests |
+| R2 | Preserve valid records across failed or partial runs | `scripts/scrapers/run_all.py`, `base.py`, `ScrapePartial` | PARTIAL | Prove partial parses cannot overwrite stronger fields; verify lifecycle against a scratch candidate |
+| R3 | Detect duplicates and suspicious source deltas | `scripts/audit_catalogue.py`, `scripts/sanity_gate.py` | PARTIAL | Explain every source outlier, add cross-source collision tests and review the 1,934 diagnostic signals |
+| R4 | Classify opportunity type accurately | Nine-category validators and source-specific adapters | PARTIAL | Labelled gold set, source-by-source reconciliation and per-class precision/recall/F1 |
+| R5 | Classify geography and participation mode accurately | `scripts/scrapers/base.py`, `app/src/location.ts` | PARTIAL | Separate geography from mode in a versioned schema; evaluate online/offline/hybrid/unknown on a labelled set |
+| R6 | Preserve eligibility, dates and provenance | Canonical schema and source adapters | PARTIAL | Structured eligibility/date validation, source evidence coverage and expiry tests |
+| R7 | Publish consistent canonical data, manifest and public snapshot | `scripts/publish_dataset.py`, `scripts/verify_published_data.py` | BLOCKED | Resolve current checksum/count mismatch and prove atomic publication/rollback |
+| R8 | Provide student catalogue search, filters and sorting | `app/src/pages/Events.tsx`, `app/src/data.ts` | PARTIAL | Automated interaction coverage, accessibility, mobile and URL-state tests against an accepted snapshot |
+| R9 | Serve read APIs consistently from the published version | `api/` and static `public/data/` | BLOCKED | API/static snapshot parity, shared immutable version pointer and API contract tests |
 | R10 | Protect admin mutations | `api/edits.ts`, `app/src/auth.ts` | SAFE DISABLED | Server-side identity, secure session, CSRF, role checks, audit and rate-limit tests |
 | R11 | Keep CI quality gates meaningful | `.github/workflows/verify.yml` | BLOCKED | Data integrity and live sanity gate pass without threshold bypass |
 | R12 | Verify production deployment and operations | Vercel configuration and runbooks | NOT VERIFIED | Confirmed production URL, smoke tests, monitoring and rollback evidence |
