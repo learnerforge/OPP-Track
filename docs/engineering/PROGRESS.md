@@ -27,6 +27,7 @@ Root `src/` and `frontend/` are legacy paths. PostgreSQL migration files are pre
 ### Data pipeline safety
 - Legacy empty adapter results are classified as `empty_unverified`, not successful empty scans.
 - Incomplete/capped scans use `partial`; both states preserve unseen last-known records and do not advance missing-run counters.
+- Added `success_empty_verified`, which requires evidence, parser version, successful HTTP status and at least one page checked; only this explicit outcome advances the normal missing-record lifecycle.
 - Blocked/error/network/parse/schema failures are treated as unavailable, not evidence of source disappearance.
 - Removed generic synthetic fallback opportunities from 22 scraper adapters.
 - Added an AST regression test that scans scraper modules and rejects `if not items` branches that append generic `ScrapeItem` placeholders.
@@ -104,7 +105,7 @@ Other previously observed signals:
 1. Execute corrected adapters against a scratch candidate and inspect actual outputs before any canonical update.
 2. Re-run the automated audit on that candidate; review each source/type/URL/mode anomaly and explain source-level count deltas.
 3. Reconcile old records using the guarded merge/lifecycle process. Do not hand-edit the canonical JSON.
-4. Complete explicit verified-empty criteria; an HTTP 200 with zero selector matches is not sufficient.
+4. Convert individual adapters to `success_empty_verified` only when complete pagination and parser structure are positively verified; an HTTP 200 with zero selector matches is not sufficient.
 5. Add source fixtures for remaining adapters, especially Devfolio, Unstop, Internshala, HackerOne, Google Careers and source-specific course providers.
 6. Build a labelled classification evaluation set and measure precision/recall for type, geography and participation mode.
 7. Make publication atomic from one validated build directory and prove manifest/public snapshot checksum and record-count parity.
