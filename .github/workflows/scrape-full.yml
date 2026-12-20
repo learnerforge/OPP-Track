@@ -6,8 +6,8 @@ name: scrape-full
 # one data-pipeline-alert issue on failure (docs/ENGINE.md has the runbook).
 
 on:
-  schedule:
-    - cron: "0 */8 * * *"
+  # Temporarily paused during data-engineering development.
+  # Manual runs remain unavailable until ENABLE_DATA_PIPELINE is explicitly true.
   workflow_dispatch:
 
 concurrency:
@@ -27,6 +27,8 @@ env:
 
 jobs:
   scrape:
+    # Safety interlock: scraping and publishing stay paused until deliberately enabled.
+    if: ${{ vars.ENABLE_DATA_PIPELINE == 'true' }}
     name: scrape and publish
     runs-on: ubuntu-latest
     timeout-minutes: 120
