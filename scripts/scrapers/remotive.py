@@ -64,6 +64,14 @@ def _extract_eligibility(description: str, category: str) -> str:
     return plain[:300]
 
 
+def _is_internship_job(job: dict) -> bool:
+    """Return true only for API-typed or explicitly titled internships."""
+    job_type = clean_text(job.get("job_type", "")).lower()
+    if job_type:
+        return "intern" in job_type
+    return bool(re.search(r"(?<![a-z])intern(?:ship)?(?![a-z])", clean_text(job.get("title", "")), re.I))
+
+
 def scrape_remotive() -> list[ScrapeItem]:
     """Scrape real remote tech jobs from the Remotive API."""
     items: list[ScrapeItem] = []
@@ -99,7 +107,7 @@ def scrape_remotive() -> list[ScrapeItem]:
 
         title = clean_text(job.get("title", ""))
         url = job.get("url", "")
-        if not title or len(title) < 3 or not url:
+        if not title or len(title) < 3 or not url or not _is_internship_job(job):
             continue
 
         full_url = url if url.startswith("http") else f"https://remotive.com{url}"
