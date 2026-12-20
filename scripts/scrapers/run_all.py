@@ -67,6 +67,7 @@ except ImportError as exc:
 from scripts.scrapers.base import (
     ScrapeItem,
     ScrapeBlocked,
+    ScrapePartial,
     deduplicate,
     deduplicate_by_link,
     filter_stale,
@@ -315,6 +316,10 @@ def run_scraper(name: str, func, *, retries: int = 1) -> tuple[list[ScrapeItem],
             status = classify_scrape_result(results)
             logging.info(f"    {name} finished in {elapsed:.1f}s — {len(results)} items [{status}]")
             return results, {"status": status, "items": len(results), "elapsed_s": round(elapsed, 1)}
+        except ScrapePartial as e:
+            elapsed = time.time() - t0
+            logging.warning(f"    {name} PARTIAL after {elapsed:.1f}s ({e}) — preserving unseen prior records")
+            return e.items, {"status": "partial", "items": len(e.items), "elapsed_s": round(elapsed, 1), "detail": str(e)[:200]}
         except ScrapeBlocked as e:
             elapsed = time.time() - t0
             if attempt <= retries:
@@ -387,6 +392,9 @@ def run_multi_source_scraper(source_id: str, source_config: dict) -> tuple[list[
         status = classify_scrape_result(results)
         logging.info(f"    {source_id} finished in {elapsed:.1f}s — {len(results)} items [{status}]")
         return results, {"status": status, "items": len(results), "elapsed_s": round(elapsed, 1)}
+    except ScrapePartial as e:
+        logging.warning(f"Multi-source scraper {source_id} PARTIAL: {e}")
+        return e.items, {"status": "partial", "items": len(e.items), "elapsed_s": 0.0, "detail": str(e)[:200]}
     except ScrapeBlocked as e:
         logging.error(f"Multi-source scraper {source_id} BLOCKED: {e}")
         return [], {"status": "blocked", "items": 0, "elapsed_s": 0.0, "detail": str(e) or "blocked"}
@@ -787,7 +795,7 @@ def main():
         unavailable_sources = {
             name
             for name, status in source_status.items()
-            if status.get("status") in {"blocked", "error", "empty_unverified"}
+            if status.get("status") in {"blocked", "error", "empty_unverified", "partial"}
         }
         all_items = merge_with_previous(
             all_items, previous_path, now_iso, unavailable_sources=unavailable_sources
