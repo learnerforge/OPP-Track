@@ -9,7 +9,7 @@
 //
 // Rules implement the §11.2 data contract:
 //   - title   : required, non-empty string
-//   - type    : Hackathon | Internship | Certification | Competition
+//   - type    : Hackathon | Internship | Job | Course | Certification | Competition
 //   - link    : valid http(s) URL or '' (empty = link intentionally absent; never fabricated)
 //   - deadline: '' (rolling/evergreen — valid, never an error) or a real YYYY-MM-DD date
 //   - source/eligibility/notes/date_added/tags : contract fields, must exist with the right type
@@ -28,7 +28,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(__dirname, '..');
 
 const DEFAULT_DATASET = join(repoRoot, 'data', 'scraped_opportunities.json');
-const VALID_TYPES = ['Hackathon', 'Internship', 'Certification', 'Competition', 'Scholarship', 'Fellowship', 'Event'];
+const VALID_TYPES = ['Hackathon', 'Internship', 'Job', 'Course', 'Certification', 'Competition', 'Scholarship', 'Fellowship', 'Event'];
 const VALID_STATUS = ['Not Started', 'Applied', 'In Progress', 'Rejected', 'Completed'];
 const REQUIRED_STRING_FIELDS = ['title', 'type', 'source', 'link', 'deadline', 'eligibility', 'notes', 'date_added'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
