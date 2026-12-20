@@ -1,3 +1,5 @@
+**Research status (2026-12-20):** Dated local opportunity research, not a live availability feed. Verify event dates, registration status, venue and eligibility on the organiser's official page before relying on an entry.
+
 # Hyderabad Student Events (Dec 2026–May 2027)
 
 **Last checked:** 18 December 2026, 16:20 IST  
