@@ -301,24 +301,19 @@ export interface SaveResult {
 /**
  * Save an edit through to the shared store.
  *
- * Goes to `/api/edits` (the only write path in the API). The `x-edits-token`
- * header carries the same shared secret the login gate uses, configured in the
- * app as VITE_EDITS_TOKEN at build time. When it is not configured the caller
- * gets a clear error rather than a silent no-op.
+ * Shared writes are disabled until server-side authenticated sessions are
+ * implemented. The browser must never carry an authorization secret.
  */
 export async function saveEdit(
   id: string,
   fields: Partial<Record<EditableField, string>>,
   updatedBy = "learnerforge",
 ): Promise<SaveResult> {
-  const token = import.meta.env.VITE_EDITS_TOKEN as string | undefined;
+  void updatedBy;
   try {
     const res = await fetch("/api/edits", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(token ? { "x-edits-token": token } : {}),
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, fields, updated_by: updatedBy }),
     });
     const body = (await res.json().catch(() => ({}))) as {
