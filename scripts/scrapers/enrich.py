@@ -21,7 +21,6 @@ import sys
 from pathlib import Path
 from urllib.parse import urlparse
 
-from scrapling.fetchers import StealthyFetcher
 from scripts.scrapers.base import (
     ScrapeItem,
     parse_deadline,
@@ -441,6 +440,8 @@ def _extract_unstop(page, item: dict) -> dict:
 def _fetch_detail_page(link: str):
     """Fetch a detail page with StealthyFetcher. Returns page object or None."""
     try:
+        from scrapling.fetchers import StealthyFetcher
+
         page = StealthyFetcher.fetch(
             link,
             headless=True,
