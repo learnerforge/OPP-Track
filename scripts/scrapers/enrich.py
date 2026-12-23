@@ -13,7 +13,9 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import re
+import tempfile
 import time
 import sys
 from pathlib import Path
@@ -570,8 +572,25 @@ def enrich_items(
         return
 
     if enriched_count > 0:
-        with open(target_file, "w", encoding="utf-8") as f:
-            json.dump(items, f, indent=2, ensure_ascii=False)
+        target_file.parent.mkdir(parents=True, exist_ok=True)
+        fd, temporary_name = tempfile.mkstemp(
+            dir=str(target_file.parent),
+            prefix=f".{target_file.name}.",
+            suffix=".tmp",
+        )
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8", newline="\\n") as f:
+                json.dump(items, f, indent=2, ensure_ascii=False)
+                f.write("\\n")
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(temporary_name, target_file)
+        except BaseException:
+            try:
+                os.unlink(temporary_name)
+            except OSError:
+                pass
+            raise
         logger.info(f"\nSaved enriched data to {target_file}")
     else:
         logger.info("\nNo items were enriched — file unchanged.")
