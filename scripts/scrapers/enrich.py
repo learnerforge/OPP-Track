@@ -475,16 +475,21 @@ def _needs_enrichment(item: dict, threshold: int) -> bool:
     return quality_score(sc) < threshold
 
 
-def enrich_items(dry_run: bool = False, threshold: int = 50) -> None:
-    """Main enrichment pipeline."""
-    if not DATA_FILE.exists():
-        logger.error(f"Data file not found: {DATA_FILE}")
-        sys.exit(1)
+def enrich_items(
+    dry_run: bool = False,
+    threshold: int = 50,
+    data_path: Path | str | None = None,
+) -> None:
+    """Enrich records in the explicitly selected dataset path."""
+    target_file = Path(data_path).resolve() if data_path is not None else DATA_FILE
+    if not target_file.exists():
+        logger.error(f"Data file not found: {target_file}")
+        raise FileNotFoundError(target_file)
 
-    with open(DATA_FILE, "r", encoding="utf-8") as f:
+    with open(target_file, "r", encoding="utf-8") as f:
         items: list[dict] = json.load(f)
 
-    logger.info(f"Loaded {len(items)} items from {DATA_FILE}")
+    logger.info(f"Loaded {len(items)} items from {target_file}")
 
     candidates = [
         (i, item) for i, item in enumerate(items)
@@ -565,9 +570,9 @@ def enrich_items(dry_run: bool = False, threshold: int = 50) -> None:
         return
 
     if enriched_count > 0:
-        with open(DATA_FILE, "w", encoding="utf-8") as f:
+        with open(target_file, "w", encoding="utf-8") as f:
             json.dump(items, f, indent=2, ensure_ascii=False)
-        logger.info(f"\nSaved enriched data to {DATA_FILE}")
+        logger.info(f"\nSaved enriched data to {target_file}")
     else:
         logger.info("\nNo items were enriched — file unchanged.")
 
@@ -579,6 +584,10 @@ def main():
     parser.add_argument(
         "--dry-run", action="store_true",
         help="Preview what would be enriched without making changes",
+    )
+    parser.add_argument(
+        "--data", type=Path, default=DATA_FILE,
+        help="Dataset JSON path to enrich (defaults to the canonical dataset)",
     )
     parser.add_argument(
         "--threshold", type=int, default=50,
@@ -596,7 +605,7 @@ def main():
         datefmt="%H:%M:%S",
     )
 
-    enrich_items(dry_run=args.dry_run, threshold=args.threshold)
+    enrich_items(dry_run=args.dry_run, threshold=args.threshold, data_path=args.data)
 
 
 if __name__ == "__main__":
