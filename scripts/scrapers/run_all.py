@@ -534,50 +534,36 @@ def enrich_low_quality(
     threshold: int = ENRICH_THRESHOLD,
     target_path: Path | None = None,
 ) -> list[ScrapeItem]:
-    """Enrich items below the quality threshold by visiting detail pages.
-
-    Saves current items to disk, runs enrich_items, then reloads.
-
-    ``enrich_items`` only ever reads and writes the canonical ``OUTPUT_FILE``,
-    so enrichment is bound to the canonical path. When this run targets a
-    different ``--output`` (a scratch/partial run), writing our items to the
-    canonical file first would clobber production data — so enrichment is
-    skipped for scratch runs instead.
-    """
-    output_path = target_path or OUTPUT_FILE
-    if output_path.resolve() != OUTPUT_FILE.resolve():
-        logging.warning(
-            "Skipping enrichment: this run targets %s but the enricher only "
-            "operates on the canonical dataset %s. Re-run without --output to "
-            "enrich, or use a scratch run for a raw listing pass.",
-            output_path,
-            OUTPUT_FILE,
-        )
-        return items
-
-    # Save current items so enrich can read them
+    """Enrich a staged copy and return it without mutating the target dataset."""
+    output_path = (target_path or OUTPUT_FILE).resolve()
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(output_path, "w", encoding="utf-8") as f:
-        json.dump([item.to_dict() for item in items], f, indent=2, ensure_ascii=False)
 
-    low_score_items = [item for item in items if quality_score(item) < threshold]
-    logging.info(f"Enriching {len(low_score_items)} items below quality score {threshold}...")
+    import tempfile
 
+    fd, temporary_name = tempfile.mkstemp(
+        dir=str(output_path.parent),
+        prefix=f".{output_path.name}.enrich.",
+        suffix=".json",
+    )
+    temporary_path = Path(temporary_name)
     try:
-        from scripts.scrapers.enrich import enrich_items
-        enrich_items(dry_run=False, threshold=threshold)
-    except Exception as e:
-        logging.error(f"Enrichment failed: {e}")
+        with open(fd, "w", encoding="utf-8", closefd=True) as handle:
+            json.dump([item.to_dict() for item in items], handle, indent=2, ensure_ascii=False)
 
-    # Reload enriched data from disk
-    if output_path.exists():
-        with open(output_path, "r", encoding="utf-8") as f:
-            data = json.load(f)
+        low_score_items = [item for item in items if quality_score(item) < threshold]
+        logging.info(f"Enriching {len(low_score_items)} items below quality score {threshold}...")
+
+        from scripts.scrapers.enrich import enrich_items
+        enrich_items(dry_run=False, threshold=threshold, data_path=temporary_path)
+
+        with temporary_path.open("r", encoding="utf-8") as handle:
+            data = json.load(handle)
         return [
             ScrapeItem(**{k: v for k, v in d.items() if k != "fingerprint"})
             for d in data
         ]
-    return items
+    finally:
+        temporary_path.unlink(missing_ok=True)
 
 
 def validate_items(items: list[ScrapeItem]) -> tuple[list[ScrapeItem], list[dict]]:
@@ -687,11 +673,20 @@ def main():
         with open(output_path, "r", encoding="utf-8") as f:
             data = json.load(f)
         items = [ScrapeItem(**{k: v for k, v in d.items() if k != "fingerprint"}) for d in data]
-        items = enrich_low_quality(items)
-        valid_items, errors = validate_items(items)
+        items = enrich_low_quality(items, target_path=output_path)
+        valid_items = validate_or_raise(items, validate_items, output_path)
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(output_path, "w", encoding="utf-8") as f:
-            json.dump([item.to_dict() for item in valid_items], f, indent=2, ensure_ascii=False)
+        temporary_path = output_path.with_name(f".{output_path.name}.tmp")
+        try:
+            with temporary_path.open("w", encoding="utf-8", newline="\\n") as f:
+                json.dump([item.to_dict() for item in valid_items], f, indent=2, ensure_ascii=False)
+                f.write("\\n")
+                f.flush()
+                import os
+                os.fsync(f.fileno())
+            os.replace(temporary_path, output_path)
+        finally:
+            temporary_path.unlink(missing_ok=True)
         print_quality_summary(valid_items)
         logging.info(f"\nSaved {len(valid_items)} enriched items to {output_path}")
         sys.exit(0)
