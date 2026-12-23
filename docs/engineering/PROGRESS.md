@@ -1,9 +1,9 @@
 # Engineering progress
 
-**Last audited:** 2026-12-20  
+**Last audited:** 2026-12-23  
 **Branch:** `master` only  
 **Current phase:** Phase 1 — data pipeline integrity, with classification fixes in parallel  
-**Current HEAD at this update:** `c63fc6f4a8b79155398461e773f7d618e867b7c3`
+**Current implementation commit:** `67aeb69bca3ebbbf36be23894097ebe0059a04e3` (fail-closed scraper validation); documentation update follows.
 
 ## 1. Active architecture
 
@@ -25,6 +25,9 @@ Root `src/` and `frontend/` are legacy paths. PostgreSQL migration files are pre
 - Reconciled active data, API, research, risk, scraping and implementation guidance; marked prototype and old research documents as historical/non-authoritative.
 
 ### Data pipeline safety
+- **2026-12-23:** scraper output validation now fails closed. Invalid candidates are written to an atomic `<output>.validation-errors.json` sidecar, and the orchestrator exits before replacing the target dataset. This prevents invalid records from being silently dropped while a valid-only subset is saved.
+- Added `tests/test_dataset_validation.py` for the valid-output path and the invalid-candidate preservation/report path. The new tests are committed; CI verification for this change is pending.
+- Added `scripts/scrapers/validation.py` as a standard-library-only validation boundary so the fail-closed behaviour can be tested without importing browser scraper dependencies.
 - Legacy empty adapter results are classified as `empty_unverified`, not successful empty scans.
 - Incomplete/capped scans use `partial`; both states preserve unseen last-known records and do not advance missing-run counters.
 - Added `success_empty_verified`, which requires evidence, parser version, successful HTTP status and at least one page checked; only this explicit outcome advances the normal missing-record lifecycle.
@@ -49,6 +52,13 @@ Root `src/` and `frontend/` are legacy paths. PostgreSQL migration files are pre
 These changes are forward-ingestion safeguards. They do not rewrite the current generated dataset.
 
 ## 3. Latest verified CI evidence
+
+The latest inspected workflow run associated with the 2026-12-23 documentation refresh was **#717** (run ID `51246579910`). Its job summary still shows passing typechecks, tests, builds, Node validation, catalogue audit and Python unittest discovery, with failures at published-data integrity and the Python sanity gate. The npm audit step remains non-blocking by workflow configuration.
+
+The fail-closed validation commits were pushed after that run. No workflow run has yet been returned for commit `67aeb69bca3ebbbf36be23894097ebe0059a04e3`; therefore the new regression tests and orchestrator integration are **not yet CI-verified**.
+
+Security findings are recorded separately in `SECURITY_DEPENDENCY_AUDIT.md`. The inspected npm audit output reported 9 findings (2 critical, 6 high, 1 moderate), including Vite 6.4.3 and several vulnerable transitive dependencies. No dependency upgrade is claimed.
+
 
 Verification run **#704**, run ID `50646673179`, commit `8ca850b7`: **failed only at the two data release gates**.
 
