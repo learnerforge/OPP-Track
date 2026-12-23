@@ -80,6 +80,7 @@ from scripts.scrapers.base import (
     classify_scrape_result,
     preserve_last_known_fields,
 )
+from scripts.scrapers.validation import DatasetValidationError, validate_or_raise
 from scripts.scrapers.devfolio import scrape_devfolio
 from scripts.scrapers.devpost import scrape_devpost
 from scripts.scrapers.unstop import scrape_unstop
@@ -838,12 +839,21 @@ def main():
     elif not args.quick:
         logging.info("Skipping enrichment (use --detailed to enable)")
 
-    # ── Validate ───────────────────────────────────────────────────
-    valid_items, errors = validate_items(all_items)
-    if errors:
-        logging.warning(f"\nValidation errors ({len(errors)}):")
-        for err in errors:
-            logging.warning(f"  {err['title']} ({err['source']}): {', '.join(err['errors'])}")
+    # ── Validate (fail closed; never silently drop candidates) ────
+    try:
+        valid_items = validate_or_raise(all_items, validate_items, output_path)
+    except DatasetValidationError as exc:
+        logging.error(str(exc))
+        for err in exc.errors:
+            logging.error(
+                "  rejected: %s (%s): %s",
+                err.get("title", ""),
+                err.get("source", ""),
+                ", ".join(err.get("errors", [])),
+            )
+        # Preserve the existing dataset. The rejection report is the input
+        # for source-level remediation; no partial valid subset is written.
+        sys.exit(1)
 
     # ── Save output ────────────────────────────────────────────────
     output_path.parent.mkdir(parents=True, exist_ok=True)
