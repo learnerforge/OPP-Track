@@ -16,9 +16,10 @@ from typing import Callable, Iterable
 class DatasetValidationError(RuntimeError):
     """Raised when one or more scraped candidates fail schema validation."""
 
-    def __init__(self, report_path: Path, rejected_count: int):
+    def __init__(self, report_path: Path, rejected_count: int, errors: list[dict]):
         self.report_path = report_path
         self.rejected_count = rejected_count
+        self.errors = errors
         super().__init__(
             f"{rejected_count} candidate(s) failed validation; "
             f"dataset was not written. Rejection report: {report_path}"
@@ -67,4 +68,4 @@ def validate_or_raise(
             pass
         raise
 
-    raise DatasetValidationError(report_path, len(errors))
+    raise DatasetValidationError(report_path, len(errors), errors)
