@@ -31,6 +31,7 @@ class PublishedSnapshotTests(unittest.TestCase):
             "item_count": len(items),
         }
         (data_dir / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        (public_dir / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
         return snapshot, items
 
     def test_repository_published_snapshot_matches_checked_in_manifest(self):
@@ -63,6 +64,17 @@ class PublishedSnapshotTests(unittest.TestCase):
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
             manifest["item_count"] += 1
             manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            with self.assertRaises(PublishedSnapshotError):
+                resolve_published_snapshot(root)
+
+    def test_rejects_private_public_manifest_pointer_mismatch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._repo(root)
+            public_manifest_path = root / "public" / "data" / "manifest.json"
+            public_manifest = json.loads(public_manifest_path.read_text(encoding="utf-8"))
+            public_manifest["published_file"] = "another-snapshot.json"
+            public_manifest_path.write_text(json.dumps(public_manifest), encoding="utf-8")
             with self.assertRaises(PublishedSnapshotError):
                 resolve_published_snapshot(root)
 
