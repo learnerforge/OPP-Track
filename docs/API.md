@@ -28,7 +28,7 @@ The opportunities endpoint currently supports text query, type, source, tag, rol
 
 ## Data consistency
 
-API handlers load the canonical JSON dataset from `data/scraped_opportunities.json` only when its checksum and item count match `data/manifest.json`, the public manifest pointer matches that manifest, and the referenced immutable public asset exists. During an interrupted or incomplete publish, API catalogue routes fail closed with HTTP 503; the static app continues to use the last committed public snapshot. The current canonical/manifest mismatch is still a release blocker.
+API handlers load the same immutable public snapshot as the static application, using `public/data/manifest.json` and its `published_file` pointer. They verify the asset checksum and item count before serving it. The mutable `data/scraped_opportunities.json` file is a publisher input, never the API serving source. During candidate promotion or an incomplete publish, API routes continue serving the last published snapshot; an invalid public pointer or corrupt/missing asset returns HTTP 503.
 
 ## Security
 
