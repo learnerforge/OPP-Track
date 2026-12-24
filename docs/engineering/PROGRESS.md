@@ -1,9 +1,9 @@
 # Engineering progress
 
-**Last audited:** 2026-12-23  
+**Last audited:** 2026-12-24  
 **Branch:** `master` only  
 **Current phase:** Phase 1 — data pipeline integrity, with classification fixes in parallel  
-**Current implementation commit:** `67aeb69bca3ebbbf36be23894097ebe0059a04e3` (fail-closed scraper validation); documentation update follows.
+**Current implementation commit:** `641fa1b9daa079324c601bbdaa4d0525d25a038c` (enrichment schema defaults and atomic-write newline fixes).
 
 ## 1. Active architecture
 
@@ -53,32 +53,26 @@ These changes are forward-ingestion safeguards. They do not rewrite the current 
 
 ## 3. Latest verified CI evidence
 
-The latest inspected workflow run associated with the 2026-12-23 documentation refresh was **#717** (run ID `51246579910`). Its job summary still shows passing typechecks, tests, builds, Node validation, catalogue audit and Python unittest discovery, with failures at published-data integrity and the Python sanity gate. The npm audit step remains non-blocking by workflow configuration.
+The latest verification run is **#733** (run ID `51582594827`), on commit `641fa1b9daa079324c601bbdaa4d0525d25a038c`.
 
-The fail-closed validation commits were pushed after that run. No workflow run has yet been returned for commit `67aeb69bca3ebbbf36be23894097ebe0059a04e3`; therefore the new regression tests and orchestrator integration are **not yet CI-verified**.
-
-Security findings are recorded separately in `SECURITY_DEPENDENCY_AUDIT.md`. The inspected npm audit output reported 9 findings (2 critical, 6 high, 1 moderate), including Vite 6.4.3 and several vulnerable transitive dependencies. No dependency upgrade is claimed.
-
-
-Verification run **#704**, run ID `50646673179`, commit `8ca850b7`: **failed only at the two data release gates**.
-
-Passed:
-- Root TypeScript check.
-- Active app TypeScript check.
-- API TypeScript check.
-- npm tests.
-- Root and active app builds.
+**Passed on this exact commit:**
+- Root, deployed-app and API TypeScript checks.
+- Root and deployed-app production builds.
+- Node migration tests.
 - Node data validation.
-- Python unittest discovery: **55 tests passed**.
-- Read-only catalogue audit executed successfully (1,934 diagnostic signals).\n- Publication recovery regression test passed: a matching canonical hash with incomplete public artifacts now triggers repair instead of an idempotent early-return deadlock.\n- Verified-empty outcome contract is tested: evidence, parser version, page count and successful HTTP status are mandatory; only verified empty scans advance missing-record lifecycle.
+- Read-only catalogue quality audit.
+- Python unittest discovery: **59 tests passed**.
+- Source freeze check.
 
-Failed:
-1. Published data integrity: `data/manifest.json` SHA-256 does not match the canonicalized dataset.
-2. Python sanity gate: canonical candidate has 3,869 records against the published baseline of 2,887 (+34%), outside the configured ±20% threshold; multiple source deltas remain outside ±50%.
+**Still failed:**
+1. Published-data integrity: the canonical dataset has 3,869 records, but `data/manifest.json` and the immutable public snapshot describe 2,887 records. The canonical SHA-256 is `9b71ed53c553a52e22b759100794d3f6c25885b210229aed0a9d919a809c7a99`; the manifest SHA-256 is `34630a5447421e27e90c963b0d48c4e8157592814d19e323c9c0b80974450533`.
+2. Python sanity gate: total catalogue growth is +34%, outside the configured ±20% threshold, with 13 source-level deltas outside ±50%. Do not relax thresholds to obtain a green run.
 
-Run: https://github.com/learnerforge/OPP-Track/actions/runs/50646673179
+The CI failure on Python tests from run #730 exposed two concrete defects in the enrichment path: old catalogue rows may omit required model fields, and the atomic writer passed a two-character escaped newline as the `newline` argument. Both were corrected. The same newline setting was corrected in the orchestrator writer. Run #733 confirms all 59 Python tests now pass, including the explicit candidate-path isolation regression.
 
-The latest commit after that run changed documentation only. No production deployment or live production smoke test has been verified.
+The npm audit step is configured with `continue-on-error: true`; its green step is not evidence that dependencies are vulnerability-free. The dependency audit remains separately tracked.
+
+The full scrape/publish workflow is intentionally paused and guarded by the `ENABLE_DATA_PIPELINE` repository variable. Do not enable it until candidate isolation, source-level data review and publication gates are complete. No production deployment URL or live production smoke test has been verified.
 
 ## 4. Current data audit evidence
 
