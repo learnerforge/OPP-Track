@@ -1,17 +1,14 @@
 """
-merge_seeds.py — Reads scraped_opportunities.json and generates SEED_DATA entries.
+Generate reviewed seed candidates from the verified published snapshot.
 
-This script:
-1. Reads scraped data from data/scraped_opportunities.json
-2. Reads existing SEED_DATA from src/lib/storage.ts
-3. Deduplicates against existing entries
-4. Generates new seed entries with proper IDs
-5. Outputs new entries to data/new_seed_entries.json (manual review before merging)
+This utility reads the immutable snapshot referenced by data/manifest.json,
+deduplicates against the frozen legacy seed file, and writes review artifacts
+only. The --auto write path is disabled because src/ is not deployed.
 
 Usage:
-    python scripts/merge_seeds.py                    # Generate new entries
-    python scripts/merge_seeds.py --auto             # Auto-merge into storage.ts
-    python scripts/merge_seeds.py --preview          # Preview only, no file output
+    python scripts/merge_seeds.py
+    python scripts/merge_seeds.py --preview
+    python scripts/merge_seeds.py --scraped path/to/reviewed.json
 """
 
 from __future__ import annotations
