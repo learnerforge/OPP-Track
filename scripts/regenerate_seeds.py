@@ -18,7 +18,7 @@ import re
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-SCRAPED_FILE = PROJECT_ROOT / "data" / "scraped_opportunities.json"
+from scripts.published_snapshot import resolve_published_snapshot
 STORAGE_FILE = PROJECT_ROOT / "src" / "lib" / "storage.ts"
 
 START_MARKER = "export const SEED_DATA = ["
@@ -64,10 +64,12 @@ def build_entry(item: dict, seed_id: int) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Regenerate full SEED_DATA in storage.ts")
-    parser.add_argument("--dry-run", action="store_true", help="Only report what would change")
+    parser.add_argument("--dry-run", action="store_true", help="Only report what would change; writes are disabled")
+    parser.add_argument("--scraped", type=Path, default=None, help="Explicit JSON input; defaults to the verified published snapshot")
     args = parser.parse_args()
 
-    items = json.loads(SCRAPED_FILE.read_text(encoding="utf-8"))
+    scraped_path = args.scraped.resolve() if args.scraped else resolve_published_snapshot(PROJECT_ROOT)
+    items = json.loads(scraped_path.read_text(encoding="utf-8"))
     content = STORAGE_FILE.read_text(encoding="utf-8")
 
     if START_MARKER not in content or END_MARKER not in content:
@@ -97,7 +99,13 @@ def main() -> None:
     new_version = int(version_match.group(1)) + 1
     print(f"SEED_VERSION: {version_match.group(1)} -> {new_version}")
     if args.dry_run:
+        print("Dry run only. Writes to src/lib/storage.ts are disabled because src/ is frozen.")
         return
+
+    raise SystemExit(
+        "Writes are disabled: src/lib/storage.ts is frozen and is not the deployed application. "
+        "Use app/ and review seed candidates separately."
+    )
 
     content = content.replace(existing_block_match.group(0), new_block)
     content = VERSION_RE.sub(f"export const SEED_VERSION = {new_version};", content, count=1)
