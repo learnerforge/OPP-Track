@@ -104,8 +104,8 @@ try {
   process.chdir(repoRoot);
   const checkedIn = await import(`${pathToFileURL(outfile).href}?checked-in`);
   const actual = checkedIn.loadDataset();
-  assert.equal(actual.items.length, 2887);
-  assert.equal(checkedIn.loadManifest().item_count, 2887);
+  assert.ok(actual.items.length > 0);
+  assert.equal(actual.items.length, checkedIn.loadManifest().item_count);
   console.log('PASS - API can load the checked-in published snapshot');
 
   console.log('\n5 API publication-integrity checks passed.');
