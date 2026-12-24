@@ -76,6 +76,9 @@ jobs:
       - name: Sanity / regression gate (E2)
         run: python scripts/sanity_gate.py --current data/candidates/scraped_opportunities.json --previous data/manifest.json --health data/candidates/scraper_health.json
 
+      - name: Promote approved candidate
+        run: python scripts/promote_candidate.py --candidate data/candidates/scraped_opportunities.json --health data/candidates/scraper_health.json
+
       - name: Publish dataset
         run: python scripts/publish_dataset.py --with-seeds
 
