@@ -12,6 +12,7 @@ Outputs a per-source table and an anomaly list.
 import json
 import re
 import sys
+from pathlib import Path
 import urllib.request
 import urllib.error
 import concurrent.futures
@@ -24,16 +25,19 @@ try:
 except AttributeError:
     pass
 
-DATA = 'data/scraped_opportunities.json'
-TODAY = date(2026, 9, 12)
-VALID_TYPES = ('Hackathon', 'Internship', 'Certification', 'Competition', 'Scholarship', 'Fellowship', 'Event')
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT_ROOT))
+from scripts.published_snapshot import resolve_published_snapshot
+
+TODAY = date.today()
+VALID_TYPES = ('Hackathon', 'Competition', 'Event', 'Internship', 'Job', 'Scholarship', 'Fellowship', 'Course', 'Certification')
 
 
 def main():
-    with open(DATA, encoding='utf-8') as f:
-        data = json.load(f)
+    published_path = resolve_published_snapshot(PROJECT_ROOT)
+    data = json.loads(published_path.read_text(encoding='utf-8'))
 
-    print(f'=== UNIT VALIDATION REPORT — {len(data)} items ===')
+    print(f'=== UNIT VALIDATION REPORT — {published_path.name} — {len(data)} items ===')
     print(f'(check date: {TODAY})\n')
 
     # 1) Schema check per unit
@@ -62,7 +66,7 @@ def main():
         req = urllib.request.Request(url, method='GET',
                                      headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) OPPTrackValidator/1.0'})
         try:
-            with urllib.request.urlopen(req, timeout=25) as r:
+            with urllib.request.urlopen(req, timeout=15) as r:
                 r.read(1024)
                 return (url, True, None)
         except urllib.error.HTTPError as e:
@@ -71,7 +75,7 @@ def main():
             return (url, False, type(ex).__name__)
 
     link_results = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=25) as ex:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
         futs = {ex.submit(check, it['link']): it for it in data}
         for fu in concurrent.futures.as_completed(futs):
             u, ok, info = fu.result()
