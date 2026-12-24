@@ -22,7 +22,7 @@ function normalizeEntry(value: unknown): SourceHealth {
  * Older snapshots used an array of { source, status, items, time_s } entries.
  * Unknown shapes return null instead of pretending that health is empty.
  */
-export function parseSourceHealth(value: unknown, expectedItemCount?: number): Record<string, SourceHealth> | null {
+export function parseSourceHealth(value: unknown, expectedItemCount?: number, expectedSha256?: string): Record<string, SourceHealth> | null {
   const result: Record<string, SourceHealth> = {};
 
   if (Array.isArray(value)) {
@@ -41,6 +41,13 @@ export function parseSourceHealth(value: unknown, expectedItemCount?: number): R
     typeof expectedItemCount === 'number' &&
     typeof report.total_items === 'number' &&
     report.total_items !== expectedItemCount
+  ) {
+    return null;
+  }
+  if (
+    typeof expectedSha256 === 'string' &&
+    typeof report.dataset_sha256 === 'string' &&
+    report.dataset_sha256 !== expectedSha256
   ) {
     return null;
   }
