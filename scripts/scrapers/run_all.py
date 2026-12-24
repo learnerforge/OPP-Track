@@ -678,9 +678,9 @@ def main():
         output_path.parent.mkdir(parents=True, exist_ok=True)
         temporary_path = output_path.with_name(f".{output_path.name}.tmp")
         try:
-            with temporary_path.open("w", encoding="utf-8", newline="\\n") as f:
+            with temporary_path.open("w", encoding="utf-8", newline="\n") as f:
                 json.dump([item.to_dict() for item in valid_items], f, indent=2, ensure_ascii=False)
-                f.write("\\n")
+                f.write("\n")
                 f.flush()
                 import os
                 os.fsync(f.fileno())
