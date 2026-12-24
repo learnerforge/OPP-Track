@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -34,6 +34,11 @@ try {
   });
   console.log('PASS - parses current object-based source health report');
 
+  const checkedIn = JSON.parse(readFileSync(join(repoRoot, 'data', 'scraper_health.json'), 'utf8'));
+  const checkedInHealth = parseSourceHealth(checkedIn);
+  assert.ok(checkedInHealth && Object.keys(checkedInHealth).length > 0);
+  console.log('PASS - parses the repository's actual scraper health report');
+
   const legacy = parseSourceHealth([
     { source: 'Coursera', status: 'ok', items: 4, time_s: 2 },
   ]);
@@ -46,7 +51,7 @@ try {
   assert.equal(parseSourceHealth(null), null);
   console.log('PASS - unknown or malformed health shapes are not reported as empty success');
 
-  console.log('\n3 source-health parser checks passed.');
+  console.log('\n4 source-health parser checks passed.');
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }
