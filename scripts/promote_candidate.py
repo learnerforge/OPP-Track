@@ -13,9 +13,10 @@ import tempfile
 import uuid
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 from scripts.published_snapshot import resolve_published_snapshot
 
-ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 DEFAULT_CANDIDATE = DATA / "candidates" / "scraped_opportunities.json"
 DEFAULT_HEALTH = DATA / "candidates" / "scraper_health.json"
