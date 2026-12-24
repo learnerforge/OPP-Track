@@ -22,7 +22,7 @@ function normalizeEntry(value: unknown): SourceHealth {
  * Older snapshots used an array of { source, status, items, time_s } entries.
  * Unknown shapes return null instead of pretending that health is empty.
  */
-export function parseSourceHealth(value: unknown): Record<string, SourceHealth> | null {
+export function parseSourceHealth(value: unknown, expectedItemCount?: number): Record<string, SourceHealth> | null {
   const result: Record<string, SourceHealth> = {};
 
   if (Array.isArray(value)) {
@@ -36,7 +36,15 @@ export function parseSourceHealth(value: unknown): Record<string, SourceHealth> 
   }
 
   if (!value || typeof value !== 'object') return null;
-  const sources = (value as Record<string, unknown>).sources;
+  const report = value as Record<string, unknown>;
+  if (
+    typeof expectedItemCount === 'number' &&
+    typeof report.total_items === 'number' &&
+    report.total_items !== expectedItemCount
+  ) {
+    return null;
+  }
+  const sources = report.sources;
   if (!sources || typeof sources !== 'object' || Array.isArray(sources)) return null;
 
   for (const [source, entry] of Object.entries(sources)) {
