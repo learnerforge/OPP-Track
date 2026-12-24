@@ -29,6 +29,7 @@ only after both the Node validation and Python sanity/regression gates pass.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import logging
 import os
@@ -947,8 +948,13 @@ def main():
         logging.info(f"  {t}: {count}")
 
     # ── Candidate source-health report ─────────────────────────────
+    candidate_canonical = json.dumps(
+        output_data, ensure_ascii=False, separators=(",", ":")
+    ) + "\n"
+    candidate_sha256 = hashlib.sha256(candidate_canonical.encode("utf-8")).hexdigest()
     health = {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "dataset_sha256": candidate_sha256,
         "total_items": len(valid_items),
         "sources": {
             name: {
