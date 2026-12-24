@@ -458,24 +458,29 @@ def _fetch_detail_page(link: str):
         return None
 
 
+def _quality_item(item: dict) -> ScrapeItem:
+    """Build a complete quality-scoring model from older or partial JSON rows."""
+    return ScrapeItem(
+        title=str(item.get("title") or ""),
+        type=str(item.get("type") or ""),
+        source=str(item.get("source") or ""),
+        link=str(item.get("link") or ""),
+        deadline=str(item.get("deadline") or ""),
+        eligibility=str(item.get("eligibility") or ""),
+        tags=list(item.get("tags") or []),
+        notes=str(item.get("notes") or ""),
+        location=str(item.get("location") or ""),
+        location_mode=str(item.get("location_mode") or ""),
+        prize_pool=str(item.get("prize_pool") or ""),
+        participants=str(item.get("participants") or ""),
+        organizer=str(item.get("organizer") or ""),
+        duration=str(item.get("duration") or ""),
+    )
+
+
 def _needs_enrichment(item: dict, threshold: int) -> bool:
     """Check whether an item falls below the quality-score threshold."""
-    sc = ScrapeItem(
-        title=item.get("title", ""),
-        type=item.get("type", ""),
-        source=item.get("source", ""),
-        link=item.get("link", ""),
-        deadline=item.get("deadline", ""),
-        eligibility=item.get("eligibility", ""),
-        tags=item.get("tags", []),
-        notes=item.get("notes", ""),
-        location=item.get("location", ""),
-        prize_pool=item.get("prize_pool", ""),
-        participants=item.get("participants", ""),
-        organizer=item.get("organizer", ""),
-        duration=item.get("duration", ""),
-    )
-    return quality_score(sc) < threshold
+    return quality_score(_quality_item(item)) < threshold
 
 
 def enrich_items(
@@ -515,7 +520,7 @@ def enrich_items(
 
         logger.info(
             f"[{idx + 1}/{len(candidates)}] Enriching: {title} "
-            f"(source={source}, score={quality_score(ScrapeItem(**{k: v for k, v in item.items() if k != 'fingerprint'}))})"
+            f"(source={source}, score={quality_score(_quality_item(item))})"
         )
 
         if source == "unknown" or not link:
