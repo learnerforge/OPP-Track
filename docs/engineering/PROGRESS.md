@@ -3,7 +3,7 @@
 **Last audited:** 2026-12-24  
 **Branch:** `master` only  
 **Current phase:** Phase 1 — data pipeline integrity, with classification fixes in parallel  
-**Current implementation commit:** `641fa1b9daa079324c601bbdaa4d0525d25a038c` (enrichment schema defaults and atomic-write newline fixes).
+**Current implementation commit:** `b2296a41b04dc44726e5cd21b92cd24bb0d42be4` (API edit-store failure handling, regression tests, enrichment write fixes and truthful refresh-state UI).
 
 ## 1. Active architecture
 
@@ -53,22 +53,24 @@ These changes are forward-ingestion safeguards. They do not rewrite the current 
 
 ## 3. Latest verified CI evidence
 
-The latest verification run is **#733** (run ID `51582594827`), on commit `641fa1b9daa079324c601bbdaa4d0525d25a038c`.
+The latest verification run is **#742** (run ID `51583226400`), on commit `b2296a41b04dc44726e5cd21b92cd24bb0d42be4`.
 
 **Passed on this exact commit:**
 - Root, deployed-app and API TypeScript checks.
 - Root and deployed-app production builds.
-- Node migration tests.
+- Node migration tests and API edit-storage regression tests.
 - Node data validation.
 - Read-only catalogue quality audit.
 - Python unittest discovery: **59 tests passed**.
 - Source freeze check.
 
+The new API regression suite adds 10 checks: a missing blob is treated as empty; valid empty and populated documents are preserved; HTTP 401/403/500/503 and network failures surface as typed errors; malformed document roots and edit maps are rejected. The API routes now return HTTP 503 rather than masking edit-storage failures as an empty overlay. Issue #5 was closed after this test evidence.
+
+The enrichment path also now builds quality-scoring models with schema defaults for older rows and writes valid newline settings in both the enrichment writer and orchestrator writer. The existing candidate-path regression confirms that explicit candidate enrichment does not mutate the approved canonical file. The landing page now accurately states that automated refresh is paused.
+
 **Still failed:**
 1. Published-data integrity: the canonical dataset has 3,869 records, but `data/manifest.json` and the immutable public snapshot describe 2,887 records. The canonical SHA-256 is `9b71ed53c553a52e22b759100794d3f6c25885b210229aed0a9d919a809c7a99`; the manifest SHA-256 is `34630a5447421e27e90c963b0d48c4e8157592814d19e323c9c0b80974450533`.
 2. Python sanity gate: total catalogue growth is +34%, outside the configured ±20% threshold, with 13 source-level deltas outside ±50%. Do not relax thresholds to obtain a green run.
-
-The CI failure on Python tests from run #730 exposed two concrete defects in the enrichment path: old catalogue rows may omit required model fields, and the atomic writer passed a two-character escaped newline as the `newline` argument. Both were corrected. The same newline setting was corrected in the orchestrator writer. Run #733 confirms all 59 Python tests now pass, including the explicit candidate-path isolation regression.
 
 The npm audit step is configured with `continue-on-error: true`; its green step is not evidence that dependencies are vulnerability-free. The dependency audit remains separately tracked.
 
