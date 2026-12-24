@@ -18,7 +18,12 @@ Usage:
     python scripts/scrapers/run_all.py --quality        # Run quality scoring on existing data
     python scripts/scrapers/run_all.py --multi          # Include multi-source scrapers from sources.json
     python scripts/scrapers/run_all.py --source devfolio  # Run only a specific source
-    python scripts/scrapers/run_all.py --validate       # Validate existing JSON only
+    python scripts/scrapers/run_all.py --validate       # Validate the candidate JSON only
+
+Default output is data/candidates/scraped_opportunities.json. Each scrape is
+merged against the last approved catalogue and writes a separate source-health
+candidate. The approved data files are read-only here; use promote_candidate.py
+only after both the Node validation and Python sanity/regression gates pass.
 """
 
 from __future__ import annotations
