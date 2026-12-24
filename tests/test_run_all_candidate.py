@@ -1,8 +1,10 @@
 """Import-safe orchestration and candidate-write regression tests."""
 
 import json
+import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from scripts.scrapers import run_all
@@ -38,6 +40,16 @@ class RunAllCandidateTests(unittest.TestCase):
             self.assertEqual(len(saved), 1)
             self.assertEqual(saved[0]["title"], "Candidate opportunity")
             self.assertTrue(candidate.read_bytes().endswith(b"\n"))
+
+    def test_enrich_cli_refuses_to_overwrite_approved_canonical_file(self):
+        with patch.object(
+            sys,
+            "argv",
+            ["run_all.py", "--enrich", "--output", str(run_all.OUTPUT_FILE)],
+        ):
+            with self.assertRaises(SystemExit) as raised:
+                run_all.main()
+        self.assertEqual(raised.exception.code, 2)
 
     def test_enrichment_staging_uses_explicit_candidate_path_without_network(self):
         with tempfile.TemporaryDirectory() as directory:
