@@ -24,6 +24,20 @@ def resolve_published_snapshot(root: Path) -> Path:
     if not isinstance(manifest, dict):
         raise PublishedSnapshotError("Published manifest must be a JSON object.")
 
+    public_manifest_path = public_dir / "manifest.json"
+    try:
+        public_manifest = json.loads(public_manifest_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise PublishedSnapshotError(f"Cannot read public manifest pointer: {exc}") from exc
+    if not isinstance(public_manifest, dict):
+        raise PublishedSnapshotError("Public manifest must be a JSON object.")
+
+    for field in ("sha256", "item_count", "published_file"):
+        if public_manifest.get(field) != manifest.get(field):
+            raise PublishedSnapshotError(
+                f"Private/public manifest mismatch for {field}; refusing an ambiguous baseline."
+            )
+
     filename = manifest.get("published_file")
     if (
         not isinstance(filename, str)
