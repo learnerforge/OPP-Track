@@ -3,7 +3,7 @@
 **Last audited:** 2026-12-24  
 **Branch:** `master` only  
 **Current phase:** Phase 1 — data pipeline integrity, with classification fixes in parallel  
-**Current implementation commit:** `ddd96e5683300af3b3f7f3055d36c296a9ac750d` (candidate-only orchestration, recoverable promotion, public-snapshot API serving, source-health binding and legacy writer shutdown).
+**Current implementation commit:** `77520bbd552b55c5b650870a073f357a6647ed46` (candidate-only orchestration, recoverable promotion, immutable public-snapshot API serving, source-health generation binding and legacy writer shutdown).
 
 ## 1. Active architecture
 
@@ -53,28 +53,29 @@ These changes are forward-ingestion safeguards. They do not rewrite the current 
 
 ## 3. Latest verified CI evidence
 
-The latest completed verification run is **#827** (run ID `51588387088`), on commit `ddd96e5683300af3b3f7f3055d36c296a9ac750d`.
+The latest completed verification run is **#833** (run ID `51588749243`), on commit `77520bbd552b55c5b650870a073f357a6647ed46`.
 
 **Passed on this exact commit:**
 - Root, deployed-app and API TypeScript checks.
 - Root and deployed-app production builds.
-- Node tests: **43 checks** across migrations, edit-storage errors, dataset publication integrity and source-health parsing.
+- Node tests: **43 checks** across migrations, edit-storage failures, public dataset integrity and source-health parsing.
 - Node data validation and read-only catalogue quality audit.
 - Python syntax compilation for every file under `scripts/` and `tests/`.
-- Python unittest discovery: **75 tests passed**.
+- Python unittest discovery: **76 tests passed**.
 - Source freeze check.
 
 **Engineering changes now covered by tests:**
-- Scraper and enrichment writes are candidate-only; direct canonical writes are refused by both `run_all.py` and standalone `enrich.py`.
-- Candidate runs merge against the verified immutable public snapshot referenced by the publication manifest.
-- Candidate health reports carry the exact candidate checksum and item count; promotion rejects a mismatched pair.
+- Scraper and enrichment writes are candidate-only; direct canonical writes are refused by `run_all.py` and standalone `enrich.py`.
+- Candidate runs merge against the verified immutable public snapshot. Both private and public manifests must agree before the baseline is trusted.
+- Candidate health reports carry the exact candidate checksum and item count; promotion rejects a mismatched dataset/health pair.
 - Candidate promotion has durable backups, a recovery journal, rollback on second-file failure and interrupted-run recovery.
 - Full and quick scrape workflows validate candidates, promote only after gates and remain guarded by `ENABLE_DATA_PIPELINE`.
-- The API serves the same verified immutable public snapshot as the static application, never the mutable canonical candidate. A broken public pointer or corrupt/missing asset returns HTTP 503.
-- Source-health data is shown only when its item count/checksum matches the published generation. The currently stale health report is suppressed rather than attached to the wrong catalogue.
+- API catalogue routes serve the same verified immutable public snapshot as the static application, never the mutable canonical candidate. An invalid public pointer or corrupt/missing asset returns HTTP 503.
+- Source-health data is exposed only when its count/checksum matches the published generation. The currently stale health report is suppressed rather than attached to the wrong catalogue.
 - Edit-store outages fail closed with HTTP 503 rather than being converted into empty overlays.
 - Legacy scripts that could bypass candidate gates or write frozen `src/` seed data are disabled or redirected to the verified published snapshot.
-- The landing page and operator docs accurately state that automated refresh is paused.
+- Link/validation reports now inspect the published snapshot and the nine-category taxonomy.
+- Operator docs and the landing page state that automated refresh is paused.
 
 **Still failed / release blockers:**
 1. Published-data integrity: canonical data has 3,869 records, while the approved manifest and public snapshot describe 2,887. Canonical SHA-256: `9b71ed53c553a52e22b759100794d3f6c25885b210229aed0a9d919a809c7a99`; manifest SHA-256: `34630a5447421e27e90c963b0d48c4e8157592814d19e323c9c0b80974450533`.
