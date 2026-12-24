@@ -26,6 +26,38 @@ export interface Dataset {
 
 let datasetCache: Dataset | null = null;
 
+function assertManifestMatchesDataset(items: OpportunityRecord[], sha256: string): void {
+  const file = path.join(process.cwd(), 'data', 'manifest.json');
+  let raw: Buffer;
+  try {
+    raw = readFileSync(file);
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException)?.code === 'ENOENT') return;
+    throw new DatasetError();
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw.toString('utf8'));
+  } catch {
+    throw new DatasetError();
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new DatasetError();
+  }
+
+  const manifest = parsed as { sha256?: unknown; item_count?: unknown };
+  if (
+    typeof manifest.sha256 !== 'string' ||
+    typeof manifest.item_count !== 'number' ||
+    manifest.sha256 !== sha256 ||
+    manifest.item_count !== items.length
+  ) {
+    throw new DatasetError();
+  }
+}
+
+
 export function loadDataset(): Dataset {
   if (datasetCache) return datasetCache;
   const file = path.join(process.cwd(), 'data', 'scraped_opportunities.json');
@@ -48,9 +80,11 @@ export function loadDataset(): Dataset {
   // scripts/publish_dataset.py and scripts/verify_published_data.py. Hashing
   // raw bytes would report a false mismatch on CRLF checkouts.
   const canonical = JSON.stringify(items) + '\n';
+  const sha256 = createHash('sha256').update(canonical, 'utf8').digest('hex');
+  assertManifestMatchesDataset(items as OpportunityRecord[], sha256);
   datasetCache = {
     items: items as OpportunityRecord[],
-    sha256: createHash('sha256').update(canonical, 'utf8').digest('hex'),
+    sha256,
     mtime,
   };
   return datasetCache;
