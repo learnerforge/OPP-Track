@@ -7,8 +7,7 @@ data/reports/publish-*.md and public/data/* (§14.3).
 
 Usage:
     python scripts/publish_dataset.py                 # full guarded publish
-    python scripts/publish_dataset.py --with-seeds    # + regenerate the bundled
-                                                      #   SEED_DATA snapshot (CI)
+    python scripts/publish_dataset.py --with-seeds    # rejected: legacy src/ writes are disabled
     python scripts/publish_dataset.py --skip-validator  # bypass node validator
     python scripts/publish_dataset.py --skip-gate        # bypass sanity gate
 
@@ -51,7 +50,6 @@ PUBLIC_DATA_DIR = PROJECT_ROOT / "public" / "data"
 VALIDATOR = PROJECT_ROOT / "scripts" / "validate-data.mjs"
 SANITY_GATE = PROJECT_ROOT / "scripts" / "sanity_gate.py"
 ROTATE_BACKUPS = PROJECT_ROOT / "scripts" / "rotate_backups.py"
-REGENERATE_SEEDS = PROJECT_ROOT / "scripts" / "regenerate_seeds.py"
 VERIFY_PUBLISHED_DATA = PROJECT_ROOT / "scripts" / "verify_published_data.py"
 STORAGE_TS = PROJECT_ROOT / "src" / "lib" / "storage.ts"
 
