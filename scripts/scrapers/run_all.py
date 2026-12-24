@@ -71,6 +71,7 @@ except ImportError as exc:
         sys.exit(2)
     raise
 
+from scripts.published_snapshot import resolve_published_snapshot
 from scripts.scrapers.base import (
     ScrapeItem,
     ScrapeBlocked,
@@ -753,6 +754,14 @@ def main():
         logging.info(f"\nUpdated quality scores for {len(items)} items")
         sys.exit(0)
 
+    # Resolve the last published immutable snapshot, never the mutable
+    # canonical candidate left by a failed or interrupted earlier pipeline.
+    try:
+        previous_path = resolve_published_snapshot(PROJECT_ROOT)
+    except Exception as exc:
+        logging.error("Cannot start candidate run without a verified published baseline: %s", exc)
+        sys.exit(2)
+
     # ── Determine which scrapers to run ────────────────────────────
     source_flag = args.source
     has_scraper_flags = (
@@ -854,7 +863,7 @@ def main():
         if status.get("status") in {"blocked", "error", "empty_unverified", "partial"}
     }
     all_items = merge_with_previous(
-        all_items, OUTPUT_FILE, now_iso, unavailable_sources=unavailable_sources
+        all_items, previous_path, now_iso, unavailable_sources=unavailable_sources
     )
 
     # ── Filter stale / expired ──────────────────────────────────────
