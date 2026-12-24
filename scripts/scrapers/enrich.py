@@ -32,7 +32,8 @@ from scripts.scrapers.base import (
 logger = logging.getLogger(__name__)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
-DATA_FILE = PROJECT_ROOT / "data" / "scraped_opportunities.json"
+APPROVED_DATA_FILE = PROJECT_ROOT / "data" / "scraped_opportunities.json"
+DATA_FILE = PROJECT_ROOT / "data" / "candidates" / "scraped_opportunities.json"
 
 REQUEST_DELAY = 2.0
 
@@ -489,7 +490,12 @@ def enrich_items(
     data_path: Path | str | None = None,
 ) -> None:
     """Enrich records in the explicitly selected dataset path."""
-    target_file = Path(data_path).resolve() if data_path is not None else DATA_FILE
+    target_file = Path(data_path).resolve() if data_path is not None else DATA_FILE.resolve()
+    if not dry_run and target_file == APPROVED_DATA_FILE.resolve():
+        raise ValueError(
+            "Refusing to enrich the approved canonical catalogue directly. "
+            "Enrich a candidate under data/candidates/ and promote it after validation."
+        )
     if not target_file.exists():
         logger.error(f"Data file not found: {target_file}")
         raise FileNotFoundError(target_file)
