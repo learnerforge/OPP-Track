@@ -93,6 +93,10 @@ jobs:
           fi
           npm run verify:data-integrity
 
+      - name: Python syntax compile (all scripts and tests)
+        if: always() && !cancelled()
+        run: python -m compileall -q scripts tests
+
       # Python 3.13's unittest exits 5 ("NO TESTS RAN") when no test file
       # matches, so only run discovery once E2's tests/test_*.py exists; the
       # command itself is exactly the planned one. NOTE: tests must be
