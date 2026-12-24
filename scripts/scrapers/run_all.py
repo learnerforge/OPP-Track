@@ -26,7 +26,9 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import sys
+import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -566,6 +568,30 @@ def enrich_low_quality(
         temporary_path.unlink(missing_ok=True)
 
 
+def atomic_write_json(path: Path, payload: object) -> None:
+    """Durably replace one JSON file without exposing a partially written file."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary_name = tempfile.mkstemp(
+        dir=str(path.parent),
+        prefix=f".{path.name}.",
+        suffix=".tmp",
+    )
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
+            json.dump(payload, handle, indent=2, ensure_ascii=False)
+            handle.write("\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary_name, path)
+    except BaseException:
+        try:
+            os.unlink(temporary_name)
+        except OSError:
+            pass
+        raise
+
+
 def validate_items(items: list[ScrapeItem]) -> tuple[list[ScrapeItem], list[dict]]:
     """Validate all items. Returns (valid_items, errors)."""
     valid = []
@@ -619,7 +645,8 @@ def main():
     parser.add_argument("--validate", action="store_true", help="Validate existing JSON only")
 
     # General
-    parser.add_argument("--output", type=str, default=str(OUTPUT_FILE), help="Output JSON path")
+    parser.add_argument("--output", type=str, default=str(CANDIDATE_FILE), help="Candidate JSON path (never writes the approved catalogue)")
+    parser.add_argument("--health-output", type=str, default=None, help="Candidate source-health JSON path")
     parser.add_argument("--verbose", "-v", action="store_true", help="Verbose logging")
     args = parser.parse_args()
 
@@ -629,7 +656,13 @@ def main():
         datefmt="%H:%M:%S",
     )
 
-    output_path = Path(args.output)
+    output_path = Path(args.output).resolve()
+    health_output_path = (
+        Path(args.health_output).resolve()
+        if args.health_output
+        else (CANDIDATE_HEALTH_FILE if output_path == CANDIDATE_FILE.resolve()
+              else output_path.with_name("scraper_health.json"))
+    )
     pipeline_start = time.time()
 
     # ── Refuse to clobber the canonical dataset with a partial run ──
@@ -664,6 +697,15 @@ def main():
         for err in errors:
             logging.warning(f"  {err['title']} ({err['source']}): {', '.join(err['errors'])}")
         sys.exit(1 if errors else 0)
+
+    # The approved catalogue and health report are read-only inputs. Promotion
+    # is a separate, gated operation; the scraper must never write either file.
+    if output_path == OUTPUT_FILE.resolve() or health_output_path == HEALTH_FILE.resolve():
+        logging.error(
+            "Direct writes to the approved catalogue/source-health files are forbidden. "
+            "Write a candidate under data/candidates/ and promote it only after both gates pass."
+        )
+        sys.exit(2)
 
     # ── Enrich-only mode ───────────────────────────────────────────
     if args.enrich:
@@ -800,23 +842,17 @@ def main():
 
     # ── Merge with previous data (preserve history) ─────────────────
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    previous_path = OUTPUT_FILE if output_path.resolve() == OUTPUT_FILE.resolve() else None
-    if previous_path is not None:
-        unavailable_sources = {
-            name
-            for name, status in source_status.items()
-            if status.get("status") in {"blocked", "error", "empty_unverified", "partial"}
-        }
-        all_items = merge_with_previous(
-            all_items, previous_path, now_iso, unavailable_sources=unavailable_sources
-        )
-    else:
-        # Scratch runs must not inherit history; still stamp the new records.
-        for item in all_items:
-            item.first_seen = item.first_seen or now_iso
-            item.last_seen = now_iso
-            item.last_verified = now_iso
-            item.missing_runs = 0
+    # Every scrape is a candidate built against the last approved catalogue.
+    # This preserves records from unavailable/partial sources without mutating
+    # the approved file before the independent release gates pass.
+    unavailable_sources = {
+        name
+        for name, status in source_status.items()
+        if status.get("status") in {"blocked", "error", "empty_unverified", "partial"}
+    }
+    all_items = merge_with_previous(
+        all_items, OUTPUT_FILE, now_iso, unavailable_sources=unavailable_sources
+    )
 
     # ── Filter stale / expired ──────────────────────────────────────
     all_items = filter_stale(all_items, missing_runs_threshold=3, grace_days=2)
@@ -850,13 +886,10 @@ def main():
         # for source-level remediation; no partial valid subset is written.
         sys.exit(1)
 
-    # ── Save output ────────────────────────────────────────────────
-    output_path.parent.mkdir(parents=True, exist_ok=True)
+    # ── Save candidate output atomically ───────────────────────────
     output_data = [item.to_dict() for item in valid_items]
-    with open(output_path, "w", encoding="utf-8") as f:
-        json.dump(output_data, f, indent=2, ensure_ascii=False)
-
-    logging.info(f"\nSaved {len(valid_items)} items to {output_path}")
+    atomic_write_json(output_path, output_data)
+    logging.info(f"\nSaved {len(valid_items)} candidate items to {output_path}")
 
     # ── Geocode locations (OpenStreetMap) ──────────────────────────
     # Writes public/data/locations.json so the frontend can sort by true
@@ -894,31 +927,26 @@ def main():
     for t, count in sorted(by_type.items()):
         logging.info(f"  {t}: {count}")
 
-    # ── Source-health report (committed by CI) ─────────────────────
-    # Only a run that produced the canonical dataset may rewrite the tracked
-    # health file; a scratch `--output` run must not clobber it.
-    if output_path.resolve() == OUTPUT_FILE.resolve():
-        health = {
-            "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            "total_items": len(valid_items),
-            "sources": {
-                name: {
-                    "status": st["status"],
-                    "items": st["items"],
-                    "time_s": st["elapsed_s"],
-                    **({"detail": st["detail"]} if st.get("detail") else {}),
-                    **({"evidence": st["evidence"]} if st.get("evidence") else {}),
-                    **({"pages_checked": st["pages_checked"]} if st.get("pages_checked") is not None else {}),
-                    **({"status_code": st["status_code"]} if st.get("status_code") is not None else {}),
-                    **({"parser_version": st["parser_version"]} if st.get("parser_version") else {}),
-                }
-                for name, st in sorted(source_status.items())
-            },
-        }
-        HEALTH_FILE.parent.mkdir(parents=True, exist_ok=True)
-        with open(HEALTH_FILE, "w", encoding="utf-8") as f:
-            json.dump(health, f, indent=2, ensure_ascii=False)
-        logging.info(f"\nWrote source health for {len(source_status)} sources to {HEALTH_FILE}")
+    # ── Candidate source-health report ─────────────────────────────
+    health = {
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "total_items": len(valid_items),
+        "sources": {
+            name: {
+                "status": st["status"],
+                "items": st["items"],
+                "time_s": st["elapsed_s"],
+                **({"detail": st["detail"]} if st.get("detail") else {}),
+                **({"evidence": st["evidence"]} if st.get("evidence") else {}),
+                **({"pages_checked": st["pages_checked"]} if st.get("pages_checked") is not None else {}),
+                **({"status_code": st["status_code"]} if st.get("status_code") is not None else {}),
+                **({"parser_version": st["parser_version"]} if st.get("parser_version") else {}),
+            }
+            for name, st in sorted(source_status.items())
+        },
+    }
+    atomic_write_json(health_output_path, health)
+    logging.info(f"\nWrote candidate source health for {len(source_status)} sources to {health_output_path}")
 
     # Quality summary
     print_quality_summary(valid_items)
