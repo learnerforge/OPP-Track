@@ -1,15 +1,19 @@
 import json
 import sys
+from pathlib import Path
 import urllib.request
 import urllib.error
 import concurrent.futures
 from datetime import date, datetime
 from collections import Counter
 
-with open('data/scraped_opportunities.json', encoding='utf-8') as f:
-    data = json.load(f)
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT_ROOT))
+from scripts.published_snapshot import resolve_published_snapshot
 
-today = date(2026, 9, 12)
+published_path = resolve_published_snapshot(PROJECT_ROOT)
+data = json.loads(published_path.read_text(encoding='utf-8'))
+today = date.today()
 
 def parse_deadline(s):
     if not s or s in ('TBD', 'Rolling', 'rolling', 'Unknown', 'None', ''):
@@ -40,11 +44,6 @@ print('active            :', sum(1 for _, d in deadline_items if d and d >= toda
 
 print()
 print('=== EXPIRED SAMPLE (first 20) ===')
-for it, d in deadline_items:
-    if d and d < today:
-        print(f'  [{d}] {it["title"][:60]} | {it["source"]}')
-        if sum(1 for _ in range(1)) >= 20:
-            pass
 expired_list = [(it, d) for it, d in deadline_items if d and d < today]
 for it, d in expired_list[:20]:
     print(f'  [{d}] {it["title"][:60]} | {it["source"]}')
