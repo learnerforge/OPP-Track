@@ -98,7 +98,7 @@ jobs:
       # manifest + sha256, public/data copy, seed regeneration (Exception A
       # write to src/lib/storage.ts), backup rotation, publish report.
       - name: Publish dataset
-        run: python scripts/publish_dataset.py --with-seeds
+        run: python scripts/publish_dataset.py
 
       # Coordinates are a derived sidecar. A Nominatim outage must not block
       # publication of an otherwise validated catalogue.
