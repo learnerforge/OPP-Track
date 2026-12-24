@@ -743,10 +743,8 @@ def main():
         items = [ScrapeItem(**{k: v for k, v in d.items() if k != "fingerprint"}) for d in data]
         items = score_items(items)
         print_quality_summary(items)
-        # Write back with scores
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(output_path, "w", encoding="utf-8") as f:
-            json.dump([item.to_dict() for item in items], f, indent=2, ensure_ascii=False)
+        # Write back with scores using the same atomic candidate writer.
+        atomic_write_json(output_path, [item.to_dict() for item in items])
         logging.info(f"\nUpdated quality scores for {len(items)} items")
         sys.exit(0)
 
