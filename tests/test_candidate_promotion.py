@@ -1,5 +1,6 @@
 """Regression tests for recoverable two-file candidate promotion."""
 
+import hashlib
 import json
 import tempfile
 import unittest
@@ -9,10 +10,23 @@ from scripts.promote_candidate import (
     atomic_copy,
     promote_pair,
     recover_interrupted_promotion,
+    validate_candidate_pair,
 )
 
 
 class CandidatePromotionTests(unittest.TestCase):
+    def test_candidate_health_must_match_dataset_checksum_and_count(self):
+        data = [{"title": "candidate"}]
+        canonical = json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n"
+        digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        health = {"dataset_sha256": digest, "total_items": 1}
+        self.assertEqual(validate_candidate_pair(data, health), digest)
+
+        with self.assertRaisesRegex(ValueError, "checksum"):
+            validate_candidate_pair(data, {**health, "dataset_sha256": "0" * 64})
+        with self.assertRaisesRegex(ValueError, "item count"):
+            validate_candidate_pair(data, {**health, "total_items": 2})
+
     def _files(self, root: Path):
         candidate = root / "candidate.json"
         candidate_health = root / "candidate-health.json"
