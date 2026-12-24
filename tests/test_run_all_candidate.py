@@ -1,5 +1,6 @@
 """Import-safe orchestration and candidate-write regression tests."""
 
+import hashlib
 import json
 import sys
 import tempfile
@@ -110,7 +111,7 @@ class RunAllCandidateTests(unittest.TestCase):
             self.assertEqual(health_report["total_items"], 1)
             self.assertEqual(
                 health_report["dataset_sha256"],
-                __import__("hashlib").sha256(
+                hashlib.sha256(
                     (json.dumps(json.loads(candidate.read_text(encoding="utf-8")), ensure_ascii=False, separators=(",", ":")) + "\\n").encode("utf-8")
                 ).hexdigest(),
             )
