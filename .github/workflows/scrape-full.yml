@@ -100,6 +100,12 @@ jobs:
       - name: Publish dataset
         run: python scripts/publish_dataset.py --with-seeds
 
+      # Coordinates are a derived sidecar. A Nominatim outage must not block
+      # publication of an otherwise validated catalogue.
+      - name: Refresh published location coordinates
+        continue-on-error: true
+        run: python scripts/scrapers/geocode.py
+
       # Single writer: explicit paths only (src/lib/storage.ts = Exception A,
       # generator-written). Skips the commit entirely when nothing changed so
       # re-runs are no-ops. The commit message deliberately carries no CI-skip
