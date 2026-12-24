@@ -80,7 +80,7 @@ jobs:
         run: python scripts/promote_candidate.py --candidate data/candidates/scraped_opportunities.json --health data/candidates/scraper_health.json
 
       - name: Publish dataset
-        run: python scripts/publish_dataset.py --with-seeds
+        run: python scripts/publish_dataset.py
 
       - name: Commit and push published data (guarded, rebase-retry)
         shell: bash
