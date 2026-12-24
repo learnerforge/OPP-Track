@@ -53,7 +53,7 @@ These changes are forward-ingestion safeguards. They do not rewrite the current 
 
 ## 3. Latest verified CI evidence
 
-The latest completed verification run is **#833** (run ID `51588749243`), on commit `77520bbd552b55c5b650870a073f357a6647ed46`.
+The latest completed verification run is **#837** (run ID `51589087739`), on commit `964ea47cb703f4d23e97957e7c5028b5786fe7f0`.
 
 **Passed on this exact commit:**
 - Root, deployed-app and API TypeScript checks.
