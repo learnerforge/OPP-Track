@@ -35,10 +35,20 @@ try {
   process.chdir(join(dir, 'runtime'));
   const canonical = JSON.stringify(items) + '\n';
   const sha256 = createHash('sha256').update(canonical, 'utf8').digest('hex');
+  const publicDir = join(dir, 'runtime', 'public', 'data');
+  mkdirSync(publicDir, { recursive: true });
+  const publishedFile = `opportunities.${sha256.slice(0, 8)}.json`;
+  writeFileSync(join(publicDir, publishedFile), JSON.stringify(items, null, 2));
+  writeFileSync(join(publicDir, 'manifest.json'), JSON.stringify({
+    sha256,
+    item_count: items.length,
+    published_file: publishedFile,
+  }));
 
   writeFileSync(join(dataDir, 'manifest.json'), JSON.stringify({
     sha256: '0'.repeat(64),
     item_count: items.length,
+    published_file: publishedFile,
   }));
 
   const mismatched = await import(`${pathToFileURL(outfile).href}?mismatch`);
@@ -51,6 +61,7 @@ try {
   writeFileSync(join(dataDir, 'manifest.json'), JSON.stringify({
     sha256,
     item_count: items.length,
+    published_file: publishedFile,
   }));
 
   const valid = await import(`${pathToFileURL(outfile).href}?valid`);
@@ -62,6 +73,7 @@ try {
   writeFileSync(join(dataDir, 'manifest.json'), JSON.stringify({
     sha256,
     item_count: items.length + 1,
+    published_file: publishedFile,
   }));
 
   const countMismatch = await import(`${pathToFileURL(outfile).href}?count-mismatch`);
@@ -71,7 +83,24 @@ try {
   );
   console.log('PASS - API refuses a dataset when manifest item count differs');
 
-  console.log('\n3 API dataset-integrity checks passed.');
+  writeFileSync(join(dataDir, 'manifest.json'), JSON.stringify({
+    sha256,
+    item_count: items.length,
+    published_file: publishedFile,
+  }));
+  writeFileSync(join(publicDir, 'manifest.json'), JSON.stringify({
+    sha256: 'f'.repeat(64),
+    item_count: items.length,
+    published_file: publishedFile,
+  }));
+  const publicPointerMismatch = await import(`${pathToFileURL(outfile).href}?public-pointer-mismatch`);
+  assert.throws(
+    () => publicPointerMismatch.loadDataset(),
+    (error) => error instanceof publicPointerMismatch.DatasetError,
+  );
+  console.log('PASS - API refuses data until the public manifest pointer matches');
+
+  console.log('\n4 API dataset-integrity checks passed.');
 } finally {
   process.chdir(originalCwd);
   rmSync(dir, { recursive: true, force: true });
