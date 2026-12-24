@@ -60,11 +60,13 @@ from scripts.scrapers.base import (
 )
 from scripts.scrapers.validation import DatasetValidationError, validate_or_raise
 OUTPUT_FILE = PROJECT_ROOT / "data" / "scraped_opportunities.json"
+CANDIDATE_FILE = PROJECT_ROOT / "data" / "candidates" / "scraped_opportunities.json"
 SOURCES_FILE = PROJECT_ROOT / "scripts" / "scrapers" / "sources.json"
 # Per-source health/status report written every run (and committed by the CI
 # workflows, which already `git add` it). Previously nothing generated this
 # file — the tracked copy was a stale artefact of a manual local script.
 HEALTH_FILE = PROJECT_ROOT / "data" / "scraper_health.json"
+CANDIDATE_HEALTH_FILE = PROJECT_ROOT / "data" / "candidates" / "scraper_health.json"
 ENRICH_THRESHOLD = 50
 # Back-off before retrying a blocked source, multiplied by the attempt number.
 BLOCK_RETRY_DELAY_S = 5.0
