@@ -33,6 +33,11 @@ class PublishedSnapshotTests(unittest.TestCase):
         (data_dir / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
         return snapshot, items
 
+    def test_repository_published_snapshot_matches_checked_in_manifest(self):
+        repository_root = Path(__file__).resolve().parents[1]
+        snapshot = resolve_published_snapshot(repository_root)
+        self.assertTrue(snapshot.is_file())
+
     def test_resolves_only_verified_published_snapshot(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
