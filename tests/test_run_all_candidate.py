@@ -106,7 +106,14 @@ class RunAllCandidateTests(unittest.TestCase):
             self.assertEqual(approved.read_bytes(), approved_before)
             self.assertEqual(approved_health.read_bytes(), health_before)
             self.assertEqual(json.loads(candidate.read_text(encoding="utf-8"))[0]["title"], "Fresh candidate opportunity")
-            self.assertEqual(json.loads(health.read_text(encoding="utf-8"))["total_items"], 1)
+            health_report = json.loads(health.read_text(encoding="utf-8"))
+            self.assertEqual(health_report["total_items"], 1)
+            self.assertEqual(
+                health_report["dataset_sha256"],
+                __import__("hashlib").sha256(
+                    (json.dumps(json.loads(candidate.read_text(encoding="utf-8")), ensure_ascii=False, separators=(",", ":")) + "\\n").encode("utf-8")
+                ).hexdigest(),
+            )
 
     def test_enrichment_staging_uses_explicit_candidate_path_without_network(self):
         with tempfile.TemporaryDirectory() as directory:
