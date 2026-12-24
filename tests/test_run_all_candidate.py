@@ -112,7 +112,7 @@ class RunAllCandidateTests(unittest.TestCase):
             self.assertEqual(
                 health_report["dataset_sha256"],
                 hashlib.sha256(
-                    (json.dumps(json.loads(candidate.read_text(encoding="utf-8")), ensure_ascii=False, separators=(",", ":")) + "\\n").encode("utf-8")
+                    (json.dumps(json.loads(candidate.read_text(encoding="utf-8")), ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
                 ).hexdigest(),
             )
 
