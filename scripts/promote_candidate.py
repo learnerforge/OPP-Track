@@ -13,6 +13,8 @@ import tempfile
 import uuid
 from pathlib import Path
 
+from scripts.published_snapshot import resolve_published_snapshot
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 DEFAULT_CANDIDATE = DATA / "candidates" / "scraped_opportunities.json"
@@ -225,6 +227,9 @@ def main() -> int:
         recovered = recover_interrupted_promotion()
         if recovered:
             print("Recovered an interrupted promotion; previous approved files restored.")
+        # Refuse promotion if the private manifest and public pointer no longer
+        # describe the same approved baseline.
+        resolve_published_snapshot(ROOT)
 
         candidate = (args.candidate if args.candidate.is_absolute() else ROOT / args.candidate).resolve()
         health = (args.health if args.health.is_absolute() else ROOT / args.health).resolve()
