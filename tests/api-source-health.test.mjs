@@ -34,6 +34,16 @@ try {
   });
   console.log('PASS - parses current object-based source health report');
 
+  assert.equal(
+    parseSourceHealth({
+      total_items: 12,
+      dataset_sha256: 'f'.repeat(64),
+      sources: { Devfolio: { status: 'ok', items: 8, time_s: 1 } },
+    }, 12, '0'.repeat(64)),
+    null,
+  );
+  console.log('PASS - rejects source health bound to a different dataset checksum');
+
   const checkedIn = JSON.parse(readFileSync(join(repoRoot, 'data', 'scraper_health.json'), 'utf8'));
   const publishedManifest = JSON.parse(readFileSync(join(repoRoot, 'public', 'data', 'manifest.json'), 'utf8'));
   const checkedInHealth = parseSourceHealth(checkedIn, publishedManifest.item_count);
@@ -56,7 +66,7 @@ try {
   assert.equal(parseSourceHealth(null), null);
   console.log('PASS - unknown or malformed health shapes are not reported as empty success');
 
-  console.log('\n4 source-health parser checks passed.');
+  console.log('\n5 source-health parser checks passed.');
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }
