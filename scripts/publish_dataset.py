@@ -8,8 +8,8 @@ data/reports/publish-*.md and public/data/* (§14.3).
 Usage:
     python scripts/publish_dataset.py                 # full guarded publish
     python scripts/publish_dataset.py --with-seeds    # rejected: legacy src/ writes are disabled
-    # --skip-validator and --skip-gate are local diagnostic escapes only;
-    # never use them in a release workflow.
+    python scripts/publish_dataset.py --skip-validator  # bypass node validator
+    python scripts/publish_dataset.py --skip-gate        # bypass sanity gate
 
 Exit codes:
     0  published, OR no changes (idempotent skip)
@@ -294,6 +294,186 @@ def main() -> int:
     parser.add_argument("--skip-gate", action="store_true",
                         help="bypass the sanity/regression gate (development only)")
     args = parser.parse_args()
+    if args.with_seeds:
+        parser.error("--with-seeds is disabled: src/ is frozen and the deployed app does not consume its legacy seed file.")
+
+    t0 = time.perf_counter()
+    ts = now_utc()
+
+    # --- 0. read the canonical dataset ------------------------------------
+    if not CANONICAL_FILE.is_file():
+        print(f"[publish] ERROR: canonical dataset not found: {CANONICAL_FILE}", file=sys.stderr)
+        return 1
+    raw = CANONICAL_FILE.read_bytes()
+    try:
+        items = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        print(f"[publish] ERROR: canonical dataset is not valid JSON: {exc}", file=sys.stderr)
+        return 1
+    if not isinstance(items, list):
+        print("[publish] ERROR: canonical dataset must be a JSON array (§11.2)", file=sys.stderr)
+        return 1
+
+    # Compute hashes from canonicalized JSON (LF-normalized)
+    canonical_bytes = canonical_json_bytes(items)
+    sha256 = hashlib.sha256(canonical_bytes).hexdigest()
+    sha8 = sha256[:8]
+
+    # --- a. validate-before-publish (control #4) --------------------------
+    if args.skip_validator:
+        validation_result = "SKIPPED (--skip-validator)"
+        print("[publish] WARNING: validation SKIPPED via --skip-validator — do not use in CI")
+    else:
+        if not VALIDATOR.is_file():
+            print(f"[publish] ERROR: validator not found: {VALIDATOR}", file=sys.stderr)
+            print("[publish] Nothing was published. (Pass --skip-validator to bypass during development.)", file=sys.stderr)
+            return 1
+        proc = run_step(["node", str(VALIDATOR), str(CANONICAL_FILE)], "validate")
+        if proc.returncode != 0:
+            validation_result = "FAILED"
+            print("[publish] ERROR: validation failed — nothing published (exit 1)", file=sys.stderr)
+            return 1
+        validation_result = "PASSED"
+
+    # --- b. sanity/regression gate (control #5) ---------------------------
+    if args.skip_gate:
+        gate_result = "SKIPPED (--skip-gate)"
+        print("[publish] WARNING: sanity gate SKIPPED via --skip-gate — do not use in CI")
+    else:
+        if not SANITY_GATE.is_file():
+            print(f"[publish] ERROR: sanity gate not found: {SANITY_GATE}", file=sys.stderr)
+            print("[publish] Nothing was published. It is being written by a companion agent — "
+                  "re-run when it lands, or pass --skip-gate to bypass during development.", file=sys.stderr)
+            return 1
+        proc = run_step(
+            [sys.executable, str(SANITY_GATE),
+             "--current", str(CANONICAL_FILE),
+             "--previous", str(MANIFEST_FILE),
+             "--allow-init"],
+            "sanity gate",
+        )
+        if proc.returncode != 0:
+            gate_result = "FAILED"
+            print("[publish] ERROR: sanity gate failed — nothing published (exit 1)", file=sys.stderr)
+            return 1
+        gate_result = "PASSED"
+
+    # --- c. idempotence check based on canonicalized hash -------------------
+    prev_manifest: dict | None = None
+    if MANIFEST_FILE.is_file():
+        try:
+            prev_manifest = json.loads(MANIFEST_FILE.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            prev_manifest = None
+
+    if prev_manifest and prev_manifest.get("sha256") == sha256:
+        # A matching canonical hash does not prove that the public snapshot and
+        # both manifests were committed together. Verify before skipping. If a
+        # previous process crashed between atomic file replacements, fall
+        # through and repair the publication artifacts instead of returning a
+        # permanent idempotent failure.
+        if VERIFY_PUBLISHED_DATA.is_file():
+            proc = run_step([sys.executable, str(VERIFY_PUBLISHED_DATA)], "verify existing publication")
+            if proc.returncode == 0:
+                print(f"no changes — publish skipped (sha256 {sha8})")
+                return 0
+            print("[publish] WARNING: existing publication is incomplete; repairing artifacts")
+        else:
+            print("[publish] ERROR: verify_published_data.py is missing; cannot safely skip or publish", file=sys.stderr)
+            return 1
+
+    type_hist = dict(sorted(Counter(str(i.get("type", "")) for i in items).items()))
+    src_counts = dict(sorted(Counter(str(i.get("source", "")) for i in items).items()))
+    rolling = sum(1 for i in items if i.get("deadline", "") == "")
+
+    manifest = {
+        "schema_version": SCHEMA_VERSION,
+        "generated_at": iso_utc(ts),
+        "item_count": len(items),
+        "type_histogram": type_hist,
+        "per_source_counts": src_counts,
+        "rolling_count": rolling,
+        "sha256": sha256,
+        "published_sha8": sha8,
+        "published_file": f"opportunities.{sha8}.json",
+        "git_commit": git_head(),
+        "duration_s": round(time.perf_counter() - t0, 3),
+        "seed_version": read_seed_version(),
+        "validator_version": read_validator_version(),
+    }
+
+    # --- d. atomic writes: manifest + published asset + public manifest ---
+    # Write canonicalized form
+    manifest_bytes = canonical_json_bytes(manifest)
+    # Install the immutable payload first, then the private manifest, and
+    # replace the public manifest last. The public manifest is the serving
+    # pointer: until that final atomic replacement, clients continue to see
+    # the previous complete snapshot. If a process stops earlier, the next
+    # run detects the mismatch in the idempotence check and repairs it.
+    atomic_write_bytes(PUBLIC_DATA_DIR / manifest["published_file"], canonical_bytes)
+    atomic_write_bytes(MANIFEST_FILE, manifest_bytes)
+    atomic_write_bytes(PUBLIC_DATA_DIR / "manifest.json", manifest_bytes)
+    print(f"[publish] wrote data/manifest.json (sha256 {sha8}, {manifest['item_count']} items)")
+    print(f"[publish] wrote public/data/{manifest['published_file']} + public/data/manifest.json")
+
+    # Verify the exact bytes and manifest names immediately. A manifest that
+    # points to a different payload makes cache-busting and health reporting
+    # actively misleading, so publication must not report success in that case.
+    if VERIFY_PUBLISHED_DATA.is_file():
+        proc = run_step([sys.executable, str(VERIFY_PUBLISHED_DATA)], "verify published data integrity")
+        if proc.returncode != 0:
+            print("[publish] ERROR: post-write data integrity verification failed", file=sys.stderr)
+            return 2
+    else:
+        print("[publish] WARNING: verify_published_data.py not found, skipping post-write verification", file=sys.stderr)
+
+    # --- f. backup rotation (invokes companion #1's rotator, never reimpl) -
+    if ROTATE_BACKUPS.is_file():
+        proc = run_step(
+            [sys.executable, str(ROTATE_BACKUPS),
+             "--file", str(CANONICAL_FILE),
+             "--dir", str(BACKUPS_DIR),
+             "--keep-daily", "7",
+             "--keep-weekly", "8"],
+            "rotate backups",
+        )
+        rotation_result = "PASSED" if proc.returncode == 0 else f"FAILED (exit {proc.returncode})"
+        rotation_failed = proc.returncode != 0
+    else:
+        rotation_result = "SKIPPED — scripts/rotate_backups.py not found (companion #1 owns it)"
+        rotation_failed = False
+        print("[publish] WARNING: backup rotation skipped — scripts/rotate_backups.py not present yet")
+
+    # --- prune snapshots: keep last 7 opportunities.*.json files not referenced by current manifest ---
+    try:
+        manifest_ref = manifest.get("published_file", "") if 'manifest' in locals() else ""
+        keep_names = set()
+        if manifest_ref:
+            keep_names.add(manifest_ref)
+        # Also keep public/data/manifest.json and any other files manifest might reference
+        # Keep last 7 by mtime
+        candidates = []
+        if PUBLIC_DATA_DIR.exists():
+            for p in PUBLIC_DATA_DIR.glob("opportunities.*.json"):
+                try:
+                    candidates.append((p.stat().st_mtime, p.name))
+                except Exception:
+                    continue
+        candidates.sort(reverse=True)
+        # Keep up to 7 total, but always keep referenced
+        for _, name in candidates[:7]:
+            keep_names.add(name)
+        # Delete older ones not referenced
+        for p in PUBLIC_DATA_DIR.glob("opportunities.*.json"):
+            if p.name not in keep_names:
+                try:
+                    p.unlink()
+                    print(f"[publish] pruned old snapshot: {p.name}")
+                except Exception as e:
+                    print(f"[publish] failed to prune {p.name}: {e}")
+    except Exception as e:
+        print(f"[publish] snapshot pruning skipped due to error: {e}")
+
     seeds_result = "disabled — src/ is frozen; deployed app uses app/"
 
     # --- e. publish report (§11.2 / /api/report/latest) -------------------
