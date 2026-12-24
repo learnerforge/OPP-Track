@@ -15,9 +15,11 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT_ROOT))
 from scripts.published_snapshot import resolve_published_snapshot
 STORAGE_FILE = PROJECT_ROOT / "src" / "lib" / "storage.ts"
 
