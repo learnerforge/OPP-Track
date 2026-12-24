@@ -27,10 +27,10 @@ export interface Dataset {
 let datasetCache: Dataset | null = null;
 
 function assertManifestMatchesDataset(items: OpportunityRecord[], sha256: string): void {
-  const file = path.join(process.cwd(), 'data', 'manifest.json');
+  const manifestPath = path.join(process.cwd(), 'data', 'manifest.json');
   let raw: Buffer;
   try {
-    raw = readFileSync(file);
+    raw = readFileSync(manifestPath);
   } catch (err) {
     if ((err as NodeJS.ErrnoException)?.code === 'ENOENT') return;
     throw new DatasetError();
@@ -46,17 +46,57 @@ function assertManifestMatchesDataset(items: OpportunityRecord[], sha256: string
     throw new DatasetError();
   }
 
-  const manifest = parsed as { sha256?: unknown; item_count?: unknown };
+  const manifest = parsed as {
+    sha256?: unknown;
+    item_count?: unknown;
+    published_file?: unknown;
+  };
   if (
     typeof manifest.sha256 !== 'string' ||
     typeof manifest.item_count !== 'number' ||
+    typeof manifest.published_file !== 'string' ||
+    !manifest.published_file ||
+    path.basename(manifest.published_file) !== manifest.published_file ||
     manifest.sha256 !== sha256 ||
     manifest.item_count !== items.length
   ) {
     throw new DatasetError();
   }
-}
 
+  // The API must serve only a version that the public static app can also
+  // resolve. The private manifest alone is not a completed publication: the
+  // public manifest pointer is deliberately written last by publish_dataset.py.
+  const publicDir = path.join(process.cwd(), 'public', 'data');
+  let publicRaw: Buffer;
+  try {
+    publicRaw = readFileSync(path.join(publicDir, 'manifest.json'));
+    statSync(path.join(publicDir, manifest.published_file));
+  } catch {
+    throw new DatasetError();
+  }
+
+  let publicParsed: unknown;
+  try {
+    publicParsed = JSON.parse(publicRaw.toString('utf8'));
+  } catch {
+    throw new DatasetError();
+  }
+  if (!publicParsed || typeof publicParsed !== 'object' || Array.isArray(publicParsed)) {
+    throw new DatasetError();
+  }
+  const publicManifest = publicParsed as {
+    sha256?: unknown;
+    item_count?: unknown;
+    published_file?: unknown;
+  };
+  if (
+    publicManifest.sha256 !== manifest.sha256 ||
+    publicManifest.item_count !== manifest.item_count ||
+    publicManifest.published_file !== manifest.published_file
+  ) {
+    throw new DatasetError();
+  }
+}
 
 export function loadDataset(): Dataset {
   if (datasetCache) return datasetCache;
