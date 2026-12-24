@@ -69,3 +69,14 @@ test/build commands were rerun with approved local execution and passed.
 - Failed: published-data integrity and Python sanity gate; canonical/manifest checksum mismatch and source-level candidate deltas remain.
 - Added `ScrapeEmptyVerified`, requiring evidence, parser version, a successful HTTP status and at least one page checked. Both scraper runners persist this evidence; the sanity gate treats verified-empty as a completed scan rather than an unavailable source.
 - No adapter currently emits verified-empty; legacy empty lists remain `empty_unverified`.
+
+
+## 2026-12-24 — candidate-first pipeline and published-snapshot API verification
+
+- Workflow run #833, commit `77520bbd552b55c5b650870a073f357a6647ed46`: [GitHub Actions](https://github.com/learnerforge/OPP-Track/actions/runs/51588749243).
+- Passed: root/app/API TypeScript, root and app builds, Node test suite (**43 checks**), Node data validation, read-only catalogue audit, Python syntax compilation for all `scripts/` and `tests/`, Python unittest discovery (**76 tests**) and source-freeze check.
+- Failed: published-data integrity and Python sanity gate. Canonical data remains 3,869 records while the approved public snapshot remains 2,887 (+34%); 13 source-level deltas remain outside the configured ±50% threshold. No thresholds were weakened.
+- Candidate pipeline: scraper and enrichment writes now target `data/candidates/`; merge baseline must pass private/public manifest parity and checksum validation; candidate health is bound to the exact candidate SHA-256 and item count; promotion has a durable recovery journal and rollback tests.
+- API: handlers serve the verified immutable public snapshot referenced by `public/data/manifest.json`, not the mutable canonical candidate. Source-health data is suppressed if its checksum/count does not match the served generation.
+- Legacy direct-write utilities were disabled or redirected to the published snapshot. The full/quick scrape workflows remain guarded and were not executed against live sources.
+- npm audit still reports **9 vulnerabilities (1 moderate, 6 high, 2 critical)**; the audit step is non-blocking pending issue #8. Private Blob/admin authorization remains a release blocker under issue #7.
