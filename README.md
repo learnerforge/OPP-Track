@@ -11,7 +11,7 @@ The project is under active reliability work. The current committed public snaps
 - Canonical dataset: `data/scraped_opportunities.json`.
 - Last committed published catalogue: 2,887 records; its manifest is dated 2026-10-23.
 - The canonical dataset was audited at 3,869 records, but its manifest checksum does not match and the live regression gate rejects the current candidate.
-- Latest verification run #742 passed all typechecks, builds, Node tests (including 10 edit-storage regressions), Python tests (59), and catalogue validation/audit; publication integrity and the live data sanity gate still fail because the canonical dataset (3,869 records) does not match the approved published snapshot (2,887 records). See [engineering progress](docs/engineering/PROGRESS.md) for exact commit and evidence.
+- Latest verification run #772 passed all typechecks, builds, 37 Node checks, 72 Python tests, and catalogue validation/audit. Publication integrity and the live data sanity gate still fail because the canonical dataset (3,869 records) does not match the approved snapshot (2,887 records); npm audit also reports 9 vulnerabilities. See [engineering progress](docs/engineering/PROGRESS.md) for exact evidence.
 - Admin writes are disabled until server-side authentication and authorization are implemented.
 - PostgreSQL migration files are preparatory; the active runtime uses JSON snapshots.
 
