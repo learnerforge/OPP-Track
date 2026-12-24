@@ -44,6 +44,18 @@ class EnrichmentPathIsolationTests(unittest.TestCase):
             enriched = json.loads(candidate.read_text(encoding="utf-8"))
             self.assertEqual(enriched[0]["notes"], "verified detail")
 
+    def test_standalone_enrichment_refuses_approved_canonical_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            canonical = Path(directory) / "canonical.json"
+            canonical.write_text('[{"title":"approved catalogue"}]\\n', encoding="utf-8")
+            with patch.object(enrich, "APPROVED_DATA_FILE", canonical):
+                with self.assertRaisesRegex(ValueError, "Refusing to enrich the approved canonical"):
+                    enrich.enrich_items(data_path=canonical)
+
+    def test_default_enrichment_target_is_candidate_directory(self):
+        self.assertEqual(enrich.DATA_FILE.parent.name, "candidates")
+        self.assertNotEqual(enrich.DATA_FILE, enrich.APPROVED_DATA_FILE)
+
     def test_missing_explicit_dataset_fails_without_falling_back_to_canonical(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
