@@ -3,7 +3,7 @@
 **Last audited:** 2026-12-24  
 **Branch:** `master` only  
 **Current phase:** Phase 1 — data pipeline integrity, with classification fixes in parallel  
-**Current implementation commit:** `6a356bfeecaf54130fa42377dc3ab51400e4befe` (candidate-first scraping, recoverable promotion, API publication integrity checks and regression coverage).
+**Current implementation commit:** `ddd96e5683300af3b3f7f3055d36c296a9ac750d` (candidate-only orchestration, recoverable promotion, public-snapshot API serving, source-health binding and legacy writer shutdown).
 
 ## 1. Active architecture
 
@@ -53,32 +53,34 @@ These changes are forward-ingestion safeguards. They do not rewrite the current 
 
 ## 3. Latest verified CI evidence
 
-The latest completed verification run is **#772** (run ID `51585489303`), on commit `6a356bfeecaf54130fa42377dc3ab51400e4befe`.
+The latest completed verification run is **#827** (run ID `51588387088`), on commit `ddd96e5683300af3b3f7f3055d36c296a9ac750d`.
 
 **Passed on this exact commit:**
 - Root, deployed-app and API TypeScript checks.
 - Root and deployed-app production builds.
-- Node migration suite: 23 checks.
-- API edit-storage suite: 10 checks.
-- API dataset-publication integrity suite: 4 checks, including a check against the actual checked-in published snapshot.
-- Python unittest discovery: **72 tests passed**.
+- Node tests: **43 checks** across migrations, edit-storage errors, dataset publication integrity and source-health parsing.
 - Node data validation and read-only catalogue quality audit.
+- Python syntax compilation for every file under `scripts/` and `tests/`.
+- Python unittest discovery: **75 tests passed**.
 - Source freeze check.
 
-**Engineering changes now verified:**
-- Scraping defaults to `data/candidates/scraped_opportunities.json` and a separate candidate health report. Direct writes to approved canonical files are refused.
-- Candidate runs merge against the checksum-verified immutable snapshot named by `data/manifest.json`, not the mutable canonical file.
-- `scripts/promote_candidate.py` validates both gates and promotes dataset + health with a durable recovery journal, backups and rollback.
-- Full and quick scrape workflows use candidate validation and promotion and remain guarded by `ENABLE_DATA_PIPELINE`.
-- API dataset reads now fail closed unless the canonical dataset matches both the private manifest and the public manifest pointer. A failed/partial publication therefore cannot make the API serve an unpublished catalogue.
-- Edit-store authentication/network/malformed-document failures surface as HTTP 503 instead of becoming an empty edit map.
-- The landing page accurately states that automated refresh is paused.
+**Engineering changes now covered by tests:**
+- Scraper and enrichment writes are candidate-only; direct canonical writes are refused by both `run_all.py` and standalone `enrich.py`.
+- Candidate runs merge against the verified immutable public snapshot referenced by the publication manifest.
+- Candidate health reports carry the exact candidate checksum and item count; promotion rejects a mismatched pair.
+- Candidate promotion has durable backups, a recovery journal, rollback on second-file failure and interrupted-run recovery.
+- Full and quick scrape workflows validate candidates, promote only after gates and remain guarded by `ENABLE_DATA_PIPELINE`.
+- The API serves the same verified immutable public snapshot as the static application, never the mutable canonical candidate. A broken public pointer or corrupt/missing asset returns HTTP 503.
+- Source-health data is shown only when its item count/checksum matches the published generation. The currently stale health report is suppressed rather than attached to the wrong catalogue.
+- Edit-store outages fail closed with HTTP 503 rather than being converted into empty overlays.
+- Legacy scripts that could bypass candidate gates or write frozen `src/` seed data are disabled or redirected to the verified published snapshot.
+- The landing page and operator docs accurately state that automated refresh is paused.
 
 **Still failed / release blockers:**
 1. Published-data integrity: canonical data has 3,869 records, while the approved manifest and public snapshot describe 2,887. Canonical SHA-256: `9b71ed53c553a52e22b759100794d3f6c25885b210229aed0a9d919a809c7a99`; manifest SHA-256: `34630a5447421e27e90c963b0d48c4e8157592814d19e323c9c0b80974450533`.
-2. Python sanity gate: total growth is +34%, outside the configured ±20% threshold, with 13 source-level deltas outside ±50%. Thresholds have not been weakened.
-3. npm audit: **9 vulnerabilities (1 moderate, 6 high, 2 critical)**. The audit step is `continue-on-error`; a successful build does not mean the dependency tree is clean. See issue #8.
-4. Edit storage still uses public Blob access and the admin write path is disabled. Private Blob migration and server-side admin authentication are tracked in issue #7.
+2. Python sanity gate: total growth is +34%, outside the configured ±20% threshold, with 13 source-level deltas outside ±50%. Limits have not been weakened.
+3. npm audit: **9 vulnerabilities (1 moderate, 6 high, 2 critical)**. The audit step is `continue-on-error`; a successful build does not mean dependencies are clean. See issue #8.
+4. Edit storage still uses public Blob access and admin writes are disabled. Private Blob migration and server-side authorization remain in issue #7.
 5. The full/quick live scrape-and-publish workflows have not been executed end-to-end; they remain guarded. No production URL or production smoke test has been verified.
 
 Issues #4, #5 and #6 were closed after regression tests passed. Open release work remains in #1, #7 and #8. Existing PR #3 was not merged; its stale branch remains separate from current `master`.
