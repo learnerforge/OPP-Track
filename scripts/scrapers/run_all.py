@@ -1,5 +1,5 @@
 """
-run_all.py — Orchestrator that runs all scrapers and outputs scraped_opportunities.json.
+run_all.py — Candidate-only scraper orchestrator; never writes approved canonical data.
 
 Pipeline:
     1. Scrape (existing 5 scrapers + multi-source if --multi)
