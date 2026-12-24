@@ -109,38 +109,85 @@ def generate_seed_entry(item: dict, seed_id: int) -> str:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Merge scraped data into SEED_DATA")
+    parser = argparse.ArgumentParser(description="Generate reviewed seed entries from published opportunities")
     parser.add_argument("--auto", action="store_true", help="Deprecated: automatic writes to frozen src/ are disabled")
     parser.add_argument("--preview", action="store_true", help="Preview only")
     parser.add_argument("--scraped", type=str, default=None, help="Explicit JSON input; defaults to the verified published snapshot")
     parser.add_argument("--output", type=str, default=str(OUTPUT_FILE))
     args = parser.parse_args()
-        # Save to JSON for manual review
-        with open(output_path, "w", encoding="utf-8") as f:
-            json.dump(new_items, f, indent=2, ensure_ascii=False)
-        print(f"\nSaved {len(new_items)} new items to {output_path}")
 
-        # Also save the TypeScript entries
-        ts_path = output_path.with_suffix(".ts")
-        with open(ts_path, "w", encoding="utf-8") as f:
-            f.write("// Auto-generated SEED_DATA entries from scrapers\n")
-            f.write("// Review these entries before adding to storage.ts\n\n")
-            f.write("export const NEW_SEED_ENTRIES = [\n")
-            for entry in entries:
-                f.write(entry + "\n")
-            f.write("];\n")
-        print(f"Saved TypeScript entries to {ts_path}")
+    if args.auto:
+        parser.error("--auto is disabled because src/ is frozen and is not the deployed application.")
 
-    # Summary by source
+    scraped_path = (
+        Path(args.scraped).resolve()
+        if args.scraped
+        else resolve_published_snapshot(PROJECT_ROOT)
+    )
+    output_path = Path(args.output)
+
+    if not scraped_path.is_file():
+        parser.error(f"Input dataset does not exist: {scraped_path}")
+
+    with scraped_path.open("r", encoding="utf-8") as handle:
+        scraped_data = json.load(handle)
+    if not isinstance(scraped_data, list):
+        parser.error("Input dataset must be a JSON array.")
+
+    print(f"Loaded {len(scraped_data)} published items from {scraped_path}")
+
+    existing_titles = extract_existing_titles(STORAGE_FILE)
+    existing_links = extract_existing_links(STORAGE_FILE)
+    next_id = get_next_seed_id(STORAGE_FILE)
+    print(f"Existing seeds: {len(existing_titles)} titles, {len(existing_links)} links")
+    print(f"Next seed ID: {next_id}")
+
+    new_items = []
+    skipped = 0
+    for item in scraped_data:
+        title_lower = item.get("title", "").lower().strip()
+        link = item.get("link", "")
+        if not title_lower or title_lower in existing_titles or (link and link in existing_links):
+            skipped += 1
+            continue
+        new_items.append(item)
+
+    print(f"New items: {len(new_items)} (skipped {skipped} duplicates)")
+    if args.preview:
+        print("\n--- Preview ---")
+        for item in new_items:
+            print(f"  {item['title']} | {item['type']} | {item.get('deadline', 'N/A')}")
+        return
+
+    entries = [
+        generate_seed_entry(item, next_id + index)
+        for index, item in enumerate(new_items)
+    ]
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with output_path.open("w", encoding="utf-8", newline="\n") as handle:
+        json.dump(new_items, handle, indent=2, ensure_ascii=False)
+        handle.write("\n")
+
+    ts_path = output_path.with_suffix(".ts")
+    with ts_path.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write("// Auto-generated SEED_DATA entries from the verified published snapshot\n")
+        handle.write("// Review before adding to the deployed app; src/ is frozen.\n\n")
+        handle.write("export const NEW_SEED_ENTRIES = [\n")
+        for entry in entries:
+            handle.write(entry + "\n")
+        handle.write("];\n")
+
+    print(f"Saved {len(new_items)} reviewed candidates to {output_path}")
+    print(f"Saved TypeScript preview to {ts_path}")
+
     by_source: dict[str, int] = {}
     for item in new_items:
-        src = item["source"]
-        by_source[src] = by_source.get(src, 0) + 1
-
+        source = item.get("source", "Unknown")
+        by_source[source] = by_source.get(source, 0) + 1
     if by_source:
         print("\nBy source:")
-        for src, count in sorted(by_source.items()):
-            print(f"  {src}: {count}")
+        for source, count in sorted(by_source.items()):
+            print(f"  {source}: {count}")
 
 
 if __name__ == "__main__":
