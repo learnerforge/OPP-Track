@@ -30,6 +30,8 @@ The opportunities endpoint currently supports text query, type, source, tag, rol
 
 API handlers load the same immutable public snapshot as the static application, using `public/data/manifest.json` and its `published_file` pointer. They verify the asset checksum and item count before serving it. The mutable `data/scraped_opportunities.json` file is a publisher input, never the API serving source. During candidate promotion or an incomplete publish, API routes continue serving the last published snapshot; an invalid public pointer or corrupt/missing asset returns HTTP 503.
 
+`/api/sources` parses the current object-based health report (`sources`, `total_items`, and `dataset_sha256`) and retains compatibility with legacy array reports. A current-format health report is hidden when its item count or dataset checksum does not match the published snapshot, preventing a candidate's health data from being displayed beside an older public catalogue.
+
 ## Security
 
 - Public read endpoints do not authorize administrative writes.
