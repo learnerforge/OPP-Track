@@ -227,3 +227,33 @@ def write_locations_file(resolved: dict[str, dict]) -> Path:
         json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     return LOCATIONS_FILE
+
+def main() -> int:
+    """Refresh coordinates for the currently approved canonical dataset."""
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(message)s",
+        datefmt="%H:%M:%S",
+    )
+    dataset_path = REPO_ROOT / "data" / "scraped_opportunities.json"
+    try:
+        items = json.loads(dataset_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        logger.error("Cannot read approved dataset for geocoding: %s", exc)
+        return 2
+    if not isinstance(items, list):
+        logger.error("Approved dataset must be a JSON array.")
+        return 2
+
+    cache = load_cache()
+    resolved = geocode_dataset(items, cache)
+    save_cache(cache)
+    output = write_locations_file(resolved)
+    logger.info("Wrote %d resolved locations to %s", len(resolved), output)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+
