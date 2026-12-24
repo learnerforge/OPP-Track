@@ -80,17 +80,20 @@ jobs:
       # on stale data. --detailed already does post-scrape enrichment, and
       # validation re-runs below as the blocking npm gate.
       - name: "Scrape (full pass: multi + detailed)"
-        run: python scripts/scrapers/run_all.py --multi --detailed
+        run: python scripts/scrapers/run_all.py --multi --detailed --output data/candidates/scraped_opportunities.json --health-output data/candidates/scraper_health.json
 
       - name: Install npm dependencies
         run: npm ci
 
       - name: Node data validation (publish gate)
-        run: npm run validate
+        run: node scripts/validate-data.mjs data/candidates/scraped_opportunities.json
 
       # FAIL here = stop, nothing is published (§11.6 guarded sequence).
       - name: Sanity / regression gate (E2)
-        run: python scripts/sanity_gate.py --current data/scraped_opportunities.json --previous data/manifest.json
+        run: python scripts/sanity_gate.py --current data/candidates/scraped_opportunities.json --previous data/manifest.json --health data/candidates/scraper_health.json
+
+      - name: Promote approved candidate
+        run: python scripts/promote_candidate.py --candidate data/candidates/scraped_opportunities.json --health data/candidates/scraper_health.json
 
       # manifest + sha256, public/data copy, seed regeneration (Exception A
       # write to src/lib/storage.ts), backup rotation, publish report.
@@ -164,6 +167,7 @@ jobs:
         with:
           name: dataset-${{ github.run_number }}
           path: |
+            data/candidates/
             data/scraped_opportunities.json
             data/reports/
           retention-days: 90
