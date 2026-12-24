@@ -101,7 +101,7 @@ def recover_interrupted_promotion(
         return False
 
     journal = json.loads(journal_path.read_text(encoding="utf-8"))
-    backup_dir = (ROOT / journal["backup_dir"]).resolve()
+    backup_dir = (Path(backup_root).resolve() / journal["backup_dir"]).resolve()
     if not backup_dir.is_relative_to(Path(backup_root).resolve()):
         raise RuntimeError("Promotion journal points outside the approved backup directory")
 
@@ -166,7 +166,7 @@ def promote_pair(
         if health_existed:
             shutil.copy2(canonical_health, backup_dir / "health.json")
 
-        relative_backup = backup_dir.resolve().relative_to(ROOT.resolve())
+        relative_backup = backup_dir.resolve().relative_to(backup_root.resolve())
         _write_json_atomic(
             journal_path,
             {
