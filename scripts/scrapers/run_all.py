@@ -42,6 +42,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from scripts.published_snapshot import resolve_published_snapshot
 from scripts.scrapers.base import (
     ScrapeItem,
     ScrapeBlocked,
@@ -101,9 +102,6 @@ def check_scraper_dependencies() -> None:
             sys.exit(2)
         raise
     
-    from scripts.published_snapshot import resolve_published_snapshot
-
-
 def load_scrapers() -> dict[str, tuple[str, object]]:
     from scripts.scrapers.devfolio import scrape_devfolio
     from scripts.scrapers.devpost import scrape_devpost
@@ -200,7 +198,7 @@ def load_scrapers() -> dict[str, tuple[str, object]]:
     from scripts.scrapers.scholarshipowl import scrape_scholarshipowl
     from scripts.scrapers.reskilll import scrape_reskilll
     from scripts.scrapers.heapheaphurray import scrape_heapheaphurray
-    return     {
+    return {
         # Console.dev intentionally omitted: it publishes developer tools, not opportunity records.
         "devfolio": ("Devfolio", scrape_devfolio),
         "devpost": ("Devpost", scrape_devpost),
