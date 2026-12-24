@@ -1,13 +1,10 @@
 """
-regenerate_seeds.py — Regenerates the full SEED_DATA array in src/lib/storage.ts from
-the validated scraped data (data/scraped_opportunities.json).
-
-Unlike merge_seeds.py (incremental append), this replaces the entire seed set with the
-latest validated items so the storage always mirrors the freshest scrape.
+Legacy seed comparison utility. Reads the verified published snapshot and
+reports the seed delta. Writes to src/lib/storage.ts are permanently disabled
+because src/ is frozen and the deployed application lives under app/.
 
 Usage:
-    python scripts/regenerate_seeds.py              # regenerate + bump SEED_VERSION
-    python scripts/regenerate_seeds.py --dry-run    # print counts without writing
+    python scripts/regenerate_seeds.py --dry-run
 """
 
 from __future__ import annotations
