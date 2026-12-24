@@ -36,9 +36,9 @@ export default function Index() {
 
         <dl className="mt-16 grid gap-6 sm:grid-cols-3">
           {[
-            ["Scheduled engine", "Full scrape every 8 hours, published with a sha256 manifest."],
+            ["Refresh status", "Automated scraping is paused until data-quality and publication gates pass."],
             ["Read-only API", "Filtered reads, stats and CSV export — no write surface at all."],
-            ["Complete catalog", "Every item is shown; nothing is truncated or sampled."],
+            ["Published snapshot", "The site serves the last committed catalogue snapshot, not an unverified live scrape."],
           ].map(([title, body]) => (
             <div key={title} className="rounded-lg border border-rule bg-surface p-5">
               <dt className="font-display font-semibold text-ink">{title}</dt>
