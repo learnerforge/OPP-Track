@@ -1,9 +1,9 @@
 name: scrape-quick
 
-# fullstack.md §11.6 — MANUAL ONLY spot run (workflow_dispatch, no schedule).
-# Same guarded sequence as scrape-full.yml but a lighter scrape
-# (--multi --validate): 10-20 min, for investigating or recovering a single
-# source without a full pass.
+# Manual quick scrape. Kept behind the same safety interlock as the full pipeline
+# until candidate-first promotion and publication integrity are verified.
+# Do not enable by changing this workflow alone; set ENABLE_DATA_PIPELINE only
+# after the release gates and candidate-promotion tests pass.
 
 on:
   workflow_dispatch:
@@ -22,6 +22,7 @@ env:
 
 jobs:
   scrape:
+    if: ${{ vars.ENABLE_DATA_PIPELINE == 'true' }}
     name: quick scrape and publish
     runs-on: ubuntu-latest
     timeout-minutes: 30
