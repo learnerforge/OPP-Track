@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -197,6 +198,19 @@ def promote_pair(
         raise
 
 
+def validate_candidate_pair(candidate_data: object, health_data: object) -> str:
+    """Require the health report to describe the exact candidate being promoted."""
+    if not isinstance(candidate_data, list) or not isinstance(health_data, dict):
+        raise ValueError("Candidate must be an array and health report must be an object.")
+    canonical = json.dumps(candidate_data, ensure_ascii=False, separators=(",", ":")) + "\n"
+    expected_sha = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    if health_data.get("dataset_sha256") != expected_sha:
+        raise ValueError("Candidate health report checksum does not match candidate dataset.")
+    if health_data.get("total_items") != len(candidate_data):
+        raise ValueError("Candidate health report item count does not match candidate dataset.")
+    return expected_sha
+
+
 def _inside_repo(path: Path) -> bool:
     return path.resolve().is_relative_to(ROOT.resolve())
 
@@ -221,8 +235,7 @@ def main() -> int:
 
         candidate_data = json.loads(candidate.read_text(encoding="utf-8"))
         health_data = json.loads(health.read_text(encoding="utf-8"))
-        if not isinstance(candidate_data, list) or not isinstance(health_data, dict):
-            parser.error("candidate must be a JSON array and health report must be an object")
+        validate_candidate_pair(candidate_data, health_data)
 
         subprocess.run(
             ["node", "scripts/validate-data.mjs", str(candidate.relative_to(ROOT))],
