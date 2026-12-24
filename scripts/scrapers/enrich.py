@@ -585,9 +585,9 @@ def enrich_items(
             suffix=".tmp",
         )
         try:
-            with os.fdopen(fd, "w", encoding="utf-8", newline="\\n") as f:
+            with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
                 json.dump(items, f, indent=2, ensure_ascii=False)
-                f.write("\\n")
+                f.write("\n")
                 f.flush()
                 os.fsync(f.fileno())
             os.replace(temporary_name, target_file)
