@@ -948,14 +948,15 @@ def main():
         logging.info(f"  {t}: {count}")
 
     # ── Candidate source-health report ─────────────────────────────
+    saved_candidate = json.loads(output_path.read_text(encoding="utf-8"))
     candidate_canonical = json.dumps(
-        output_data, ensure_ascii=False, separators=(",", ":")
+        saved_candidate, ensure_ascii=False, separators=(",", ":")
     ) + "\n"
     candidate_sha256 = hashlib.sha256(candidate_canonical.encode("utf-8")).hexdigest()
     health = {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "dataset_sha256": candidate_sha256,
-        "total_items": len(valid_items),
+        "total_items": len(saved_candidate),
         "sources": {
             name: {
                 "status": st["status"],
