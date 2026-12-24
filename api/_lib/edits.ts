@@ -79,42 +79,68 @@ export function invalidateEditsCache(): void {
   cache = null;
 }
 
+/** Parse and validate the persisted document before it can affect API results. */
+export function parseEditDocument(value: unknown): EditDocument {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new EditsError('Edit storage returned an invalid document.', 'edits_invalid_document');
+  }
+  const parsed = value as Partial<EditDocument>;
+  if (
+    parsed.edits !== undefined &&
+    (!parsed.edits || typeof parsed.edits !== 'object' || Array.isArray(parsed.edits))
+  ) {
+    throw new EditsError('Edit storage returned an invalid edits map.', 'edits_invalid_document');
+  }
+  return {
+    version: typeof parsed.version === 'number' ? parsed.version : 1,
+    updated_at: typeof parsed.updated_at === 'string' ? parsed.updated_at : '',
+    edits: (parsed.edits as Record<string, StoredEdit> | undefined) ?? {},
+  };
+}
+
 /**
- * Read the shared edit document.
- *
- * Never throws for a *missing* blob — that is the normal first-run state and
- * yields an empty document. A genuine transport/auth failure also degrades to
- * empty so that a Blob outage cannot take the catalog read path down with it.
+ * Read through an injected storage function. A missing document is a normal
+ * first-run state; every other failure is surfaced as EditsError, never as an
+ * apparently successful empty overlay.
  */
+export async function loadEditsFromReader(
+  read: () => Promise<unknown | null>,
+): Promise<EditDocument> {
+  if (cache && Date.now() - cache.at < CACHE_MS) return cache.doc;
+  try {
+    const raw = await read();
+    const doc = raw === null ? EMPTY : parseEditDocument(raw);
+    cache = { doc, at: Date.now() };
+    return doc;
+  } catch (err) {
+    if (err instanceof EditsError) throw err;
+    throw new EditsError(
+      `Could not read existing edits: ${String((err as Error)?.message ?? err)}`,
+    );
+  }
+}
+
+/** Read the shared edit document. Only an absent blob maps to an empty store. */
 export async function loadEdits(): Promise<EditDocument> {
   if (cache && Date.now() - cache.at < CACHE_MS) return cache.doc;
   if (!blobConfigured()) return EMPTY;
 
-  try {
+  return loadEditsFromReader(async () => {
     const { list } = await import('@vercel/blob');
     const { blobs } = await list({ prefix: EDITS_BLOB_PATH, limit: 1 });
     const match = blobs.find((b) => b.pathname === EDITS_BLOB_PATH);
-    if (!match) {
-      cache = { doc: EMPTY, at: Date.now() };
-      return EMPTY;
-    }
+    if (!match) return null;
+
     const res = await fetch(match.url, { cache: 'no-store' });
-    if (!res.ok) throw new EditsError(`blob fetch failed (${res.status})`);
-    const parsed = (await res.json()) as Partial<EditDocument>;
-    const doc: EditDocument = {
-      version: typeof parsed.version === 'number' ? parsed.version : 1,
-      updated_at: typeof parsed.updated_at === 'string' ? parsed.updated_at : '',
-      edits:
-        parsed.edits && typeof parsed.edits === 'object'
-          ? (parsed.edits as Record<string, StoredEdit>)
-          : {},
-    };
-    cache = { doc, at: Date.now() };
-    return doc;
-  } catch {
-    // Degrade rather than fail the read path.
-    return EMPTY;
-  }
+    if (!res.ok) {
+      throw new EditsError(`Edit storage read failed (HTTP ${res.status}).`);
+    }
+    try {
+      return await res.json();
+    } catch {
+      throw new EditsError('Edit storage returned malformed JSON.', 'edits_invalid_document');
+    }
+  });
 }
 
 /**
