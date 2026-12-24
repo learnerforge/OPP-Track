@@ -25,7 +25,7 @@ export default function handler(req: ApiRequest, res: ApiResponse): unknown {
     let health: ReturnType<typeof parseSourceHealth> = null;
     try {
       const raw = readFileSync(path.join(process.cwd(), 'data', 'scraper_health.json'));
-      health = parseSourceHealth(JSON.parse(raw.toString('utf8')));
+      health = parseSourceHealth(JSON.parse(raw.toString('utf8')), ds.items.length);
     } catch {
       // health file absent or unreadable — degrade to null
     }
