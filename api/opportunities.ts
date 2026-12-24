@@ -1,5 +1,5 @@
 import { loadDataset, DatasetError } from './_lib/loadDataset.js';
-import { applyEdits, loadEdits } from './_lib/edits.js';
+import { applyEdits, EditsError, loadEdits } from './_lib/edits.js';
 import { CACHE, datasetUnavailable, fail, json, requireGet } from './_lib/respond.js';
 import type { ApiRequest, ApiResponse } from './_lib/types.js';
 import { ParamError, filterItems, parseListParams, sortItems } from './_lib/validate.js';
@@ -34,6 +34,10 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     }
     if (err instanceof DatasetError) {
       datasetUnavailable(res);
+      return;
+    }
+    if (err instanceof EditsError) {
+      fail(res, 503, err.code, 'Opportunity edits are temporarily unavailable.');
       return;
     }
     fail(res, 500, 'internal_error', 'Unexpected error.');
