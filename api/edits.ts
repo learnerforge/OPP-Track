@@ -1,4 +1,4 @@
-import { loadEdits } from './_lib/edits.js';
+import { EditsError, loadEdits } from './_lib/edits.js';
 import { CACHE, fail, json } from './_lib/respond.js';
 import type { ApiRequest, ApiResponse } from './_lib/types.js';
 
@@ -22,8 +22,12 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
         { edits: doc.edits, updated_at: doc.updated_at, configured: false },
         { cache: CACHE.health },
       );
-    } catch {
-      json(res, 200, { edits: {}, updated_at: '', configured: false }, { cache: CACHE.health });
+    } catch (err) {
+      if (err instanceof EditsError) {
+        fail(res, 503, err.code, 'Shared edit data is temporarily unavailable.');
+      } else {
+        fail(res, 500, 'internal_error', 'Unexpected error.');
+      }
     }
     return;
   }
