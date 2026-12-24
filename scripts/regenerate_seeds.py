@@ -107,10 +107,6 @@ def main() -> None:
         "Use app/ and review seed candidates separately."
     )
 
-    content = content.replace(existing_block_match.group(0), new_block)
-    content = VERSION_RE.sub(f"export const SEED_VERSION = {new_version};", content, count=1)
-    STORAGE_FILE.write_text(content, encoding="utf-8")
-    print(f"Wrote {STORAGE_FILE}")
 
 
 if __name__ == "__main__":
