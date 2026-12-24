@@ -4,16 +4,15 @@ import path from 'node:path';
 import type { OpportunityRecord } from './types.js';
 
 /**
- * Dataset access. Reads `data/scraped_opportunities.json` once per cold start
- * and caches in module scope. Also exposes `loadManifest()` reading
- * `data/manifest.json` (written by the publish pipeline, companion E3);
- * when absent it degrades by deriving sha256 + count from the canonical file.
- * Paths resolve from `process.cwd()` (repo root on Vercel).
+ * API reads the same immutable public snapshot as the static application.
+ * The mutable canonical file is a publisher input, not a serving source. This
+ * keeps API and static pages on one generation while a candidate is promoted
+ * or a publication is incomplete.
  */
 
 export class DatasetError extends Error {
   constructor() {
-    super('dataset unavailable');
+    super('published dataset unavailable');
     this.name = 'DatasetError';
   }
 }
@@ -24,21 +23,36 @@ export interface Dataset {
   mtime: Date;
 }
 
-let datasetCache: Dataset | null = null;
+export interface Manifest {
+  sha256: string;
+  sha8: string;
+  published_sha8: string;
+  item_count: number;
+  generated_at: string;
+  origin: 'manifest';
+}
 
-function assertManifestMatchesDataset(items: OpportunityRecord[], sha256: string): void {
-  const manifestPath = path.join(process.cwd(), 'data', 'manifest.json');
-  let raw: Buffer;
+interface Publication {
+  dataset: Dataset;
+  manifest: Manifest;
+}
+
+let publicationCache: Publication | null = null;
+
+function loadPublication(): Publication {
+  if (publicationCache) return publicationCache;
+
+  const publicDir = path.join(process.cwd(), 'public', 'data');
+  let manifestRaw: Buffer;
   try {
-    raw = readFileSync(manifestPath);
-  } catch (err) {
-    if ((err as NodeJS.ErrnoException)?.code === 'ENOENT') return;
+    manifestRaw = readFileSync(path.join(publicDir, 'manifest.json'));
+  } catch {
     throw new DatasetError();
   }
 
   let parsed: unknown;
   try {
-    parsed = JSON.parse(raw.toString('utf8'));
+    parsed = JSON.parse(manifestRaw.toString('utf8'));
   } catch {
     throw new DatasetError();
   }
@@ -46,138 +60,78 @@ function assertManifestMatchesDataset(items: OpportunityRecord[], sha256: string
     throw new DatasetError();
   }
 
-  const manifest = parsed as {
+  const rawManifest = parsed as {
     sha256?: unknown;
+    sha8?: unknown;
+    published_sha8?: unknown;
     item_count?: unknown;
+    generated_at?: unknown;
     published_file?: unknown;
   };
   if (
-    typeof manifest.sha256 !== 'string' ||
-    typeof manifest.item_count !== 'number' ||
-    typeof manifest.published_file !== 'string' ||
-    !manifest.published_file ||
-    path.basename(manifest.published_file) !== manifest.published_file ||
-    manifest.sha256 !== sha256 ||
-    manifest.item_count !== items.length
+    typeof rawManifest.sha256 !== 'string' ||
+    !/^[a-f0-9]{64}$/i.test(rawManifest.sha256) ||
+    typeof rawManifest.item_count !== 'number' ||
+    !Number.isInteger(rawManifest.item_count) ||
+    rawManifest.item_count < 0 ||
+    typeof rawManifest.published_file !== 'string' ||
+    !rawManifest.published_file ||
+    path.basename(rawManifest.published_file) !== rawManifest.published_file
   ) {
     throw new DatasetError();
   }
 
-  // The API must serve only a version that the public static app can also
-  // resolve. The private manifest alone is not a completed publication: the
-  // public manifest pointer is deliberately written last by publish_dataset.py.
-  const publicDir = path.join(process.cwd(), 'public', 'data');
-  let publicRaw: Buffer;
-  try {
-    publicRaw = readFileSync(path.join(publicDir, 'manifest.json'));
-    statSync(path.join(publicDir, manifest.published_file));
-  } catch {
-    throw new DatasetError();
-  }
-
-  let publicParsed: unknown;
-  try {
-    publicParsed = JSON.parse(publicRaw.toString('utf8'));
-  } catch {
-    throw new DatasetError();
-  }
-  if (!publicParsed || typeof publicParsed !== 'object' || Array.isArray(publicParsed)) {
-    throw new DatasetError();
-  }
-  const publicManifest = publicParsed as {
-    sha256?: unknown;
-    item_count?: unknown;
-    published_file?: unknown;
-  };
-  if (
-    publicManifest.sha256 !== manifest.sha256 ||
-    publicManifest.item_count !== manifest.item_count ||
-    publicManifest.published_file !== manifest.published_file
-  ) {
-    throw new DatasetError();
-  }
-}
-
-export function loadDataset(): Dataset {
-  if (datasetCache) return datasetCache;
-  const file = path.join(process.cwd(), 'data', 'scraped_opportunities.json');
-  let raw: Buffer;
+  const assetPath = path.join(publicDir, rawManifest.published_file);
+  let assetRaw: Buffer;
   let mtime: Date;
   try {
-    raw = readFileSync(file);
-    mtime = statSync(file).mtime;
+    assetRaw = readFileSync(assetPath);
+    mtime = statSync(assetPath).mtime;
   } catch {
     throw new DatasetError();
   }
+
   let items: unknown;
   try {
-    items = JSON.parse(raw.toString('utf8'));
+    items = JSON.parse(assetRaw.toString('utf8'));
   } catch {
     throw new DatasetError();
   }
   if (!Array.isArray(items)) throw new DatasetError();
-  // Hash the canonical form (compact separators + trailing LF), matching
-  // scripts/publish_dataset.py and scripts/verify_published_data.py. Hashing
-  // raw bytes would report a false mismatch on CRLF checkouts.
+
+  // Match publish_dataset.py: hash compact JSON with a trailing LF.
   const canonical = JSON.stringify(items) + '\n';
   const sha256 = createHash('sha256').update(canonical, 'utf8').digest('hex');
-  assertManifestMatchesDataset(items as OpportunityRecord[], sha256);
-  datasetCache = {
-    items: items as OpportunityRecord[],
+  if (sha256 !== rawManifest.sha256 || items.length !== rawManifest.item_count) {
+    throw new DatasetError();
+  }
+
+  const manifest: Manifest = {
     sha256,
-    mtime,
+    sha8: typeof rawManifest.sha8 === 'string' ? rawManifest.sha8 : sha256.slice(0, 8),
+    published_sha8:
+      typeof rawManifest.published_sha8 === 'string' && rawManifest.published_sha8
+        ? rawManifest.published_sha8
+        : sha256.slice(0, 8),
+    item_count: items.length,
+    generated_at:
+      typeof rawManifest.generated_at === 'string' && rawManifest.generated_at
+        ? rawManifest.generated_at
+        : mtime.toISOString(),
+    origin: 'manifest',
   };
-  return datasetCache;
+
+  publicationCache = {
+    dataset: { items: items as OpportunityRecord[], sha256, mtime },
+    manifest,
+  };
+  return publicationCache;
 }
 
-export interface Manifest {
-  sha256: string;
-  sha8: string;
-  /** The sha8 the manifest says was published (`published_sha8`), else sha256[:8]. */
-  published_sha8: string;
-  item_count: number;
-  generated_at: string;
-  /** 'manifest' when data/manifest.json existed, 'derived' when recomputed on the fly. */
-  origin: 'manifest' | 'derived';
+export function loadDataset(): Dataset {
+  return loadPublication().dataset;
 }
-
-let manifestCache: Manifest | null = null;
 
 export function loadManifest(): Manifest {
-  if (manifestCache) return manifestCache;
-  const ds = loadDataset();
-  const derived: Manifest = {
-    sha256: ds.sha256,
-    sha8: ds.sha256.slice(0, 8),
-    published_sha8: ds.sha256.slice(0, 8),
-    item_count: ds.items.length,
-    generated_at: ds.mtime.toISOString(),
-    origin: 'derived',
-  };
-  try {
-    const file = path.join(process.cwd(), 'data', 'manifest.json');
-    const raw = readFileSync(file);
-    const stat = statSync(file);
-    const parsed = JSON.parse(raw.toString('utf8')) as Partial<Manifest>;
-    if (typeof parsed.sha256 === 'string' && typeof parsed.item_count === 'number') {
-      manifestCache = {
-        sha256: parsed.sha256,
-        sha8: parsed.sha256.slice(0, 8),
-        published_sha8:
-          typeof parsed.published_sha8 === 'string' && parsed.published_sha8
-            ? parsed.published_sha8
-            : parsed.sha256.slice(0, 8),
-        item_count: parsed.item_count,
-        generated_at:
-          typeof parsed.generated_at === 'string' && parsed.generated_at
-            ? parsed.generated_at
-            : stat.mtime.toISOString(),
-        origin: 'manifest',
-      };
-    }
-  } catch {
-    // degrade to derived
-  }
-  manifestCache ??= derived;
-  return manifestCache;
+  return loadPublication().manifest;
 }
