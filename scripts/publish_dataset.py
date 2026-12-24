@@ -8,8 +8,8 @@ data/reports/publish-*.md and public/data/* (§14.3).
 Usage:
     python scripts/publish_dataset.py                 # full guarded publish
     python scripts/publish_dataset.py --with-seeds    # rejected: legacy src/ writes are disabled
-    python scripts/publish_dataset.py --skip-validator  # bypass node validator
-    python scripts/publish_dataset.py --skip-gate        # bypass sanity gate
+    # --skip-validator and --skip-gate are local diagnostic escapes only;
+    # never use them in a release workflow.
 
 Exit codes:
     0  published, OR no changes (idempotent skip)
