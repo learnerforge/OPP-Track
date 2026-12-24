@@ -74,7 +74,7 @@ The approved canonical dataset is read-only to scraper and enrichment commands. 
 
    Nominatim failures are non-fatal to catalogue publication. The full workflow treats this derived sidecar as non-blocking.
 
-10. Verify the data/public manifest pair and inspect the generated report and workflow run. API routes fail closed while the canonical dataset and public pointer disagree.
+10. Verify the private/public manifest pair and inspect the generated report and workflow run. API routes continue serving the last valid immutable public snapshot; they return HTTP 503 only when the public manifest pointer or its asset is invalid.
 
 ## Safe supporting commands
 
