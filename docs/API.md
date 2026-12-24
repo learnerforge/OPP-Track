@@ -12,12 +12,12 @@
 | `/api/manifest` | GET | Published manifest or derived metadata fallback |
 | `/api/opportunities` | GET | Filtered, sorted and paginated catalogue |
 | `/api/opportunities/:id` | GET | One opportunity by stable record ID |
-| `/api/sources` | GET | Source counts and available scraper health |
+| `/api/sources` | GET | Source counts and source-health status parsed from the current report format (legacy arrays remain supported) |
 | `/api/stats` | GET | Type/source histograms and deadline statistics |
 | `/api/export` | GET | JSON, CSV or ICS export of a filtered result set |
 | `/api/report/latest` | GET | Most recent publication report |
 | `/api/og` | GET | Open Graph image/metadata endpoint |
-| `/api/edits` | GET, HEAD | Read previously stored edit overlays; response reports `configured: false` |
+| `/api/edits` | GET, HEAD | Read stored edit overlays; storage failures return HTTP 503 rather than an empty overlay |
 | `/api/edits` | POST | Disabled fail-closed until server-side authentication is implemented |
 
 Most catalogue endpoints are GET-only. Unsupported methods return 405 with an `Allow` header. Errors use a structured envelope with a machine-readable code. Exact query parameter validation and cache behavior are implemented in `api/_lib/validate.ts` and `api/_lib/respond.ts`.
@@ -28,12 +28,14 @@ The opportunities endpoint currently supports text query, type, source, tag, rol
 
 ## Data consistency
 
-API handlers currently load the canonical JSON dataset from `data/scraped_opportunities.json`. The static app uses the published manifest and immutable snapshot path. The current manifest/canonical checksum mismatch is a release blocker; do not interpret a successful API typecheck as proof of snapshot parity or production correctness.
+API handlers load the canonical JSON dataset from `data/scraped_opportunities.json` only when its checksum and item count match `data/manifest.json`, the public manifest pointer matches that manifest, and the referenced immutable public asset exists. During an interrupted or incomplete publish, API catalogue routes fail closed with HTTP 503; the static app continues to use the last committed public snapshot. The current canonical/manifest mismatch is still a release blocker.
 
 ## Security
 
 - Public read endpoints do not authorize administrative writes.
-- `POST /api/edits` is deliberately unavailable until server-side authentication and authorization exist.
+- `POST /api/edits` is deliberately unavailable until private Blob storage, server-side authentication and authorization exist.
+- Edit-store read failures (401/403, 5xx, network or malformed JSON) return a typed HTTP 503 response; they are not converted to an empty edit map.
+- The current edit Blob write path still uses public access. Keep writes disabled until issue #7 is resolved.
 - Never place credentials in Vite environment variables, browser storage or client bundles.
 - Existing stored edit overlays may be readable; they do not imply write capability.
 
