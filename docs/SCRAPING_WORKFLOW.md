@@ -56,7 +56,7 @@ The approved canonical dataset is read-only to scraper and enrichment commands. 
      --health data/candidates/scraper_health.json
    ```
 
-   Promotion re-runs both gates. It uses a durable journal and backups to restore the prior dataset/health pair if a write fails or a later invocation discovers an interrupted promotion.
+   Promotion re-runs both gates and verifies that the candidate health report's `dataset_sha256` and `total_items` match the exact candidate file. It uses a durable journal and backups to restore the prior dataset/health pair if a write fails or a later invocation discovers an interrupted promotion.
 
 8. Publish:
 
