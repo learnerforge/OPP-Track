@@ -35,9 +35,14 @@ try {
   console.log('PASS - parses current object-based source health report');
 
   const checkedIn = JSON.parse(readFileSync(join(repoRoot, 'data', 'scraper_health.json'), 'utf8'));
-  const checkedInHealth = parseSourceHealth(checkedIn);
-  assert.ok(checkedInHealth && Object.keys(checkedInHealth).length > 0);
-  console.log('PASS - parses the repository's actual scraper health report');
+  const publishedManifest = JSON.parse(readFileSync(join(repoRoot, 'public', 'data', 'manifest.json'), 'utf8'));
+  const checkedInHealth = parseSourceHealth(checkedIn, publishedManifest.item_count);
+  if (typeof checkedIn.total_items === 'number' && checkedIn.total_items !== publishedManifest.item_count) {
+    assert.equal(checkedInHealth, null);
+  } else {
+    assert.ok(checkedInHealth && Object.keys(checkedInHealth).length > 0);
+  }
+  console.log('PASS - checked-in health is exposed only when it matches the published generation');
 
   const legacy = parseSourceHealth([
     { source: 'Coursera', status: 'ok', items: 4, time_s: 2 },
