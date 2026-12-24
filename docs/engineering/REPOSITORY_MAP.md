@@ -39,7 +39,7 @@ scripts/scrapers/run_all.py -> data/candidates/
 ## Architecture and data rules
 
 - The canonical dataset is not the public immutable snapshot; publication must verify exact content/checksum parity.
-- The active API refuses to serve unless the canonical dataset, private manifest and public manifest pointer agree; it must not serve a different generation from the static frontend dataset.
+- The active API reads and verifies the immutable public snapshot, matching the static frontend generation; it never serves an unapproved mutable canonical candidate.
 - Source adapters own extraction. Shared base/normalization code owns common field and identity rules. Publisher owns all manifest/snapshot writes.
 - Never edit generated data files manually; scraper and enrichment commands write candidates only.
 - Full and quick live scrape workflows are guarded by `ENABLE_DATA_PIPELINE` until release gates pass.
