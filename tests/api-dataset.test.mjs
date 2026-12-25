@@ -108,7 +108,30 @@ try {
   assert.equal(actual.items.length, checkedIn.loadManifest().item_count);
   console.log('PASS - API can load the checked-in published snapshot');
 
-  console.log('\n5 API publication-integrity checks passed.');
+  // A warm module instance must notice an atomic public-manifest pointer change.
+  const refreshedItems = [{
+    title: 'Newly published job',
+    type: 'Job',
+    source: 'Test',
+    link: 'https://example.com/new-job',
+    deadline: '',
+  }];
+  const refreshedCanonical = JSON.stringify(refreshedItems) + '\\n';
+  const refreshedSha = createHash('sha256').update(refreshedCanonical, 'utf8').digest('hex');
+  const refreshedFile = `opportunities.${refreshedSha.slice(0, 8)}.json`;
+  writeFileSync(join(publicDir, refreshedFile), JSON.stringify(refreshedItems, null, 2));
+  writeFileSync(join(publicDir, 'manifest.json'), JSON.stringify({
+    sha256: refreshedSha,
+    sha8: refreshedSha.slice(0, 8),
+    published_sha8: refreshedSha.slice(0, 8),
+    item_count: refreshedItems.length,
+    generated_at: '2026-12-25T00:00:00.000Z',
+    published_file: refreshedFile,
+  }));
+  assert.deepEqual(published.loadDataset().items, refreshedItems);
+  console.log('PASS - warm API module refreshes when the published manifest changes');
+
+  console.log('\n6 API publication-integrity checks passed.');
 } finally {
   process.chdir(originalCwd);
   rmSync(dir, { recursive: true, force: true });
