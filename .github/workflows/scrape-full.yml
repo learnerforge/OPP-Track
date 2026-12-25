@@ -183,7 +183,7 @@ jobs:
       # skipped until it is configured. HTTP failure fails the job (§11.6).
       - name: Post-publish health poll (prod)
         if: ${{ vars.PROD_URL != '' }}
-        run: curl -fsS --max-time 30 "${{ vars.PROD_URL }}/api/health"
+        run: curl -fsS --max-time 30 "${{ vars.PROD_URL }}/api/health" | node scripts/assert-health.mjs
 
       # Exactly ONE open issue ever: create it once, then comment on it.
       - name: Open or update the data-pipeline-alert issue
