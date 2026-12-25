@@ -20,7 +20,7 @@ try {
   });
   const { csvCell, toCsv, fold } = await import(pathToFileURL(outfile).href);
 
-  for (const marker of ['=', '+', '-', '@', '\\t=', '\\r@']) {
+  for (const marker of ['=', '+', '-', '@', '\t=', '\r@']) {
     assert.ok(csvCell(marker).startsWith("'"), `expected formula marker to be neutralized: ${JSON.stringify(marker)}`);
   }
   assert.equal(csvCell('Normal opportunity'), 'Normal opportunity');
@@ -44,7 +44,7 @@ try {
 
   const unicodeLine = `SUMMARY:${'తెలుగు😀'.repeat(20)}`;
   const folded = fold(unicodeLine);
-  const foldedLines = folded.split('\\r\\n');
+  const foldedLines = folded.split('\r\n');
   assert.ok(foldedLines.length > 1);
   assert.ok(foldedLines.every((line) => Buffer.byteLength(line, 'utf8') <= 75));
   assert.ok(foldedLines.slice(1).every((line) => line.startsWith(' ')));
@@ -52,7 +52,7 @@ try {
     foldedLines.map((line, index) => index === 0 ? line : line.slice(1)).join(''),
     unicodeLine,
   );
-  assert.ok(fold('A'.repeat(75)).split('\\r\\n').every((line) => Buffer.byteLength(line, 'utf8') <= 75));
+  assert.ok(fold('A'.repeat(75)).split('\r\n').every((line) => Buffer.byteLength(line, 'utf8') <= 75));
   console.log('PASS - ICS folding respects the 75-octet limit without splitting Unicode');
 } finally {
   rmSync(dir, { recursive: true, force: true });
