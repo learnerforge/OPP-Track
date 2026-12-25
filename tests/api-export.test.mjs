@@ -21,7 +21,8 @@ try {
   const { csvCell, toCsv, fold } = await import(pathToFileURL(outfile).href);
 
   for (const marker of ['=', '+', '-', '@', '\t=', '\r@']) {
-    assert.ok(csvCell(marker).startsWith("'"), `expected formula marker to be neutralized: ${JSON.stringify(marker)}`);
+    const cell = csvCell(marker);
+    assert.ok(cell.startsWith("'") || cell.startsWith("\"'"), `expected formula marker to be neutralized: ${JSON.stringify(marker)}`);
   }
   assert.equal(csvCell('Normal opportunity'), 'Normal opportunity');
   assert.equal(csvCell('A, "quoted" title'), '"A, ""quoted"" title"');
