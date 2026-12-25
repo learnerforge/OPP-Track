@@ -43,7 +43,12 @@ const CSV_COLUMNS: Array<{ key: string; get: (i: OpportunityRecord) => string }>
  */
 export function csvCell(value: string): string {
   const safe = /^[\u0000-\u0020]*[=+\-@]/.test(value) ? `'${value}` : value;
-  if (/[",\\r\\n]/.test(safe)) return `"${safe.replace(/"/g, '""')}"`;
+  if (
+    safe.includes(',') ||
+    safe.includes('"') ||
+    safe.includes(String.fromCharCode(13)) ||
+    safe.includes(String.fromCharCode(10))
+  ) return `"${safe.replace(/"/g, '""')}"`;
   return safe;
 }
 
