@@ -73,7 +73,7 @@ export function fold(line: string): string {
     octets += size;
   }
   if (current || parts.length === 0) parts.push(current);
-  return parts.join('\\r\\n');
+  return parts.join('\r\n');
 }
 
 function toIcs(items: OpportunityRecord[], total: number): string {
