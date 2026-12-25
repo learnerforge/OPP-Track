@@ -18,7 +18,7 @@ try {
     outfile,
     logLevel: 'silent',
   });
-  const { csvCell, toCsv } = await import(pathToFileURL(outfile).href);
+  const { csvCell, toCsv, fold } = await import(pathToFileURL(outfile).href);
 
   for (const marker of ['=', '+', '-', '@', '\\t=', '\\r@']) {
     assert.ok(csvCell(marker).startsWith("'"), `expected formula marker to be neutralized: ${JSON.stringify(marker)}`);
@@ -41,6 +41,19 @@ try {
   assert.ok(csv.includes("'+cmd"));
   console.log('PASS - formula-leading CSV cells are exported as literal text');
   console.log('PASS - standard CSV quoting is preserved');
+
+  const unicodeLine = `SUMMARY:${'తెలుగు😀'.repeat(20)}`;
+  const folded = fold(unicodeLine);
+  const foldedLines = folded.split('\\r\\n');
+  assert.ok(foldedLines.length > 1);
+  assert.ok(foldedLines.every((line) => Buffer.byteLength(line, 'utf8') <= 75));
+  assert.ok(foldedLines.slice(1).every((line) => line.startsWith(' ')));
+  assert.equal(
+    foldedLines.map((line, index) => index === 0 ? line : line.slice(1)).join(''),
+    unicodeLine,
+  );
+  assert.ok(fold('A'.repeat(75)).split('\\r\\n').every((line) => Buffer.byteLength(line, 'utf8') <= 75));
+  console.log('PASS - ICS folding respects the 75-octet limit without splitting Unicode');
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }
