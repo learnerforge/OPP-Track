@@ -19,7 +19,7 @@
     "verify:data-integrity": "python scripts/verify_published_data.py",
     "audit:data": "python scripts/audit_catalogue.py",
     "validate:links": "node scripts/validate-data.mjs --check-links",
-    "test": "node tests/migration.test.mjs && node tests/api-edits.test.mjs && node tests/api-dataset.test.mjs && node tests/api-source-health.test.mjs",
+    "test": "node tests/migration.test.mjs && node tests/api-edits.test.mjs && node tests/api-dataset.test.mjs && node tests/api-source-health.test.mjs && node tests/api-validation.test.mjs",
     "scrape": "python scripts/scrapers/run_all.py",
     "scrape:quick": "python scripts/scrapers/run_all.py --quick",
     "scrape:detailed": "python scripts/scrapers/run_all.py --detailed",
