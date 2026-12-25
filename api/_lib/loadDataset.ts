@@ -35,13 +35,12 @@ export interface Manifest {
 interface Publication {
   dataset: Dataset;
   manifest: Manifest;
+  manifestRaw: string;
 }
 
 let publicationCache: Publication | null = null;
 
 function loadPublication(): Publication {
-  if (publicationCache) return publicationCache;
-
   const publicDir = path.join(process.cwd(), 'public', 'data');
   let manifestRaw: Buffer;
   try {
@@ -50,9 +49,12 @@ function loadPublication(): Publication {
     throw new DatasetError();
   }
 
+  const manifestText = manifestRaw.toString('utf8');
+  if (publicationCache && publicationCache.manifestRaw === manifestText) return publicationCache;
+
   let parsed: unknown;
   try {
-    parsed = JSON.parse(manifestRaw.toString('utf8'));
+    parsed = JSON.parse(manifestText);
   } catch {
     throw new DatasetError();
   }
@@ -124,6 +126,7 @@ function loadPublication(): Publication {
   publicationCache = {
     dataset: { items: items as OpportunityRecord[], sha256, mtime },
     manifest,
+    manifestRaw: manifestText,
   };
   return publicationCache;
 }
