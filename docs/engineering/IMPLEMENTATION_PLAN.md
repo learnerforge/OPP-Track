@@ -25,6 +25,16 @@
 - [x] Bind source-health display to the published dataset checksum and item count; suppress stale health reports.
 - [ ] Execute the full candidate scrape and source-level review after the guarded pipeline is explicitly enabled.
 - [ ] Re-run the full candidate audit after corrected scrapers execute; reconcile legacy records through the guarded lifecycle, not hand edits.
+- [x] Fix API type filtering for Job/Course and intersect rolling + type predicates.
+- [x] Refresh API's warm dataset cache when the immutable public manifest changes.
+- [x] Bind API source-health display to exact count/checksum; suppress unbound legacy reports.
+- [x] Validate active frontend static catalogue filename, count and SHA-256 before rendering.
+- [x] Neutralize spreadsheet formula injection in CSV export and fold ICS by UTF-8 octets.
+- [x] Validate post-publish health JSON body in both scrape workflows.
+- [ ] Pin paginated API fallback requests to one publication generation (issue #18).
+- [ ] Reconcile source-level data regressions before promotion (issue #19).
+- [ ] Separate participation mode, geography and eligibility fields (issue #20).
+- [ ] Implement evidence-backed verified-empty outcomes across adapters (issue #21).
 - [ ] Explain every source-level count delta before accepting or rejecting the candidate.
 - [ ] Complete a structured source registry with parser version, access method, allowed types/geographies and last-success metadata.
 - [ ] Build a labelled classification evaluation set and measure precision/recall by category and participation mode.
