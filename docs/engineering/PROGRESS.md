@@ -1,9 +1,9 @@
 # Engineering progress
 
-**Last audited:** 2026-12-24  
+**Last audited:** 2026-12-25  
 **Branch:** `master` only  
 **Current phase:** Phase 1 — data pipeline integrity, with classification fixes in parallel  
-**Current implementation commit:** `77520bbd552b55c5b650870a073f357a6647ed46` (candidate-only orchestration, recoverable promotion, immutable public-snapshot API serving, source-health generation binding and legacy writer shutdown).
+**Current implementation commit:** `8c3f1f751efb5b313976d646819193db1556bb28` (candidate-only orchestration, publication-generation cache refresh, frontend snapshot verification, safer exports, health smoke validation and expanded issue/test coverage).
 
 ## 1. Active architecture
 
@@ -53,38 +53,42 @@ These changes are forward-ingestion safeguards. They do not rewrite the current 
 
 ## 3. Latest verified CI evidence
 
-The latest completed verification run is **#837** (run ID `51589087739`), on commit `964ea47cb703f4d23e97957e7c5028b5786fe7f0`.
+The latest completed verification run is **#879** (run ID `51731551144`), on commit `8c3f1f751efb5b313976d646819193db1556bb28`.
 
 **Passed on this exact commit:**
 - Root, deployed-app and API TypeScript checks.
 - Root and deployed-app production builds.
-- Node tests: **43 checks** across migrations, edit-storage failures, public dataset integrity and source-health parsing.
+- Complete Node regression suite, including migration, edit-storage, API publication/cache, source-health generation binding, nine-category filters, CSV injection, RFC 5545 Unicode folding, production health response, frontend static-asset checksum and package-script contract tests.
 - Node data validation and read-only catalogue quality audit.
-- Python syntax compilation for every file under `scripts/` and `tests/`.
+- Python syntax compilation for all `scripts/` and `tests/`.
 - Python unittest discovery: **76 tests passed**.
 - Source freeze check.
-
-**Engineering changes now covered by tests:**
-- Scraper and enrichment writes are candidate-only; direct canonical writes are refused by `run_all.py` and standalone `enrich.py`.
-- Candidate runs merge against the verified immutable public snapshot. Both private and public manifests must agree before the baseline is trusted.
-- Candidate health reports carry the exact candidate checksum and item count; promotion rejects a mismatched dataset/health pair.
-- Candidate promotion has durable backups, a recovery journal, rollback on second-file failure and interrupted-run recovery.
-- Full and quick scrape workflows validate candidates, promote only after gates and remain guarded by `ENABLE_DATA_PIPELINE`.
-- API catalogue routes serve the same verified immutable public snapshot as the static application, never the mutable canonical candidate. An invalid public pointer or corrupt/missing asset returns HTTP 503.
-- Source-health data is exposed only when its count/checksum matches the published generation. The currently stale health report is suppressed rather than attached to the wrong catalogue.
-- Edit-store outages fail closed with HTTP 503 rather than being converted into empty overlays.
-- Legacy scripts that could bypass candidate gates or write frozen `src/` seed data are disabled or redirected to the verified published snapshot.
-- Link/validation reports now inspect the published snapshot and the nine-category taxonomy.
-- Operator docs and the landing page state that automated refresh is paused.
 
 **Still failed / release blockers:**
 1. Published-data integrity: canonical data has 3,869 records, while the approved manifest and public snapshot describe 2,887. Canonical SHA-256: `9b71ed53c553a52e22b759100794d3f6c25885b210229aed0a9d919a809c7a99`; manifest SHA-256: `34630a5447421e27e90c963b0d48c4e8157592814d19e323c9c0b80974450533`.
 2. Python sanity gate: total growth is +34%, outside the configured ±20% threshold, with 13 source-level deltas outside ±50%. Limits have not been weakened.
-3. npm audit: **9 vulnerabilities (1 moderate, 6 high, 2 critical)**. The audit step is `continue-on-error`; a successful build does not mean dependencies are clean. See issue #8.
+3. npm audit: **9 vulnerabilities (1 moderate, 6 high, 2 critical)**. The audit step remains `continue-on-error`; a successful build does not mean dependencies are clean. See issue #8.
 4. Edit storage still uses public Blob access and admin writes are disabled. Private Blob migration and server-side authorization remain in issue #7.
-5. The full/quick live scrape-and-publish workflows have not been executed end-to-end; they remain guarded. No production URL or production smoke test has been verified.
+5. Full/quick live scrape-and-publish workflows have not been executed end-to-end; they remain guarded. No production URL or production smoke test has been verified.
 
-Issues #4, #5 and #6 were closed after regression tests passed. Open release work remains in #1, #7 and #8. Existing PR #3 was not merged; its stale branch remains separate from current `master`.
+**Newly completed fixes (issues #9–#17):**
+- Removed the disabled legacy seed flag from `npm run publish:data`.
+- Aligned API filters to the nine-category taxonomy and corrected combined rolling/type filtering.
+- Refreshes the API's in-process dataset cache when the public manifest changes.
+- Requires complete generation metadata before exposing source-health data.
+- Neutralizes spreadsheet formulas in CSV exports.
+- Validates post-publish health JSON rather than trusting HTTP 200 alone.
+- Verifies static frontend asset filename, item count and SHA-256 before rendering.
+- Folds ICS lines by UTF-8 octets without splitting Unicode code points.
+- Added regression suites for each of these behaviors; all passed in run #879.
+
+**New open engineering issues:**
+- #18 paginated API fallback must pin all pages to one publication generation.
+- #19 reconcile source-level catalogue regressions before promotion.
+- #20 separate participation mode from geography and eligibility in the data model.
+- #21 define evidence-backed verified-empty outcomes across active scraper adapters.
+
+Issues #4–#6 and #9–#17 are closed after implementation and regression verification. Open release work remains in #1, #7, #8 and #18–#21. Existing PR #3 remains unmerged; no new branches were created.
 
 ## 4. Current data audit evidence
 
