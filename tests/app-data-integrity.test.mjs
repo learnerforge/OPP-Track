@@ -19,7 +19,7 @@ try {
     outfile,
     logLevel: 'silent',
   });
-  const { verifyPublishedItems } = await import(pathToFileURL(outfile).href);
+  const { verifyPublishedItems, loadCatalog } = await import(pathToFileURL(outfile).href);
   const items = [{ title: 'Opportunity', type: 'Job' }];
   const canonical = JSON.stringify(items) + '\n';
   const sha256 = createHash('sha256').update(canonical, 'utf8').digest('hex');
@@ -40,7 +40,44 @@ try {
   assert.equal(await verifyPublishedItems(manifest, { items }), false);
 
   console.log('PASS - valid static snapshot checksum and count are accepted');
+
   console.log('PASS - invalid count, checksum, filename and payload shape are rejected');
+
+  const originalFetch = globalThis.fetch;
+  const pageOne = [{ title: 'Page one' }];
+  const pageTwo = [{ title: 'Page two' }];
+  const generationA = 'a'.repeat(64);
+  const generationB = 'b'.repeat(64);
+  const calls = [];
+  try {
+    globalThis.fetch = async (url) => {
+      calls.push(String(url));
+      if (String(url).includes('/data/manifest.json')) return { ok: false, status: 404 };
+      if (String(url).includes('page=1')) {
+        return { ok: true, json: async () => ({ items: pageOne, total_pages: 2, dataset_sha256: generationA }) };
+      }
+      return { ok: true, json: async () => ({ items: pageTwo, dataset_sha256: generationB }) };
+    };
+    await assert.rejects(loadCatalog(), /mixed publication generation/);
+    assert.ok(calls.some((url) => url.includes(`snapshot=${generationA}`)));
+    console.log('PASS - API fallback pins later pages and rejects mixed publication generations');
+
+    calls.length = 0;
+    globalThis.fetch = async (url) => {
+      calls.push(String(url));
+      if (String(url).includes('/data/manifest.json')) return { ok: false, status: 404 };
+      if (String(url).includes('page=1')) {
+        return { ok: true, json: async () => ({ items: pageOne, total_pages: 2, dataset_sha256: generationA }) };
+      }
+      return { ok: true, json: async () => ({ items: pageTwo, dataset_sha256: generationA }) };
+    };
+    const loaded = await loadCatalog();
+    assert.deepEqual(loaded.items, [...pageOne, ...pageTwo]);
+    assert.equal(loaded.origin, 'api-fallback');
+    console.log('PASS - API fallback accepts pages from one consistent publication generation');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }
