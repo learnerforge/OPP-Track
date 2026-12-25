@@ -14,9 +14,9 @@ export default function Index() {
           Opportunities, sorted.
         </h1>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft">
-          A live catalog of hackathons, internships, competitions and
-          certifications for students — refreshed automatically by a scheduled
-          pipeline, checksummed, and served straight from JSON.
+          A curated catalogue of student opportunities, served from the
+          latest integrity-verified published snapshot. Automated refresh is
+          paused until the data-quality and publication gates pass.
         </p>
 
         <div className="mt-8 flex flex-wrap gap-3">
