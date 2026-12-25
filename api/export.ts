@@ -57,19 +57,23 @@ function icsEscape(s: string): string {
   return s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 }
 
-/** Fold ICS lines at 75 octets per RFC 5545. */
-function fold(line: string): string {
-  if (line.length <= 75) return line;
+/** Fold ICS lines at 75 UTF-8 octets without splitting Unicode code points. */
+export function fold(line: string): string {
   const parts: string[] = [];
-  let rest = line;
-  parts.push(rest.slice(0, 75));
-  rest = rest.slice(75);
-  while (rest.length > 74) {
-    parts.push(` ${rest.slice(0, 74)}`);
-    rest = rest.slice(74);
+  let current = '';
+  let octets = 0;
+  for (const codePoint of line) {
+    const size = new TextEncoder().encode(codePoint).length;
+    if (octets + size > 75) {
+      parts.push(current);
+      current = ' ';
+      octets = 1; // Continuation whitespace counts toward the 75-octet limit.
+    }
+    current += codePoint;
+    octets += size;
   }
-  if (rest) parts.push(` ${rest}`);
-  return parts.join('\r\n');
+  if (current || parts.length === 0) parts.push(current);
+  return parts.join('\\r\\n');
 }
 
 function toIcs(items: OpportunityRecord[], total: number): string {
