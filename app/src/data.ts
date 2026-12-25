@@ -252,9 +252,17 @@ export async function loadCatalog(): Promise<LoadedCatalog> {
   // whatever the validator allows.
   const firstRes = await fetch("/api/opportunities?page_size=100&page=1", { cache: "no-cache" });
   if (!firstRes.ok) throw new Error(`catalog unavailable (HTTP ${firstRes.status})`);
-  const firstBody = (await firstRes.json()) as { items?: unknown; total_pages?: unknown };
+  const firstBody = (await firstRes.json()) as {
+    items?: unknown;
+    total_pages?: unknown;
+    dataset_sha256?: unknown;
+  };
   const firstItems = pickItems(firstBody);
   if (!firstItems) throw new Error("catalog unavailable (unexpected shape)");
+  const snapshot = firstBody.dataset_sha256;
+  if (typeof snapshot !== "string" || !/^[a-f0-9]{64}$/i.test(snapshot)) {
+    throw new Error("catalog unavailable (missing publication generation)");
+  }
   const totalPages = typeof firstBody.total_pages === "number" ? firstBody.total_pages : 1;
   if (!Number.isInteger(totalPages) || totalPages < 1 || totalPages > 10_000) {
     throw new Error("catalog unavailable (invalid pagination metadata)");
@@ -263,9 +271,17 @@ export async function loadCatalog(): Promise<LoadedCatalog> {
 
   const rest = await Promise.all(
     Array.from({ length: totalPages - 1 }, (_, i) => i + 2).map(async (page) => {
-      const res = await fetch(`/api/opportunities?page_size=100&page=${page}`, { cache: "no-cache" });
-      if (!res.ok) throw new Error(`catalog unavailable (HTTP ${res.status} on page ${page})`);
-      const body = (await res.json()) as { items?: unknown };
+      const res = await fetch(
+        `/api/opportunities?page_size=100&page=${page}&snapshot=${encodeURIComponent(snapshot)}`,
+        { cache: "no-cache" },
+      );
+      if (!res.ok) {
+        throw new Error(`catalog unavailable (HTTP ${res.status} on page ${page}; publication changed or request failed)`);
+      }
+      const body = (await res.json()) as { items?: unknown; dataset_sha256?: unknown };
+      if (body.dataset_sha256 !== snapshot) {
+        throw new Error(`catalog unavailable (mixed publication generation on page ${page})`);
+      }
       const items = pickItems(body);
       if (!items) throw new Error(`catalog unavailable (unexpected page ${page} shape)`);
       return items;
