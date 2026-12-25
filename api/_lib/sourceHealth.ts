@@ -42,14 +42,12 @@ export function parseSourceHealth(value: unknown, expectedItemCount?: number, ex
   const report = value as Record<string, unknown>;
   if (
     typeof expectedItemCount === 'number' &&
-    typeof report.total_items === 'number' &&
     report.total_items !== expectedItemCount
   ) {
     return null;
   }
   if (
     typeof expectedSha256 === 'string' &&
-    typeof report.dataset_sha256 === 'string' &&
     report.dataset_sha256 !== expectedSha256
   ) {
     return null;
