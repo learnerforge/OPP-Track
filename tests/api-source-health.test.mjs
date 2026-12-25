@@ -46,8 +46,8 @@ try {
 
   const checkedIn = JSON.parse(readFileSync(join(repoRoot, 'data', 'scraper_health.json'), 'utf8'));
   const publishedManifest = JSON.parse(readFileSync(join(repoRoot, 'public', 'data', 'manifest.json'), 'utf8'));
-  const checkedInHealth = parseSourceHealth(checkedIn, publishedManifest.item_count);
-  if (typeof checkedIn.total_items === 'number' && checkedIn.total_items !== publishedManifest.item_count) {
+  const checkedInHealth = parseSourceHealth(checkedIn, publishedManifest.item_count, publishedManifest.sha256);
+  if (checkedIn.total_items !== publishedManifest.item_count || checkedIn.dataset_sha256 !== publishedManifest.sha256) {
     assert.equal(checkedInHealth, null);
   } else {
     assert.ok(checkedInHealth && Object.keys(checkedInHealth).length > 0);
