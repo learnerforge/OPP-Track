@@ -108,6 +108,9 @@ try {
   assert.equal(actual.items.length, checkedIn.loadManifest().item_count);
   console.log('PASS - API can load the checked-in published snapshot');
 
+  // Return to the isolated runtime: the imported module resolves its public
+  // directory from process.cwd(), just like the serverless function runtime.
+  process.chdir(runtime);
   // A warm module instance must notice an atomic public-manifest pointer change.
   const refreshedItems = [{
     title: 'Newly published job',
