@@ -26,6 +26,9 @@ export function parseSourceHealth(value: unknown, expectedItemCount?: number, ex
   const result: Record<string, SourceHealth> = {};
 
   if (Array.isArray(value)) {
+    // Legacy arrays carry no dataset checksum/count, so they cannot be safely
+    // displayed beside a generation-bound published catalogue.
+    if (typeof expectedItemCount === 'number' || typeof expectedSha256 === 'string') return null;
     for (const item of value) {
       if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
       const entry = item as Record<string, unknown>;
