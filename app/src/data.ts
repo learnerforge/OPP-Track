@@ -231,7 +231,7 @@ export async function loadManifest(): Promise<Manifest | null> {
 export async function loadCatalog(): Promise<LoadedCatalog> {
   const manifest = await loadManifest();
 
-  if (manifest?.published_file) {
+  if (manifest?.published_file && /^opportunities\.[a-f0-9]{8}\.json$/i.test(manifest.published_file)) {
     try {
       const res = await fetch(`/data/${manifest.published_file}`, {
         cache: "no-cache",
