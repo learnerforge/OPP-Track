@@ -16,7 +16,17 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
   if (!requireGet(req, res)) return;
   try {
     const params = parseListParams(req.query);
+    const rawSnapshot = req.query?.snapshot;
+    const requestedSnapshot = Array.isArray(rawSnapshot) ? rawSnapshot[0] : rawSnapshot;
+    if (requestedSnapshot !== undefined && !/^[a-f0-9]{64}$/i.test(requestedSnapshot)) {
+      fail(res, 400, 'invalid_snapshot', 'snapshot must be a 64-character SHA-256 checksum.');
+      return;
+    }
     const ds = loadDataset();
+    if (requestedSnapshot !== undefined && requestedSnapshot.toLowerCase() !== ds.sha256) {
+      fail(res, 409, 'snapshot_mismatch', 'The requested publication generation is no longer available. Restart catalogue loading.');
+      return;
+    }
     const edits = await loadEdits();
     const merged = applyEdits(ds.items, edits);
     const filtered = sortItems(filterItems(merged, params), params);
@@ -24,7 +34,14 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     const total_pages = Math.max(1, Math.ceil(total / params.pageSize));
     const start = (params.page - 1) * params.pageSize;
     const items = filtered.slice(start, start + params.pageSize);
-    json(res, 200, { items, page: params.page, page_size: params.pageSize, total, total_pages }, {
+    json(res, 200, {
+      items,
+      page: params.page,
+      page_size: params.pageSize,
+      total,
+      total_pages,
+      dataset_sha256: ds.sha256,
+    }, {
       cache: CACHE.dataset,
     });
   } catch (err) {
