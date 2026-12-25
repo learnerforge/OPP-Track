@@ -140,7 +140,7 @@ export function filterItems(
   const q = params.q?.toLowerCase();
   return items.filter((item) => {
     if (params.rolling && item.deadline !== '') return false;
-    if (!params.rolling && params.type && item.type !== params.type) return false;
+    if (params.type && item.type !== params.type) return false;
     if (params.source && item.source.toLowerCase() !== params.source.toLowerCase()) return false;
     if (params.tag && !(item.tags ?? []).some((t) => t.toLowerCase() === params.tag!.toLowerCase())) return false;
     if (params.deadlineWithinDays !== undefined) {
