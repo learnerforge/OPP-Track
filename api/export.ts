@@ -35,13 +35,19 @@ const CSV_COLUMNS: Array<{ key: string; get: (i: OpportunityRecord) => string }>
   { key: 'date_added', get: (i) => i.date_added },
 ];
 
-/** Manual CSV quoting: wrap in quotes when the value contains comma, quote, or newline. */
-function csvCell(value: string): string {
-  if (/[",\r\n]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
-  return value;
+/**
+ * Neutralize spreadsheet formulas before applying RFC-style CSV quoting.
+ * Catalogue fields originate from external sources, so every cell is treated
+ * as untrusted text. Prefix a single quote when leading whitespace/control
+ * characters are followed by a spreadsheet formula marker.
+ */
+export function csvCell(value: string): string {
+  const safe = /^[\\u0000-\\u0020]*[=+\\-@]/.test(value) ? `'${value}` : value;
+  if (/[",\\r\\n]/.test(safe)) return `"${safe.replace(/"/g, '""')}"`;
+  return safe;
 }
 
-function toCsv(items: OpportunityRecord[]): string {
+export function toCsv(items: OpportunityRecord[]): string {
   const header = CSV_COLUMNS.map((c) => c.key).join(',');
   const rows = items.map((item) => CSV_COLUMNS.map((c) => csvCell(c.get(item))).join(','));
   return [header, ...rows].join('\r\n');
