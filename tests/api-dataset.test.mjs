@@ -116,7 +116,7 @@ try {
     link: 'https://example.com/new-job',
     deadline: '',
   }];
-  const refreshedCanonical = JSON.stringify(refreshedItems) + '\\n';
+  const refreshedCanonical = JSON.stringify(refreshedItems) + '\n';
   const refreshedSha = createHash('sha256').update(refreshedCanonical, 'utf8').digest('hex');
   const refreshedFile = `opportunities.${refreshedSha.slice(0, 8)}.json`;
   writeFileSync(join(publicDir, refreshedFile), JSON.stringify(refreshedItems, null, 2));
