@@ -151,7 +151,7 @@ jobs:
 
       - name: Post-publish health poll (prod)
         if: ${{ vars.PROD_URL != '' }}
-        run: curl -fsS --max-time 30 "${{ vars.PROD_URL }}/api/health"
+        run: curl -fsS --max-time 30 "${{ vars.PROD_URL }}/api/health" | node scripts/assert-health.mjs
 
       - name: Open or update the data-pipeline-alert issue
         if: failure()
