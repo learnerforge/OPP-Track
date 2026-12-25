@@ -73,12 +73,12 @@ try {
     query: { page: '1', page_size: '1', snapshot: '0'.repeat(64) },
   }, stale);
   assert.equal(stale.statusCode, 409);
-  assert.equal(stale.body.error, 'snapshot_mismatch');
+  assert.equal(stale.body.code, 'snapshot_mismatch');
 
   const malformed = responseRecorder();
   await handler({ method: 'GET', query: { snapshot: 'not-a-checksum' } }, malformed);
   assert.equal(malformed.statusCode, 400);
-  assert.equal(malformed.body.error, 'invalid_snapshot');
+  assert.equal(malformed.body.code, 'invalid_snapshot');
 
   console.log('PASS - API returns the pinned publication generation');
   console.log('PASS - API rejects stale snapshot requests with HTTP 409');
