@@ -61,6 +61,11 @@ try {
     Coursera: { status: 'ok', items: 4, time_s: 2 },
   });
   console.log('PASS - remains compatible with legacy array-based health report');
+  assert.equal(
+    parseSourceHealth([{ source: 'Coursera', status: 'ok', items: 4, time_s: 2 }], 12, '0'.repeat(64)),
+    null,
+  );
+  console.log('PASS - suppresses legacy health when a published generation must be verified');
 
   assert.equal(parseSourceHealth({ generated_at: 'now' }), null);
   assert.equal(parseSourceHealth(null), null);
