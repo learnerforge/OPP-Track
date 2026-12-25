@@ -179,6 +179,43 @@ function pickItems(payload: unknown): Opportunity[] | null {
   return null;
 }
 
+/**
+ * Verify the immutable static asset against the exact publisher checksum.
+ * The publisher hashes compact JSON plus one trailing LF.
+ */
+export async function verifyPublishedItems(
+  manifest: Manifest,
+  items: unknown,
+): Promise<boolean> {
+  if (
+    !Array.isArray(items) ||
+    !Number.isSafeInteger(manifest.item_count) ||
+    manifest.item_count < 0 ||
+    items.length !== manifest.item_count ||
+    typeof manifest.sha256 !== "string" ||
+    !/^[a-f0-9]{64}$/i.test(manifest.sha256) ||
+    typeof manifest.published_file !== "string" ||
+    !/^opportunities\\.[a-f0-9]{8}\\.json$/i.test(manifest.published_file)
+  ) {
+    return false;
+  }
+
+  try {
+    const bytes = new TextEncoder().encode(JSON.stringify(items) + "\\n");
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    const actual = Array.from(new Uint8Array(digest), (byte) =>
+      byte.toString(16).padStart(2, "0"),
+    ).join("");
+    return (
+      actual === manifest.sha256.toLowerCase() &&
+      manifest.published_file === `opportunities.${actual.slice(0, 8)}.json`
+    );
+  } catch {
+    // No crypto implementation means the static asset cannot be trusted.
+    return false;
+  }
+}
+
 /** Load the manifest, tolerating a missing/corrupt file. */
 export async function loadManifest(): Promise<Manifest | null> {
   try {
@@ -200,8 +237,11 @@ export async function loadCatalog(): Promise<LoadedCatalog> {
         cache: "no-cache",
       });
       if (res.ok) {
-        const items = pickItems(await res.json());
-        if (items) return { items, manifest, origin: "manifest-asset" };
+        const payload: unknown = await res.json();
+        const items = pickItems(payload);
+        if (items && await verifyPublishedItems(manifest, items)) {
+          return { items, manifest, origin: "manifest-asset" };
+        }
       }
     } catch {
       /* fall through to the API rung */
