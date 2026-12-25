@@ -195,13 +195,13 @@ export async function verifyPublishedItems(
     typeof manifest.sha256 !== "string" ||
     !/^[a-f0-9]{64}$/i.test(manifest.sha256) ||
     typeof manifest.published_file !== "string" ||
-    !/^opportunities\\.[a-f0-9]{8}\\.json$/i.test(manifest.published_file)
+    !/^opportunities\.[a-f0-9]{8}\.json$/i.test(manifest.published_file)
   ) {
     return false;
   }
 
   try {
-    const bytes = new TextEncoder().encode(JSON.stringify(items) + "\\n");
+    const bytes = new TextEncoder().encode(JSON.stringify(items) + "\n");
     const digest = await crypto.subtle.digest("SHA-256", bytes);
     const actual = Array.from(new Uint8Array(digest), (byte) =>
       byte.toString(16).padStart(2, "0"),
