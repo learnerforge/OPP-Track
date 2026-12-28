@@ -24,7 +24,7 @@ USER_AGENT = (
 )
 
 
-def _fetch_contests(mode: str = "all", offset: int = 0) -> list[dict]:
+def _fetch_contests(mode: str = "all", offset: int = 0) -> tuple[list[dict], int]:
     """Fetch contests and raise on transport/schema failures."""
     resp = httpx.get(
         CODECHEF_API,
@@ -46,9 +46,9 @@ def _fetch_contests(mode: str = "all", offset: int = 0) -> list[dict]:
     if isinstance(data, dict):
         for key in ("contests", "data", "future_contests", "present_contests", "past_contests"):
             if isinstance(data.get(key), list):
-                return data[key]
+                return data[key], resp.status_code
     if isinstance(data, list):
-        return data
+        return data, resp.status_code
     raise ValueError("CodeChef API response has no recognized contest collection")
 
 
@@ -62,7 +62,8 @@ def scrape_codechef() -> list[ScrapeItem] | ScrapeResult:
 
     for status in ("future", "present"):
         try:
-            contests = _fetch_contests(mode=status)
+            contests, response_status = _fetch_contests(mode=status)
+            last_status = response_status
             successful_modes += 1
             logger.info("CodeChef %s contests: %d", status, len(contests))
         except ScrapeBlocked:
