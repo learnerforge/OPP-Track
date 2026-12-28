@@ -35,6 +35,29 @@ class ScrapeItem:
     last_seen: str = ""
     last_verified: str = ""
     missing_runs: int = 0
+    # Schema v2: geography, participation mode and eligibility regions are independent.
+    participation_mode: str = ""
+    country: str = ""
+    state: str = ""
+    city: str = ""
+    venue: str = ""
+    eligibility_regions: list[str] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        allowed_modes = {"online", "offline", "hybrid", "unknown"}
+        raw_mode = str(self.participation_mode or self.location_mode or "").strip().lower()
+        if raw_mode not in allowed_modes:
+            raw_mode = infer_location_mode(raw_mode or self.location or "")
+        if raw_mode not in allowed_modes:
+            raw_mode = "unknown"
+        self.participation_mode = raw_mode
+        # Backward-compatible alias. New code should write participation_mode.
+        self.location_mode = raw_mode
+        if not isinstance(self.eligibility_regions, list):
+            self.eligibility_regions = []
+        self.eligibility_regions = list(dict.fromkeys(
+            str(region).strip() for region in self.eligibility_regions if str(region).strip()
+        ))
 
     @property
     def fingerprint(self) -> str:
@@ -56,6 +79,13 @@ class ScrapeItem:
             errors.append(f"invalid type: {self.type}")
         if not self.source.strip():
             errors.append("source is empty")
+        if self.participation_mode not in {"online", "offline", "hybrid", "unknown"}:
+            errors.append(f"invalid participation_mode: {self.participation_mode}")
+        for field_name in ("country", "state", "city", "venue"):
+            if not isinstance(getattr(self, field_name), str):
+                errors.append(f"{field_name} must be a string")
+        if not isinstance(self.eligibility_regions, list) or any(not isinstance(region, str) for region in self.eligibility_regions):
+            errors.append("eligibility_regions must be an array of strings")
         if self.deadline:
             try:
                 datetime.strptime(self.deadline, "%Y-%m-%d")
