@@ -435,42 +435,30 @@ def probe_source(url: str, *, timeout: float = 10.0) -> int:
 
 
 def run_multi_source_scraper(source_id: str, source_config: dict) -> tuple[list[ScrapeItem], dict]:
-    """Run a multi-source adapter using the same conservative outcome contract."""
+    """Run a registry adapter through the same evidence-aware outcome path."""
     try:
         from scripts.scrapers.multi_source import scrape_source
-        t0 = time.time()
-        logging.info(f"--- Running multi-source: {source_config.get('name', source_id)} ---")
-        results = scrape_source(source_config)
-        elapsed = time.time() - t0
-        status = classify_scrape_result(results)
-        logging.info(f"    {source_id} finished in {elapsed:.1f}s — {len(results)} items [{status}]")
-        return results, {"status": status, "items": len(results), "elapsed_s": round(elapsed, 1)}
-    except ScrapeEmptyVerified as e:
-        logging.info(f"Multi-source scraper {source_id} verified empty: {e.evidence}")
+    except ImportError as exc:
+        logging.error("Multi-source adapter import failed for %s: %s", source_id, exc)
         return [], {
-            "status": "success_empty_verified",
+            "status": "error",
+            "outcome": "error",
             "items": 0,
             "elapsed_s": 0.0,
-            "evidence": e.evidence[:200],
-            "pages_checked": e.pages_checked,
-            "status_code": e.status_code,
-            "parser_version": e.parser_version,
+            "detail": "multi-source adapter import failed",
+            "http_status": None,
+            "pages_checked": 0,
+            "pagination_complete": False,
+            "parser_version": "unavailable",
+            "selector_evidence": "Adapter could not be imported",
         }
-    except ScrapePartial as e:
-        logging.warning(f"Multi-source scraper {source_id} PARTIAL: {e}")
-        return e.items, {"status": "partial", "items": len(e.items), "elapsed_s": 0.0, "detail": str(e)[:200]}
-    except ScrapeBlocked as e:
-        logging.error(f"Multi-source scraper {source_id} BLOCKED: {e}")
-        return [], {"status": "blocked", "items": 0, "elapsed_s": 0.0, "detail": str(e) or "blocked"}
-    except ImportError:
-        logging.warning(
-            f"multi_source.py not found — cannot scrape {source_id}. "
-            "Create scripts/scrapers/multi_source.py to enable additional sources."
-        )
-        return [], {"status": "error", "items": 0, "elapsed_s": 0.0, "detail": "multi_source missing"}
-    except Exception as e:
-        logging.error(f"Multi-source scraper {source_id} failed: {e}")
-        return [], {"status": "error", "items": 0, "elapsed_s": 0.0, "detail": str(e)[:200]}
+
+    logging.info("--- Running multi-source: %s ---", source_config.get("name", source_id))
+    return run_scraper(
+        source_id,
+        lambda: scrape_source(source_config),
+        retries=1,
+    )
 
 def score_items(items: list[ScrapeItem]) -> list[ScrapeItem]:
     """Fill in location + location_mode and return the same list."""
