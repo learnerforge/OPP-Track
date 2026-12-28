@@ -988,11 +988,16 @@ def main():
                 "status": st["status"],
                 "items": st["items"],
                 "time_s": st["elapsed_s"],
+                "outcome": st.get("outcome", st["status"]),
+                "http_status": st.get("http_status", st.get("status_code")),
+                "pages_checked": st.get("pages_checked", 0),
+                "pagination_complete": st.get("pagination_complete", False),
+                "parser_version": st.get("parser_version", "legacy-uninstrumented"),
+                "selector_evidence": st.get("selector_evidence", ""),
                 **({"detail": st["detail"]} if st.get("detail") else {}),
                 **({"evidence": st["evidence"]} if st.get("evidence") else {}),
-                **({"pages_checked": st["pages_checked"]} if st.get("pages_checked") is not None else {}),
+                **({"result_count": st["result_count"]} if st.get("result_count") is not None else {}),
                 **({"status_code": st["status_code"]} if st.get("status_code") is not None else {}),
-                **({"parser_version": st["parser_version"]} if st.get("parser_version") else {}),
             }
             for name, st in sorted(source_status.items())
         },
