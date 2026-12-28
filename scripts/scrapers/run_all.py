@@ -125,7 +125,7 @@ def load_scrapers() -> dict[str, tuple[str, object]]:
     from scripts.scrapers.techgig import scrape_techgig
     from scripts.scrapers.hackindia import scrape_hackindia
     from scripts.scrapers.angelhack import scrape_angelhack
-    from scripts.scrapers.sih import scrape_sih
+    # SIH paused after the 2026 deadline; awaiting a verified 2027 source (issue #25).
     from scripts.scrapers.tcs_codevita import scrape_tcs_codevita
     from scripts.scrapers.buddy4study import scrape_buddy4study
     from scripts.scrapers.hackwithinfy import scrape_hackwithinfy
@@ -218,7 +218,6 @@ def load_scrapers() -> dict[str, tuple[str, object]]:
         "techgig": ("TechGig", scrape_techgig),
         "hackindia": ("HackIndia", scrape_hackindia),
         "angelhack": ("AngelHack", scrape_angelhack),
-        "sih": ("Smart India Hackathon", scrape_sih),
         "tcs_codevita": ("TCS CodeVita", scrape_tcs_codevita),
         "buddy4study": ("Buddy4Study", scrape_buddy4study),
         "hackwithinfy": ("HackWithInfy", scrape_hackwithinfy),
