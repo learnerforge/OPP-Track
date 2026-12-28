@@ -17,9 +17,7 @@ import logging
 import re
 from datetime import datetime, date, timezone
 
-from scrapling.fetchers import StealthyFetcher
-
-from scripts.scrapers.base import ScrapeItem, clean_text, deduplicate_by_link
+from scripts.scrapers.base import ScrapeBlocked, ScrapeItem, ScrapePartial, ScrapeResult, clean_text, deduplicate_by_link
 
 logger = logging.getLogger(__name__)
 
@@ -44,13 +42,19 @@ def _parse_iso_date(ts: str) -> str:
 
 
 def _location_for(event: dict) -> str:
-    """Map the virtual/hybrid flags to a meaningful location label."""
+    """Return geography only; participation mode is represented separately."""
+    parts = [str(p).strip() for p in (event.get("city"), event.get("state"), event.get("country")) if p and str(p).strip()]
+    return ", ".join(parts) if parts else "Not specified"
+
+
+def _location_mode_for(event: dict) -> str:
     if event.get("virtual"):
-        return "Online"
+        return "online"
     if event.get("hybrid"):
-        return "Hybrid"
-    parts = [p for p in (event.get("city"), event.get("state"), event.get("country")) if p]
-    return "Offline"
+        return "hybrid"
+    if any(event.get(key) for key in ("city", "state", "country")):
+        return "offline"
+    return "unknown"
 
 
 def _location_details(event: dict) -> str:
@@ -74,7 +78,13 @@ def _map_event(event: dict) -> ScrapeItem | None:
 
     start = clean_text(event.get("start"))
     end = clean_text(event.get("end"))
-    deadline = _parse_iso_date(start)
+    deadline_raw = clean_text(
+        event.get("submissionDeadline")
+        or event.get("registrationDeadline")
+        or event.get("applicationDeadline")
+        or event.get("deadline")
+    )
+    deadline = _parse_iso_date(deadline_raw) if deadline_raw else ""
 
     location = _location_for(event)
     tags = ["hackathon", "high school", "hack club"]
@@ -102,6 +112,7 @@ def _map_event(event: dict) -> ScrapeItem | None:
         tags=tags,
         notes=" ".join(notes_parts),
         location=location,
+        location_mode=_location_mode_for(event),
     )
     errors = item.validate()
     if errors:
@@ -110,41 +121,67 @@ def _map_event(event: dict) -> ScrapeItem | None:
     return item
 
 
-def _parse_next_data(html: str) -> list[ScrapeItem]:
-    """Extract events from the __NEXT_DATA__ JSON payload."""
+def _parse_next_data(html: str) -> tuple[list[ScrapeItem], int]:
+    """Extract the event array; schema drift and empty arrays are unverified."""
     match = NEXT_DATA_RE.search(html)
     if not match:
-        logger.warning("Hack Club: __NEXT_DATA__ script not found")
-        return []
+        raise ScrapePartial(
+            [],
+            "Hack Club __NEXT_DATA__ script missing; page structure may have changed",
+            pages_checked=1,
+            parser_version="hackclub-nextdata-v2",
+            selector_evidence="Expected __NEXT_DATA__ script was not found",
+        )
     try:
         data = json.loads(match.group(1))
-    except json.JSONDecodeError as e:
-        logger.warning(f"Hack Club: could not parse __NEXT_DATA__ JSON: {e}")
-        return []
-    events = data.get("props", {}).get("pageProps", {}).get("events", [])
+    except json.JSONDecodeError as exc:
+        raise ScrapePartial(
+            [],
+            f"Hack Club __NEXT_DATA__ JSON invalid: {exc}",
+            pages_checked=1,
+            parser_version="hackclub-nextdata-v2",
+            selector_evidence="__NEXT_DATA__ JSON could not be decoded",
+        ) from exc
+    events = data.get("props", {}).get("pageProps", {}).get("events")
     if not isinstance(events, list):
-        logger.warning("Hack Club: no events list in pageProps")
-        return []
+        raise ScrapePartial(
+            [],
+            "Hack Club pageProps.events missing or not an array",
+            pages_checked=1,
+            parser_version="hackclub-nextdata-v2",
+            selector_evidence="Expected props.pageProps.events array was not found",
+        )
+    if not events:
+        raise ScrapePartial(
+            [],
+            "Hack Club event array is empty without explicit source pagination metadata",
+            pages_checked=1,
+            parser_version="hackclub-nextdata-v2",
+            selector_evidence="pageProps.events length=0",
+        )
 
     today = date.today()
     items: list[ScrapeItem] = []
     for event in events:
+        if not isinstance(event, dict):
+            continue
         end = _parse_iso_date(clean_text(event.get("end")))
         try:
             end_date = datetime.strptime(end, "%Y-%m-%d").date() if end else None
         except ValueError:
             end_date = None
         if end_date is not None and end_date < today:
-            continue  # skip events that have already ended
+            continue
         item = _map_event(event)
         if item:
             items.append(item)
-    return items
+    return items, len(events)
 
 
-def scrape_hackclub() -> list[ScrapeItem]:
+def scrape_hackclub() -> list[ScrapeItem] | ScrapeResult:
     """Scrape upcoming Hack Club high-school hackathons."""
-    logger.info(f"Fetching Hack Club hackathons: {HACKCLUB_URL}")
+    logger.info("Fetching Hack Club hackathons: %s", HACKCLUB_URL)
+    from scrapling.fetchers import StealthyFetcher
     try:
         page = StealthyFetcher.fetch(
             HACKCLUB_URL,
@@ -153,18 +190,39 @@ def scrape_hackclub() -> list[ScrapeItem]:
             network_idle=True,
             timeout=30000,
         )
-    except Exception as e:
-        logger.error(f"Hack Club fetch failed: {e}")
-        return []
-    if getattr(page, "status", None) != 200:
-        logger.warning(f"Hack Club returned status {getattr(page, 'status', None)}")
-        return []
+    except Exception as exc:
+        raise RuntimeError(f"Hack Club fetch failed: {type(exc).__name__}") from exc
+
+    status_code = int(getattr(page, "status", 0) or 0)
+    if status_code in {403, 429, 503}:
+        raise ScrapeBlocked(f"Hack Club blocked request (HTTP {status_code})", source="Hack Club", status=status_code)
+    if status_code != 200:
+        raise RuntimeError(f"Hack Club returned HTTP {status_code}")
 
     body = page.body
     html = body.decode("utf-8", "replace") if isinstance(body, bytes) else str(body or "")
-    items = deduplicate_by_link(_parse_next_data(html))
-    logger.info(f"Hack Club: scraped {len(items)} upcoming hackathons")
-    return items
+    parsed, event_count = _parse_next_data(html)
+    items = deduplicate_by_link(parsed)
+    if not items:
+        raise ScrapePartial(
+            [],
+            "Hack Club event calendar parsed but contained no upcoming actionable events",
+            status_code=status_code,
+            pages_checked=1,
+            parser_version="hackclub-nextdata-v2",
+            selector_evidence=f"Event objects={event_count}; upcoming valid records=0",
+        )
+    return ScrapeResult(
+        items=items,
+        outcome="ok",
+        http_status=status_code,
+        pages_checked=1,
+        pagination_complete=False,
+        parser_version="hackclub-nextdata-v2",
+        selector_evidence=f"__NEXT_DATA__ event objects={event_count}; valid upcoming events={len(items)}",
+        evidence="Embedded event calendar JSON parsed; source pagination/end-of-calendar was not independently proven",
+        result_count=event_count,
+    )
 
 
 if __name__ == "__main__":
