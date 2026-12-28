@@ -6,7 +6,7 @@ import sys
 import types
 
 from scripts.scrapers import multi_source
-from scripts.scrapers.base import ScrapeBlocked, ScrapeEmptyVerified, ScrapePartial
+from scripts.scrapers.base import ScrapeBlocked, ScrapePartial, ScrapeResult
 
 
 class FakeResponse:
@@ -40,7 +40,7 @@ class MultiSourceOutcomeTests(unittest.TestCase):
         self.assertEqual(raised.exception.status, 403)
 
     def test_unknown_api_shape_is_partial_not_empty(self):
-        with patch.object(multi_source.httpx, "get", return_value=FakeResponse(200, {"message": "ok"})):
+        with patch.object(multi_source, "_httpx_get", return_value=FakeResponse(200, {"message": "ok"})):
             with self.assertRaises(ScrapePartial) as raised:
                 multi_source._scrape_api(api_source())
         self.assertIn("response shape", str(raised.exception))
@@ -54,12 +54,27 @@ class MultiSourceOutcomeTests(unittest.TestCase):
 
     def test_explicit_zero_total_and_end_cursor_is_verified_empty(self):
         payload = {"items": [], "total": 0, "has_more": False}
-        with patch.object(multi_source.httpx, "get", return_value=FakeResponse(200, payload)):
-            with self.assertRaises(ScrapeEmptyVerified) as raised:
-                multi_source._scrape_api(api_source())
-        self.assertTrue(raised.exception.pagination_complete)
-        self.assertEqual(raised.exception.result_count, 0)
-        self.assertEqual(raised.exception.status_code, 200)
+        with patch.object(multi_source, "_httpx_get", return_value=FakeResponse(200, payload)):
+            result = multi_source._scrape_api(api_source())
+        self.assertIsInstance(result, ScrapeResult)
+        self.assertEqual(result.outcome, "success_empty_verified")
+        self.assertTrue(result.pagination_complete)
+        self.assertEqual(result.result_count, 0)
+        self.assertEqual(result.http_status, 200)
+
+    def test_nonempty_api_with_explicit_end_returns_evidence_result(self):
+        payload = {
+            "items": [{"title": "Open AI Hackathon", "url": "https://example.test/hackathon/1"}],
+            "total": 1,
+            "has_more": False,
+        }
+        with patch.object(multi_source, "_httpx_get", return_value=FakeResponse(200, payload)):
+            result = multi_source._scrape_api(api_source())
+        self.assertIsInstance(result, ScrapeResult)
+        self.assertEqual(result.outcome, "ok")
+        self.assertTrue(result.pagination_complete)
+        self.assertEqual(result.pages_checked, 1)
+        self.assertEqual(result.result_count, 1)
 
     def test_nonempty_api_with_next_page_is_partial(self):
         payload = {
