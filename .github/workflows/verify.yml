@@ -102,6 +102,10 @@ jobs:
       # command itself is exactly the planned one. NOTE: tests must be
       # unittest.TestCase-based to be collected by discover (bare pytest
       # functions are not collected by unittest).
+      - name: Scraper file-by-file static audit
+        if: always() && !cancelled()
+        run: python scripts/audit_scraper_adapters.py --output /tmp/scraper-adapter-audit.json
+
       - name: Python tests (unittest discovery)
         if: always() && !cancelled()
         shell: bash
