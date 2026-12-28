@@ -4,9 +4,14 @@ export const STORAGE_KEY = 'opportunities-list';
 
 export const TYPE_OPTIONS: readonly OpportunityType[] = [
   'Hackathon',
-  'Internship',
-  'Certification',
   'Competition',
+  'Event',
+  'Internship',
+  'Job',
+  'Scholarship',
+  'Fellowship',
+  'Course',
+  'Certification',
 ] as const;
 
 export const STATUS_OPTIONS: readonly OpportunityStatus[] = [
@@ -63,6 +68,11 @@ export const TYPE_COLORS: Record<OpportunityType, string> = {
   Internship: 'bg-safe/10 text-safe',
   Certification: 'bg-warning/10 text-warning',
   Competition: 'bg-critical/10 text-critical',
+  Event: 'bg-accent/10 text-accent',
+  Job: 'bg-safe/10 text-safe',
+  Scholarship: 'bg-warning/10 text-warning',
+  Fellowship: 'bg-accent/10 text-accent',
+  Course: 'bg-ink-faint/10 text-ink-soft',
 };
 
 export const TYPE_ICONS: Record<OpportunityType, string> = {
@@ -70,6 +80,11 @@ export const TYPE_ICONS: Record<OpportunityType, string> = {
   Internship: '💼',
   Certification: '📜',
   Competition: '🎯',
+  Event: '◇',
+  Job: '▣',
+  Scholarship: '✦',
+  Fellowship: '✧',
+  Course: '▤',
 };
 
 export const STATUS_COLORS: Record<OpportunityStatus, string> = {
