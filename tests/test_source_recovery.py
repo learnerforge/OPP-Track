@@ -30,6 +30,9 @@ class SourceRecoveryTest(unittest.TestCase):
             pages_checked=1,
             status_code=200,
             parser_version="v1",
+            pagination_complete=True,
+            result_count=0,
+            selector_evidence="API total=0; has_more=false; selector matched zero opportunity nodes",
         )
         self.assertEqual(result.pages_checked, 1)
         self.assertEqual(result.status_code, 200)
@@ -37,11 +40,36 @@ class SourceRecoveryTest(unittest.TestCase):
 
     def test_verified_empty_rejects_missing_or_invalid_evidence(self):
         with self.assertRaises(ValueError):
-            ScrapeEmptyVerified(evidence="", pages_checked=1, status_code=200, parser_version="v1")
+            ScrapeEmptyVerified(evidence="", pages_checked=1, status_code=200, parser_version="v1", pagination_complete=True, result_count=0, selector_evidence="API total=0")
         with self.assertRaises(ValueError):
-            ScrapeEmptyVerified(evidence="No results", pages_checked=0, status_code=200, parser_version="v1")
+            ScrapeEmptyVerified(evidence="No results", pages_checked=0, status_code=200, parser_version="v1", pagination_complete=True, result_count=0, selector_evidence="API total=0")
         with self.assertRaises(ValueError):
-            ScrapeEmptyVerified(evidence="No results", pages_checked=1, status_code=403, parser_version="v1")
+            ScrapeEmptyVerified(evidence="No results", pages_checked=1, status_code=403, parser_version="v1", pagination_complete=True, result_count=0, selector_evidence="API total=0")
+
+
+    def test_verified_empty_rejects_incomplete_pagination(self):
+        with self.assertRaisesRegex(ValueError, "pagination completion"):
+            ScrapeEmptyVerified(
+                evidence="HTTP 200 but pagination state unknown",
+                pages_checked=1,
+                status_code=200,
+                parser_version="v1",
+                pagination_complete=False,
+                result_count=0,
+                selector_evidence="zero cards",
+            )
+
+    def test_verified_empty_rejects_nonzero_result_count(self):
+        with self.assertRaisesRegex(ValueError, "result_count"):
+            ScrapeEmptyVerified(
+                evidence="contradictory count",
+                pages_checked=1,
+                status_code=200,
+                parser_version="v1",
+                pagination_complete=True,
+                result_count=1,
+                selector_evidence="API total=1",
+            )
 
     def test_verified_empty_advances_missing_lifecycle(self):
         # Verified absence is not an unavailable source; the normal three-run
