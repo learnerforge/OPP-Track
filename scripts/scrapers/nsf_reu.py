@@ -87,10 +87,10 @@ def scrape_nsf_reu() -> list[ScrapeItem] | ScrapeResult:
         outcome="ok",
         http_status=resp.status_code,
         pages_checked=1,
-        pagination_complete=not bool(next_links),
+        pagination_complete=False,
         parser_version="nsf-reu-table-v2",
         selector_evidence=f"Rows={len(rows)}; valid programme detail records={len(items)}",
-        evidence="NSF REU listing page parsed; pagination state checked for explicit next-page links",
+        evidence="NSF REU listing page parsed; absence of a next link does not prove the full catalogue was enumerated",
         result_count=len(items),
     )
 
