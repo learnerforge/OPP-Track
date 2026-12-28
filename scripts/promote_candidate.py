@@ -232,6 +232,14 @@ def main() -> int:
         # describe the same approved baseline.
         resolve_published_snapshot(ROOT)
 
+        # A candidate cannot be promoted from a source fleet whose downstream
+        # redistribution/attribution terms have not been explicitly approved.
+        subprocess.run(
+            [sys.executable, "scripts/audit_source_compliance.py", "--strict"],
+            cwd=ROOT,
+            check=True,
+        )
+
         candidate = (args.candidate if args.candidate.is_absolute() else ROOT / args.candidate).resolve()
         health = (args.health if args.health.is_absolute() else ROOT / args.health).resolve()
         if not _inside_repo(candidate) or not _inside_repo(health):
