@@ -166,7 +166,6 @@ def load_scrapers() -> dict[str, tuple[str, object]]:
     from scripts.scrapers.codingninjas import scrape_codingninjas
     # Remotive is intentionally disabled pending redistribution permission (issue #22).
     from scripts.scrapers.himalayas import scrape_himalayas
-    from scripts.scrapers.simplifyjobs import scrape_simplify_internships
     from scripts.scrapers.turing import scrape_turing
     # Tier 1 - Corporate Careers
     from scripts.scrapers.leetcode_problems import scrape_leetcode_problems
@@ -180,19 +179,16 @@ def load_scrapers() -> dict[str, tuple[str, object]]:
     from scripts.scrapers.flipkart import scrape_flipkart
     from scripts.scrapers.aiesec import scrape_aiesec
     # Tier 2 - Government/Institutional
-    from scripts.scrapers.nasa_internships import scrape_nasa_internships
     from scripts.scrapers.usajobs import scrape_usajobs
     from scripts.scrapers.challenge_gov import scrape_challenge_gov
     from scripts.scrapers.nsf_reu import scrape_nsf_reu
     from scripts.scrapers.cern_internships import scrape_cern_internships
-    from scripts.scrapers.mitacs import scrape_mitacs
     from scripts.scrapers.daad_rise import scrape_daad_rise
     # Tier 3 - Job Aggregators & Scholarships
     from scripts.scrapers.linkedin_jobs import scrape_linkedin_jobs
     from scripts.scrapers.indeed import scrape_indeed
     from scripts.scrapers.wellfound import scrape_wellfound
     from scripts.scrapers.yc_jobs import scrape_yc_jobs
-    from scripts.scrapers.handshake import scrape_handshake
     from scripts.scrapers.forage import scrape_forage
     from scripts.scrapers.virtual_internships import scrape_virtual_internships
     from scripts.scrapers.fastweb import scrape_fastweb
@@ -262,8 +258,8 @@ def load_scrapers() -> dict[str, tuple[str, object]]:
         "interviewbit": ("InterviewBit", scrape_interviewbit),
         "codingninjas": ("CodingNinjas", scrape_codingninjas),
         # Remotive disabled pending written permission for third-party redistribution; see issue #22.
+        # SimplifyJobs paused: public GitHub repository has no explicit redistribution license; see issue #22.
         "himalayas": ("Himalayas", scrape_himalayas),
-        "simplifyjobs": ("SimplifyJobs", scrape_simplify_internships),
         "turing": ("Turing", scrape_turing),
         # Tier 1 - Corporate Careers
         "leetcode_problems": ("LeetCode Problems", scrape_leetcode_problems),
@@ -277,19 +273,17 @@ def load_scrapers() -> dict[str, tuple[str, object]]:
         "flipkart": ("Flipkart", scrape_flipkart),
         "aiesec": ("AIESEC", scrape_aiesec),
         # Tier 2 - Government/Institutional
-        "nasa_internships": ("NASA Internships", scrape_nasa_internships),
+        # NASA, Mitacs and Handshake paused: current adapters emitted program/FAQ/navigation pages, not actionable listings; see issue #23.
         "usajobs": ("USAJobs", scrape_usajobs),
         "challenge_gov": ("Challenge.gov", scrape_challenge_gov),
         "nsf_reu": ("NSF REU", scrape_nsf_reu),
         "cern_internships": ("CERN Internships", scrape_cern_internships),
-        "mitacs": ("Mitacs", scrape_mitacs),
         "daad_rise": ("DAAD RISE", scrape_daad_rise),
         # Tier 3 - Job Aggregators & Scholarships
         "linkedin_jobs": ("LinkedIn Jobs", scrape_linkedin_jobs),
         "indeed": ("Indeed", scrape_indeed),
         "wellfound": ("Wellfound", scrape_wellfound),
         "yc_jobs": ("YC Jobs", scrape_yc_jobs),
-        "handshake": ("Handshake", scrape_handshake),
         "forage": ("Forage", scrape_forage),
         "virtual_internships": ("Virtual Internships", scrape_virtual_internships),
         "fastweb": ("Fastweb", scrape_fastweb),
