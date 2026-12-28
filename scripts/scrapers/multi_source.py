@@ -29,6 +29,7 @@ from scripts.scrapers.base import (
     ScrapeBlocked,
     ScrapeEmptyVerified,
     ScrapePartial,
+    ScrapeResult,
     is_blocked_response,
     classify_location,
     clean_text,
@@ -223,6 +224,30 @@ def _pagination_has_next(data: object) -> bool:
     return False
 
 
+def _api_pagination_complete(data: object) -> bool:
+    """Require an explicit API end marker before claiming pagination complete."""
+    if not isinstance(data, dict):
+        return False
+    if data.get("has_more") is False or data.get("hasNextPage") is False:
+        return True
+    if "next" in data and data.get("next") is None:
+        return True
+    if "nextCursor" in data and data.get("nextCursor") in ("", None):
+        return True
+    for key in ("pagination", "meta", "pageInfo"):
+        nested = data.get(key)
+        if isinstance(nested, dict):
+            if (
+                nested.get("has_more") is False
+                or nested.get("hasNextPage") is False
+                or nested.get("has_next_page") is False
+                or ("next" in nested and nested.get("next") is None)
+                or ("nextCursor" in nested and nested.get("nextCursor") in ("", None))
+            ):
+                return True
+    return False
+
+
 def _verified_zero_api_evidence(data: object) -> tuple[bool, str]:
     """Return true only when API metadata proves zero total and no next page."""
     if not isinstance(data, dict):
@@ -361,7 +386,17 @@ def _scrape_httpx(source: dict) -> list[ScrapeItem]:
             parser_version=source.get("parser_version", "multi-source-v1"),
             selector_evidence=f"CSS selector {card_sel!r} matched {len(cards)} cards",
         )
-    return items
+    return ScrapeResult(
+        items=items,
+        outcome="ok",
+        http_status=resp.status_code,
+        pages_checked=1,
+        pagination_complete=False,
+        parser_version=source.get("parser_version", "multi-source-v1"),
+        selector_evidence=f"CSS selector {card_sel!r} matched {len(cards)} cards; parsed records={len(items)}",
+        evidence="One HTML listing page parsed; pagination completeness was not proven by an explicit source end marker",
+        result_count=len(items),
+    )
 
 
 def _scrape_api(source: dict) -> list[ScrapeItem]:
@@ -421,10 +456,12 @@ def _scrape_api(source: dict) -> list[ScrapeItem]:
     if not items_list:
         verified, evidence = _verified_zero_api_evidence(data)
         if verified:
-            raise ScrapeEmptyVerified(
+            return ScrapeResult(
+                items=[],
+                outcome="success_empty_verified",
                 evidence=f"{source['id']}: {evidence}",
                 pages_checked=1,
-                status_code=resp.status_code,
+                http_status=resp.status_code,
                 parser_version=source.get("parser_version", "multi-source-v1"),
                 pagination_complete=True,
                 result_count=0,
@@ -640,7 +677,17 @@ def _parse_api_items(items_list: list[dict], source: dict) -> list[ScrapeItem]:
             f"  {title} | {opp_type} | {deadline} | score={quality_score(item)}"
         )
 
-    return items
+    return ScrapeResult(
+        items=items,
+        outcome="ok",
+        http_status=resp.status_code,
+        pages_checked=1,
+        pagination_complete=_api_pagination_complete(data),
+        parser_version=source.get("parser_version", "multi-source-v1"),
+        selector_evidence=f"JSON collection length={len(items_list)}; parsed records={len(items)}",
+        evidence="API JSON collection parsed successfully; pagination completeness is recorded only when the response exposes an explicit end marker",
+        result_count=len(items_list),
+    )
 
 
 # ---------------------------------------------------------------------------
