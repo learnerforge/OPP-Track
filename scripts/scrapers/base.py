@@ -150,7 +150,11 @@ def parse_deadline(raw: str) -> str:
 
 
 class ScrapeEmptyVerified(Exception):
-    """A source scan completed successfully and proved there are zero records."""
+    """A complete, auditable source scan proved that zero eligible records exist.
+
+    This outcome is intentionally difficult to construct. A successful HTTP
+    response or zero CSS matches alone is not evidence of an empty catalogue.
+    """
 
     def __init__(
         self,
@@ -159,6 +163,9 @@ class ScrapeEmptyVerified(Exception):
         pages_checked: int,
         status_code: int,
         parser_version: str,
+        pagination_complete: bool,
+        result_count: int,
+        selector_evidence: str,
     ):
         if not isinstance(evidence, str) or not evidence.strip():
             raise ValueError("verified-empty outcome requires evidence")
@@ -168,19 +175,45 @@ class ScrapeEmptyVerified(Exception):
             raise ValueError("verified-empty outcome requires pages_checked >= 1")
         if not isinstance(status_code, int) or not 200 <= status_code < 300:
             raise ValueError("verified-empty outcome requires a successful HTTP status")
+        if pagination_complete is not True:
+            raise ValueError("verified-empty outcome requires proven pagination completion")
+        if result_count != 0:
+            raise ValueError("verified-empty outcome requires result_count == 0")
+        if not isinstance(selector_evidence, str) or not selector_evidence.strip():
+            raise ValueError("verified-empty outcome requires selector/API evidence")
         super().__init__(evidence)
         self.evidence = evidence.strip()
         self.pages_checked = pages_checked
         self.status_code = status_code
         self.parser_version = parser_version.strip()
+        self.pagination_complete = True
+        self.result_count = 0
+        self.selector_evidence = selector_evidence.strip()
 
 
 class ScrapePartial(Exception):
     """An incomplete source scan; prior unseen records must be retained."""
 
-    def __init__(self, items: list["ScrapeItem"], detail: str = "incomplete source scan"):
+    def __init__(
+        self,
+        items: list["ScrapeItem"],
+        detail: str = "incomplete source scan",
+        *,
+        status_code: int | None = None,
+        pages_checked: int = 0,
+        pagination_complete: bool = False,
+        parser_version: str = "unversioned",
+        selector_evidence: str = "",
+    ):
         super().__init__(detail)
         self.items = items
+        self.status_code = status_code
+        self.pages_checked = max(0, int(pages_checked))
+        self.pagination_complete = bool(pagination_complete)
+        self.parser_version = parser_version
+        self.selector_evidence = selector_evidence
+
+
 
 
 def classify_job_type(title: str, employment_type: str = "") -> str:
