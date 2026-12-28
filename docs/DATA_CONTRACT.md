@@ -126,3 +126,26 @@ Before a candidate can publish, CI must prove:
 6. Classification changes have fixture/gold-set evidence.
 7. Manifest checksum/count/filename and public snapshot content are identical.
 8. Regression thresholds pass or every approved exception is explicitly documented with source-level evidence.
+
+
+## Schema version 2 — participation and geography separation (2026-12-28)
+
+New candidate records use manifest `schema_version: 2`. The migration is backward-compatible: legacy records without these fields remain readable and are not assigned invented geographic values.
+
+| Field | Meaning | Allowed / format |
+|---|---|---|
+| `participation_mode` | Canonical mode in which the opportunity is undertaken | `online`, `offline`, `hybrid`, `unknown` |
+| `location_mode` | Legacy alias retained for older clients | Must equal `participation_mode` on schema-v2 records |
+| `country` | Physical/organizing country, where explicitly stated | String; empty when unknown |
+| `state` | State/province/region of physical location | String; empty when unknown |
+| `city` | City of physical location | String; empty when unknown |
+| `venue` | Named physical venue or institution | String; empty when unknown |
+| `eligibility_regions` | Countries/regions whose residents or applicants are eligible | Array of strings; independent of venue |
+
+The legacy `location` string is retained for display and compatibility. New adapters should populate structured geography fields only when the source explicitly provides them. Do not infer an offline venue from a city mention, infer worldwide eligibility from the word “remote”, or treat `Online`/ `Offline` as geographic values.
+
+`ScrapeItem` normalizes legacy `location_mode` values into the canonical `participation_mode`, mirrors the value back to the legacy alias, and defaults missing evidence to `unknown` rather than `offline`. Candidate merging preserves previously verified geography/mode when a new scrape does not provide a value and unions eligibility-region evidence conservatively.
+
+The publisher now emits manifest `schema_version: 2`; the current last-approved public snapshot remains version 1 until a fully validated candidate is promoted. No public manifest or generated dataset was manually edited for this schema change. The Node validator accepts legacy records and enforces complete, consistent schema-v2 fields whenever `participation_mode` is present.
+
+This is the storage-contract foundation for issue #20, not completion of the classification migration. Remaining work includes source-by-source field mapping, a labelled evaluation set, location/eligibility conflict adjudication and frontend filter design.
