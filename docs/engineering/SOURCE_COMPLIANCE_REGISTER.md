@@ -5,16 +5,18 @@
 
 ## Current gate state
 
-- Built-in scraper adapters: 81.
+- Built-in scraper adapters: 80.
 - Enabled registry adapters: 57.
 - Unique active source IDs: 84.
 - Approved for production redistribution: 0.
 - Active sources awaiting terms review: 84.
-- Disabled/paused source IDs: Remotive, SimplifyJobs, NASA Internships, Mitacs and Handshake.
+- Disabled/paused source IDs: Remotive, SimplifyJobs, NASA Internships, Mitacs, Handshake and SIH.
 
 The machine-readable register is [source_compliance.json](../../data/source_compliance.json). Every active source is currently marked `unreviewed`. This is deliberate: no source has been marked approved merely because it is accessible.
 
-The scrape workflows now run `python scripts/audit_source_compliance.py --strict` before candidate promotion. Scraping/candidate generation may be used for research, but production promotion remains blocked until all active sources are reviewed and explicitly approved.
+The scrape workflows now run `python scripts/audit_source_compliance.py --strict` before candidate promotion. Scraping/candidate generation may be used for research, but production promotion remains blocked until all active sources are reviewed and explicitly approved. The promotion command itself repeats this strict check, so invoking `scripts/promote_candidate.py` manually cannot bypass the policy.
+
+The explicit retirement policy in [retired_sources.json](../../data/retired_sources.json) removes the 81 current candidate records from Remotive, SimplifyJobs, NASA Internships, Mitacs and Handshake during the next candidate-generation run. The currently published snapshot has not been rewritten: it still contains last-approved records from these sources until a new candidate clears all data-quality and compliance gates. This is deliberate; no generated dataset was hand-edited.
 
 ## Reviewed source findings
 
