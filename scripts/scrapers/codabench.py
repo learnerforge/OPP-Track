@@ -10,7 +10,7 @@ from datetime import datetime, timezone, timedelta
 
 import httpx
 
-from scripts.scrapers.base import ScrapeItem, parse_deadline, clean_text, deduplicate_by_link
+from scripts.scrapers.base import ScrapeBlocked, ScrapeItem, ScrapePartial, parse_deadline, clean_text, deduplicate_by_link
 
 logger = logging.getLogger(__name__)
 
@@ -25,58 +25,66 @@ HEADERS = {"User-Agent": USER_AGENT, "Accept": "application/json"}
 
 
 def _fetch_all_competitions() -> list[dict]:
-    """Fetch competitions from the API (returns a plain JSON list)."""
-    try:
-        resp = httpx.get(
-            CODABENCH_LIST,
-            params={"page": "1", "page_size": "100"},
-            timeout=30,
-            follow_redirects=True,
-            headers=HEADERS,
-        )
-        if resp.status_code != 200:
-            return []
-        data = resp.json()
-        # API returns a plain list, not a paginated dict
-        if isinstance(data, list):
-            return data
-        return data.get("results", []) if isinstance(data, dict) else []
-    except Exception as e:
-        logger.debug("Codabench list fetch failed: %s", e)
-        return []
+    """Fetch the first API page and refuse to call a capped page complete."""
+    resp = httpx.get(
+        CODABENCH_LIST,
+        params={"page": "1", "page_size": "100"},
+        timeout=30,
+        follow_redirects=True,
+        headers=HEADERS,
+    )
+    if resp.status_code in {403, 429, 503}:
+        raise ScrapeBlocked(f"Codabench API blocked request (HTTP {resp.status_code})", source="Codabench", status=resp.status_code)
+    if resp.status_code != 200:
+        raise RuntimeError(f"Codabench API returned HTTP {resp.status_code}")
+    data = resp.json()
+    if isinstance(data, list):
+        competitions = data
+        if len(competitions) >= 100:
+            raise ScrapePartial([], "Codabench API returned a full 100-record page; pagination is not implemented")
+        return competitions
+    if isinstance(data, dict) and isinstance(data.get("results"), list):
+        competitions = data["results"]
+        next_page = data.get("next")
+        count = data.get("count")
+        if next_page or (isinstance(count, int) and count > len(competitions)):
+            raise ScrapePartial([], "Codabench API response indicates more pages; adapter has not traversed pagination")
+        return competitions
+    raise ValueError("Codabench API response has no recognized competition collection")
 
 
 def _get_active_phases(comp_id: int) -> list[dict]:
-    """Fetch detail and return non-"Previous" phases with future end dates."""
-    try:
-        resp = httpx.get(
-            f"{CODABENCH_BASE}/api/competitions/{comp_id}/",
-            timeout=20,
-            headers=HEADERS,
-        )
-        if resp.status_code != 200:
-            return []
-        detail = resp.json()
-        phases = detail.get("phases", [])
-        now = datetime.now(timezone.utc)
-        active = []
-        for ph in phases:
-            status = ph.get("status", "")
-            if status == "Previous":
-                continue
-            end_str = ph.get("end", "")
-            if not end_str:
+    """Fetch detail and return non-Previous phases with future end dates."""
+    resp = httpx.get(
+        f"{CODABENCH_BASE}/api/competitions/{comp_id}/",
+        timeout=20,
+        headers=HEADERS,
+    )
+    if resp.status_code in {403, 429, 503}:
+        raise ScrapeBlocked(f"Codabench detail API blocked request (HTTP {resp.status_code})", source="Codabench", status=resp.status_code)
+    if resp.status_code != 200:
+        raise RuntimeError(f"Codabench detail API returned HTTP {resp.status_code} for competition {comp_id}")
+    detail = resp.json()
+    if not isinstance(detail, dict) or not isinstance(detail.get("phases"), list):
+        raise ValueError(f"Codabench detail schema changed for competition {comp_id}")
+    phases = detail["phases"]
+    now = datetime.now(timezone.utc)
+    active = []
+    for ph in phases:
+        status = ph.get("status", "")
+        if status == "Previous":
+            continue
+        end_str = ph.get("end", "")
+        if not end_str:
+            active.append(ph)
+            continue
+        try:
+            end_dt = datetime.fromisoformat(end_str.replace("Z", "+00:00"))
+            if end_dt > now:
                 active.append(ph)
-                continue
-            try:
-                end_dt = datetime.fromisoformat(end_str.replace("Z", "+00:00"))
-                if end_dt > now:
-                    active.append(ph)
-            except (ValueError, TypeError):
-                active.append(ph)
-        return active
-    except Exception:
-        return []
+        except (ValueError, TypeError):
+            active.append(ph)
+    return active
 
 
 def scrape_codabench() -> list[ScrapeItem]:
@@ -86,8 +94,7 @@ def scrape_codabench() -> list[ScrapeItem]:
 
     all_comps = _fetch_all_competitions()
     if not all_comps:
-        logger.warning("Codabench: no competitions returned from API")
-        return items
+        raise ScrapePartial([], "Codabench API returned zero competitions without complete empty-result evidence")
 
     # Sort by most recently created first
     sorted_comps = sorted(
@@ -151,6 +158,8 @@ def scrape_codabench() -> list[ScrapeItem]:
 
     items = deduplicate_by_link(items)
     logger.info("Codabench: scraped %d active competitions", len(items))
+    if len(sorted_comps) > 15:
+        raise ScrapePartial(items, f"Codabench detail inspection capped at 15 of {len(sorted_comps)} competitions")
     return items
 
 
