@@ -164,7 +164,7 @@ def load_scrapers() -> dict[str, tuple[str, object]]:
     from scripts.scrapers.prepbytes import scrape_prepbytes
     from scripts.scrapers.interviewbit import scrape_interviewbit
     from scripts.scrapers.codingninjas import scrape_codingninjas
-    from scripts.scrapers.remotive import scrape_remotive
+    # Remotive is intentionally disabled pending redistribution permission (issue #22).
     from scripts.scrapers.himalayas import scrape_himalayas
     from scripts.scrapers.simplifyjobs import scrape_simplify_internships
     from scripts.scrapers.turing import scrape_turing
@@ -261,7 +261,7 @@ def load_scrapers() -> dict[str, tuple[str, object]]:
         "prepbytes": ("PrepBytes", scrape_prepbytes),
         "interviewbit": ("InterviewBit", scrape_interviewbit),
         "codingninjas": ("CodingNinjas", scrape_codingninjas),
-        "remotive": ("Remotive", scrape_remotive),
+        # Remotive disabled pending written permission for third-party redistribution; see issue #22.
         "himalayas": ("Himalayas", scrape_himalayas),
         "simplifyjobs": ("SimplifyJobs", scrape_simplify_internships),
         "turing": ("Turing", scrape_turing),
