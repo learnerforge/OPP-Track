@@ -149,6 +149,55 @@ def parse_deadline(raw: str) -> str:
     return ""
 
 
+@dataclass
+class ScrapeResult:
+    """Common adapter return contract with explicit extraction evidence.
+
+    Legacy adapters may still return list[ScrapeItem]; run_scraper wraps
+    those with an explicitly uninstrumented evidence record. New adapters
+    should return ScrapeResult so transport, pagination and parser evidence is
+    never discarded by the orchestrator.
+    """
+
+    items: list["ScrapeItem"]
+    outcome: str = "ok"
+    http_status: int | None = None
+    pages_checked: int = 0
+    pagination_complete: bool = False
+    parser_version: str = "unversioned"
+    selector_evidence: str = ""
+    evidence: str = ""
+    detail: str = ""
+    result_count: int | None = None
+
+    def __post_init__(self) -> None:
+        allowed = {
+            "ok", "success_empty_verified", "empty_unverified",
+            "partial", "blocked", "error",
+        }
+        if self.outcome not in allowed:
+            raise ValueError(f"unsupported scrape outcome: {self.outcome}")
+        if not isinstance(self.items, list):
+            raise TypeError("ScrapeResult.items must be a list")
+        if self.pages_checked < 0:
+            raise ValueError("pages_checked cannot be negative")
+        if self.outcome == "success_empty_verified":
+            if self.items:
+                raise ValueError("verified-empty result cannot contain items")
+            if self.result_count != 0:
+                raise ValueError("verified-empty result requires result_count == 0")
+            if self.pagination_complete is not True:
+                raise ValueError("verified-empty result requires complete pagination")
+            if self.pages_checked < 1:
+                raise ValueError("verified-empty result requires at least one page checked")
+            if self.http_status is None or not 200 <= self.http_status < 300:
+                raise ValueError("verified-empty result requires a successful HTTP status")
+            if not self.parser_version.strip() or not self.selector_evidence.strip() or not self.evidence.strip():
+                raise ValueError("verified-empty result requires parser, selector and source evidence")
+        elif self.outcome == "ok" and not self.items:
+            raise ValueError("an empty result must be empty_unverified or success_empty_verified")
+
+
 class ScrapeEmptyVerified(Exception):
     """A complete, auditable source scan proved that zero eligible records exist.
 
