@@ -14,17 +14,14 @@ concurrency:
   cancel-in-progress: false
 
 # contents: write = commit/push the published dataset.
-# issues: write = the §11.6 failure rail ("open ONE data-pipeline-alert issue");
-# GitHub gives the token no issue access unless it is listed here, and the plan
-# forbids secrets, so this is the minimal grant that makes the alert possible.
+# issues: write = the §11.6 failure rail ("open ONE data-pipeline-alert issue").
+# USAJOBS API credentials are repository secrets scoped only to the scrape step.
 permissions:
   contents: write
   issues: write
 
 env:
   TZ: UTC
-  USAJOBS_API_KEY: ${{ secrets.USAJOBS_API_KEY }}
-  USAJOBS_USER_AGENT: ${{ secrets.USAJOBS_USER_AGENT }}
 
 jobs:
   scrape:
@@ -82,6 +79,9 @@ jobs:
       # on stale data. --detailed already does post-scrape enrichment, and
       # validation re-runs below as the blocking npm gate.
       - name: "Scrape (full pass: multi + detailed)"
+        env:
+          USAJOBS_API_KEY: ${{ secrets.USAJOBS_API_KEY }}
+          USAJOBS_USER_AGENT: ${{ secrets.USAJOBS_USER_AGENT }}
         run: python scripts/scrapers/run_all.py --multi --detailed --output data/candidates/scraped_opportunities.json --health-output data/candidates/scraper_health.json
 
       - name: Install npm dependencies
