@@ -15,8 +15,10 @@ import re
 import httpx
 
 from scripts.scrapers.base import (
+    ScrapeBlocked,
     ScrapeItem,
     ScrapePartial,
+    ScrapeResult,
     clean_text,
     deduplicate_by_link,
     classify_job_type,
@@ -52,7 +54,7 @@ def _extract_eligibility(description: str) -> str:
     """Build a real eligibility string from the listing description text."""
     plain = _strip_html(description)
     if not plain:
-        return "Remote position open to qualified candidates worldwide."
+        return "Eligibility not specified by the source API; verify the employer posting."
 
     # Prefer the "What you have" style requirements section when present.
     for marker in ("what you have", "requirements", "qualifications"):
@@ -68,17 +70,15 @@ def _extract_eligibility(description: str) -> str:
 
 
 def _build_link(job: dict) -> str:
-    """Prefer the canonical per-company application link from the API."""
-    app_link = job.get("applicationLink") or job.get("guid")
-    if app_link:
-        return app_link
-
-    slug = job.get("companySlug", "")
-    title_slug = job.get("title", "").lower().replace(" ", "-")
-    title_slug = "".join(c for c in title_slug if c.isalnum() or c == "-")
-    if slug:
-        return f"{HIMALAYAS_BASE}/jobs/{slug}/{title_slug}"
-    return f"{HIMALAYAS_BASE}/jobs"
+    """Return a canonical job URL; never substitute the generic jobs index."""
+    for key in ("url", "jobUrl", "applicationLink", "guid"):
+        candidate = str(job.get(key) or "").strip()
+        if candidate.startswith(("https://", "http://")):
+            return candidate
+    slug = str(job.get("slug") or job.get("jobSlug") or "").strip()
+    if slug and not slug.startswith(("http://", "https://")):
+        return f"{HIMALAYAS_BASE}/jobs/{slug.strip('/')}"
+    return ""
 
 
 def scrape_himalayas() -> list[ScrapeItem]:
@@ -98,16 +98,18 @@ def scrape_himalayas() -> list[ScrapeItem]:
                 "User-Agent": USER_AGENT,
                 "Accept": "application/json",
             })
-        except Exception as e:
-            logger.error("Himalayas request failed on page %d: %s", page_num + 1, e)
-            return []
+        except Exception as exc:
+            raise RuntimeError(f"Himalayas request failed on page {page_num + 1}: {type(exc).__name__}") from exc
 
+        if resp.status_code in {403, 429, 503}:
+            raise ScrapeBlocked(f"Himalayas API blocked request on page {page_num + 1} (HTTP {resp.status_code})", source="Himalayas", status=resp.status_code)
         if resp.status_code != 200:
-            logger.warning("Himalayas API returned %d", resp.status_code)
-            return []
+            raise RuntimeError(f"Himalayas API returned HTTP {resp.status_code} on page {page_num + 1}")
 
         data = resp.json()
-        jobs = data.get("jobs", [])
+        if not isinstance(data, dict) or not isinstance(data.get("jobs"), list):
+            raise RuntimeError(f"Himalayas API schema changed on page {page_num + 1}")
+        jobs = data["jobs"]
         all_jobs.extend(jobs)
         cursor = data.get("nextCursor", "")
         logger.info("  Page %d: %d jobs (total so far: %d)", page_num + 1, len(jobs), len(all_jobs))
@@ -127,6 +129,8 @@ def scrape_himalayas() -> list[ScrapeItem]:
             continue
 
         link = _build_link(job)
+        if not link:
+            continue
         link_key = link.rstrip("/").lower()
         if link_key in seen_links:
             continue
@@ -134,7 +138,7 @@ def scrape_himalayas() -> list[ScrapeItem]:
 
         company = clean_text(job.get("companyName", ""))
         locations = job.get("locationRestrictions", [])
-        location_str = ", ".join(locations[:3]) if locations else "Remote"
+        location_str = ", ".join(locations[:3]) if locations else ""
         description = job.get("description", "") or ""
 
         eligibility = _extract_eligibility(description)
@@ -168,7 +172,7 @@ def scrape_himalayas() -> list[ScrapeItem]:
             deadline="",
             eligibility=eligibility,
             tags=tags,
-            location="Online",
+            location=location_str or "Not specified",
             location_mode="online",
             organizer=company,
             notes=" ".join(notes_parts),
@@ -181,8 +185,36 @@ def scrape_himalayas() -> list[ScrapeItem]:
     items = deduplicate_by_link(items)
     logger.info("Himalayas: scraped %d items", len(items))
     if cursor or len(items) >= MAX_ITEMS:
-        raise ScrapePartial(items, "Himalayas scan hit a page/item limit; unseen records are not confirmed absent")
-    return items
+        raise ScrapePartial(
+            items,
+            "Himalayas scan hit a page/item limit; unseen records are not confirmed absent",
+            status_code=resp.status_code if "resp" in locals() else None,
+            pages_checked=min(MAX_PAGES, page_num + 1),
+            pagination_complete=False,
+            parser_version="himalayas-jobs-api-v2",
+            selector_evidence=f"API job records fetched={len(all_jobs)}; valid detail URLs={len(items)}; cursor_remaining={bool(cursor)}",
+        )
+    if not items:
+        raise ScrapePartial(
+            [],
+            "Himalayas API returned no valid individual job records; empty source state is unverified",
+            status_code=resp.status_code if "resp" in locals() else None,
+            pages_checked=min(MAX_PAGES, page_num + 1),
+            pagination_complete=False,
+            parser_version="himalayas-jobs-api-v2",
+            selector_evidence=f"API job records fetched={len(all_jobs)}; valid detail URLs=0",
+        )
+    return ScrapeResult(
+        items=items,
+        outcome="ok",
+        http_status=resp.status_code,
+        pages_checked=page_num + 1,
+        pagination_complete=True,
+        parser_version="himalayas-jobs-api-v2",
+        selector_evidence=f"API job records fetched={len(all_jobs)}; valid canonical detail URLs={len(items)}",
+        evidence="Himalayas API cursor reached an explicit terminal state",
+        result_count=len(all_jobs),
+    )
 
 
 if __name__ == "__main__":
