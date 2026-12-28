@@ -21,9 +21,14 @@ export interface Opportunity {
 
 export type OpportunityType =
   | 'Hackathon'
+  | 'Competition'
+  | 'Event'
   | 'Internship'
-  | 'Certification'
-  | 'Competition';
+  | 'Job'
+  | 'Scholarship'
+  | 'Fellowship'
+  | 'Course'
+  | 'Certification';
 
 export type OpportunityStatus =
   | 'Not Started'
