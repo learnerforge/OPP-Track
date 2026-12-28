@@ -94,6 +94,9 @@ jobs:
       - name: Sanity / regression gate (E2)
         run: python scripts/sanity_gate.py --current data/candidates/scraped_opportunities.json --previous data/manifest.json --health data/candidates/scraper_health.json
 
+      - name: Source redistribution compliance gate
+        run: python scripts/audit_source_compliance.py --strict
+
       - name: Promote approved candidate
         run: python scripts/promote_candidate.py --candidate data/candidates/scraped_opportunities.json --health data/candidates/scraper_health.json
 
