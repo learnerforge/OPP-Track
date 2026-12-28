@@ -39,7 +39,7 @@ def _get_course_urls(limit: int = 50) -> tuple[list[str], bool, int]:
     urls = re.findall(r"<loc>(.*?)</loc>", resp.text)
     courses = []
     for url in urls:
-        match = re.match(r"https://www\\.edx\\.org/learn/([^/]+)/([^/]+)", url)
+        match = re.match(r"https://www\.edx\.org/learn/([^/]+)/([^/]+)", url)
         if match and "/es/" not in url:
             courses.append(url)
     if not courses:
