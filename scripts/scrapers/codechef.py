@@ -11,7 +11,7 @@ import logging
 
 import httpx
 
-from scripts.scrapers.base import ScrapeItem, parse_deadline, clean_text, deduplicate_by_link
+from scripts.scrapers.base import ScrapeBlocked, ScrapeItem, ScrapePartial, ScrapeResult, parse_deadline, clean_text, deduplicate_by_link
 
 logger = logging.getLogger(__name__)
 
@@ -25,63 +25,74 @@ USER_AGENT = (
 
 
 def _fetch_contests(mode: str = "all", offset: int = 0) -> list[dict]:
-    """Fetch contests from CodeChef API."""
-    try:
-        resp = httpx.get(
-            CODECHEF_API,
-            params={
-                "sort_by": "START",
-                "sorting_order": "asc",
-                "offset": str(offset),
-                "mode": mode,
-            },
-            timeout=30,
-            follow_redirects=True,
-            headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
-        )
-        if resp.status_code == 200:
-            data = resp.json()
-            if isinstance(data, dict):
-                for key in ("contests", "data", "future_contests", "present_contests", "past_contests"):
-                    if isinstance(data.get(key), list):
-                        return data[key]
-            if isinstance(data, list):
-                return data
-    except Exception as e:
-        logger.debug("CodeChef API failed: %s", e)
-    return []
+    """Fetch contests and raise on transport/schema failures."""
+    resp = httpx.get(
+        CODECHEF_API,
+        params={
+            "sort_by": "START",
+            "sorting_order": "asc",
+            "offset": str(offset),
+            "mode": mode,
+        },
+        timeout=30,
+        follow_redirects=True,
+        headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
+    )
+    if resp.status_code in {403, 429, 503}:
+        raise ScrapeBlocked(f"CodeChef API blocked request (HTTP {resp.status_code})", source="CodeChef", status=resp.status_code)
+    if resp.status_code != 200:
+        raise RuntimeError(f"CodeChef API returned HTTP {resp.status_code}")
+    data = resp.json()
+    if isinstance(data, dict):
+        for key in ("contests", "data", "future_contests", "present_contests", "past_contests"):
+            if isinstance(data.get(key), list):
+                return data[key]
+    if isinstance(data, list):
+        return data
+    raise ValueError("CodeChef API response has no recognized contest collection")
 
 
-def scrape_codechef() -> list[ScrapeItem]:
-    """Scrape CodeChef contests."""
+def scrape_codechef() -> list[ScrapeItem] | ScrapeResult:
+    """Scrape future and present CodeChef contests without hiding API failures."""
     items: list[ScrapeItem] = []
+    failures: list[str] = []
+    last_status = 200
+    successful_modes = 0
     logger.info("Fetching CodeChef contests")
 
-    # Fetch future and present contests
-    for status in ["future", "present"]:
-        contests = _fetch_contests(mode=status)
-        logger.info("CodeChef %s contests: %d", status, len(contests))
+    for status in ("future", "present"):
+        try:
+            contests = _fetch_contests(mode=status)
+            successful_modes += 1
+            logger.info("CodeChef %s contests: %d", status, len(contests))
+        except ScrapeBlocked:
+            raise
+        except Exception as exc:
+            failures.append(f"{status}: {type(exc).__name__}")
+            continue
 
         for entry in contests:
             if not isinstance(entry, dict):
                 continue
 
-            name = entry.get("contest_name", entry.get("name", "")).strip()
-            code = entry.get("contest_code", entry.get("code", "")).strip()
-            if not name and not code:
+            name = str(entry.get("contest_name", entry.get("name", "")) or "").strip()
+            code = str(entry.get("contest_code", entry.get("code", "")) or "").strip()
+            if not name or not code:
                 continue
 
-            contest_url = f"{CODECHEF_BASE}/contests/{code}" if code else entry.get("url", "")
-
-            # Parse start time (format: "2026-08-25T14:30:00+0000" or "31 Aug 2026 19:00:00")
+            contest_url = f"{CODECHEF_BASE}/contests/{code}"
             start_time = entry.get("contest_start_date_iso", entry.get("start_date", entry.get("start_date2", "")))
-            deadline = ""
+            start_date = ""
             if start_time:
                 if isinstance(start_time, (int, float)):
                     from datetime import datetime, timezone
-                    deadline = datetime.fromtimestamp(start_time, tz=timezone.utc).strftime("%Y-%m-%d")
+                    start_date = datetime.fromtimestamp(start_time, tz=timezone.utc).strftime("%Y-%m-%d")
                 else:
-                    deadline = parse_deadline(str(start_time).split("T")[0])
+                    start_date = parse_deadline(str(start_time).split("T")[0])
+
+            # Contest start is not necessarily a registration deadline.
+            deadline_raw = entry.get("registration_deadline") or entry.get("registration_end_date")
+            deadline = parse_deadline(str(deadline_raw)) if deadline_raw else ""
 
             duration_raw = entry.get("contest_duration", entry.get("duration", 0))
             try:
@@ -90,13 +101,14 @@ def scrape_codechef() -> list[ScrapeItem]:
                 duration_seconds = 0
             duration_hours = duration_seconds // 3600 if duration_seconds else 0
 
-            # Determine contest type
-            contest_type = entry.get("type", "")
+            contest_type = str(entry.get("type", "") or "").strip()
             tags = ["competitive programming", "algorithms"]
             if contest_type:
                 tags.append(contest_type.lower())
 
             notes_parts = ["Source: CodeChef."]
+            if start_date:
+                notes_parts.append(f"Contest starts: {start_date}.")
             if duration_hours:
                 notes_parts.append(f"Duration: {duration_hours} hours.")
 
@@ -106,17 +118,47 @@ def scrape_codechef() -> list[ScrapeItem]:
                 source="CodeChef",
                 link=contest_url,
                 deadline=deadline,
-                eligibility="Global participants",
+                eligibility="See contest terms; eligibility and region restrictions vary.",
                 tags=tags,
-                location="Online",
+                location="Not specified",
+                location_mode="online",
                 notes=" ".join(notes_parts),
             )
             if not item.validate():
                 items.append(item)
 
     items = deduplicate_by_link(items)
-    logger.info("CodeChef: scraped %d contests", len(items))
-    return items
+    if successful_modes == 0:
+        raise RuntimeError("Both CodeChef future and present API requests failed")
+    if not items:
+        raise ScrapePartial(
+            [],
+            "CodeChef API requests succeeded but no valid contest records were extracted",
+            pages_checked=2,
+            pagination_complete=False,
+            parser_version="codechef-contests-api-v2",
+            selector_evidence=f"Successful mode responses={successful_modes}; valid contests=0",
+        )
+    if failures:
+        raise ScrapePartial(
+            items,
+            "One or more CodeChef contest modes failed: " + "; ".join(failures),
+            pages_checked=2,
+            pagination_complete=False,
+            parser_version="codechef-contests-api-v2",
+            selector_evidence=f"Valid contest records={len(items)}; failed modes={len(failures)}",
+        )
+    return ScrapeResult(
+        items=items,
+        outcome="ok",
+        http_status=last_status,
+        pages_checked=2,
+        pagination_complete=False,
+        parser_version="codechef-contests-api-v2",
+        selector_evidence=f"Future/present mode API responses parsed; unique contest URLs={len(items)}",
+        evidence="CodeChef future and present collections parsed; endpoint pagination completion is not explicitly exposed",
+        result_count=len(items),
+    )
 
 
 if __name__ == "__main__":
