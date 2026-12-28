@@ -754,9 +754,12 @@ def run_multi_source(
             if isinstance(result, ScrapeResult):
                 items = result.items
                 all_items.extend(items)
-                if result.outcome in {"partial", "blocked", "error", "empty_unverified"}:
+                if result.outcome in {"partial", "blocked", "error", "empty_unverified"} or (
+                    result.outcome == "ok" and not result.pagination_complete
+                ):
                     failed += 1
-                    logger.warning(f"[{sid}] {result.outcome.upper()} — {len(items)} items; {result.detail}")
+                    status = "partial" if result.outcome == "ok" else result.outcome
+                    logger.warning(f"[{sid}] {status.upper()} — {len(items)} items; {result.detail or 'pagination completion not proven'}")
                 else:
                     succeeded += 1
                     logger.info(f"[{sid}] {result.outcome.upper()} — {len(items)} items scraped")
