@@ -49,6 +49,7 @@ from scripts.scrapers.base import (
     ScrapeBlocked,
     ScrapePartial,
     ScrapeEmptyVerified,
+    ScrapeResult,
     deduplicate,
     deduplicate_by_link,
     filter_stale,
@@ -313,8 +314,27 @@ def run_scraper(name: str, func, *, retries: int = 1) -> tuple[list[ScrapeItem],
         logging.info(f"--- Running {name} scraper" + (f" (attempt {attempt})" if attempt > 1 else "") + " ---")
         t0 = time.time()
         try:
-            results = func()
+            raw_result = func()
             elapsed = time.time() - t0
+            if isinstance(raw_result, ScrapeResult):
+                results = raw_result.items
+                status = raw_result.outcome
+                logging.info(f"    {name} finished in {elapsed:.1f}s — {len(results)} items [{status}]")
+                return results, {
+                    "status": status,
+                    "outcome": status,
+                    "items": len(results),
+                    "elapsed_s": round(elapsed, 1),
+                    "http_status": raw_result.http_status,
+                    "pages_checked": raw_result.pages_checked,
+                    "pagination_complete": raw_result.pagination_complete,
+                    "parser_version": raw_result.parser_version,
+                    "selector_evidence": raw_result.selector_evidence,
+                    "evidence": raw_result.evidence,
+                    "detail": raw_result.detail,
+                    "result_count": raw_result.result_count,
+                }
+            results = raw_result
             status = classify_scrape_result(results)
             logging.info(f"    {name} finished in {elapsed:.1f}s — {len(results)} items [{status}]")
             return results, {
