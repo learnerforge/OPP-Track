@@ -55,16 +55,17 @@ class SourceRetirementTests(unittest.TestCase):
             self.assertIn("Existing opportunity", [row.title for row in merged])
 
     def test_retired_source_is_exempted_without_changing_other_thresholds(self):
-        current = [{"source": "Active Source"}]
+        current = [{"source": "Active Source"} for _ in range(4)]
         errors, warnings = regression_checks(
             current,
             baseline_total=None,
             baseline_per_source={"Remotive": 10, "Active Source": 10},
             retired_sources={"remotive"},
         )
-        self.assertEqual(errors, [])
+        self.assertEqual(len(errors), 1)
+        self.assertIn("Active Source", errors[0])
+        self.assertIn("regressed", errors[0])
         self.assertTrue(any("Remotive" in warning and "intentionally retired" in warning for warning in warnings))
-        self.assertTrue(any("Active Source" in warning and "regressed" in warning for warning in errors + warnings))
 
     def test_invalid_retirement_policy_fails_closed(self):
         with tempfile.TemporaryDirectory() as temp:
