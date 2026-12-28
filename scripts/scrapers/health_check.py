@@ -12,7 +12,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from scripts.scrapers.run_all import atomic_write_json, check_scraper_dependencies, load_scrapers
+from scripts.scrapers.run_all import atomic_write_json, check_scraper_dependencies, load_scrapers, run_scraper
 
 logger = logging.getLogger("opptrack.health_check")
 OUTPUT_FILE = PROJECT_ROOT / "data" / "candidates" / "scraper_health.diagnostic.json"
@@ -39,30 +39,13 @@ SKIP = {
 
 def run_one(pair):
     source_id, (label, func) = pair
-    started = time.monotonic()
-    try:
-        items = func()
-        count = len(items or [])
-        status = "ok" if count else "empty_unverified"
-        detail = None
-    except Exception as exc:  # source failures are recorded, not hidden
-        count = 0
-        message = str(exc)
-        lowered = message.lower()
-        status = (
-            "blocked"
-            if any(token in lowered for token in ("403", "429", "captcha", "cloudflare", "rate limit"))
-            else "error"
-        )
-        detail = message[:240]
-
+    _, outcome = run_scraper(source_id, func, retries=0)
     return source_id, {
-        "status": status,
-        "items": count,
-        "time_s": round(time.monotonic() - started, 2),
-        **({"detail": detail} if detail else {}),
+        **outcome,
+        "source": label,
+        "time_s": outcome.get("elapsed_s", 0.0),
+        "diagnostic_only": True,
     }
-
 
 def main() -> int:
     logging.basicConfig(
