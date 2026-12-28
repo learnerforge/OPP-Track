@@ -279,7 +279,7 @@ def _verified_zero_api_evidence(data: object) -> tuple[bool, str]:
     return False, ""
 
 
-def _scrape_scrapling(source: dict) -> list[ScrapeItem]:
+def _scrape_scrapling(source: dict) -> list[ScrapeItem] | ScrapeResult:
     """Fetch with StealthyFetcher and parse with source-specific CSS selectors."""
     url = source["url"]
     sel = source.get("selectors", {})
@@ -333,10 +333,20 @@ def _scrape_scrapling(source: dict) -> list[ScrapeItem]:
             parser_version=source.get("parser_version", "multi-source-v1"),
             selector_evidence=f"CSS selector {card_sel!r} matched {len(cards)} cards",
         )
-    return items
+    return ScrapeResult(
+        items=items,
+        outcome="ok",
+        http_status=status_code,
+        pages_checked=1,
+        pagination_complete=False,
+        parser_version=source.get("parser_version", "multi-source-v1"),
+        selector_evidence=f"CSS selector {card_sel!r} matched {len(cards)} cards; parsed records={len(items)}",
+        evidence="One HTML listing page parsed; pagination completeness was not proven by an explicit source end marker",
+        result_count=len(items),
+    )
 
 
-def _scrape_httpx(source: dict) -> list[ScrapeItem]:
+def _scrape_httpx(source: dict) -> list[ScrapeItem] | ScrapeResult:
     """Fetch static HTML with httpx and parse with CSS selectors."""
     url = source["url"]
     sel = source.get("selectors", {})
@@ -399,18 +409,16 @@ def _scrape_httpx(source: dict) -> list[ScrapeItem]:
     )
 
 
-def _scrape_api(source: dict) -> list[ScrapeItem]:
-    """Make a direct API call and try to interpret the JSON response."""
+def _scrape_api(source: dict) -> list[ScrapeItem] | ScrapeResult:
+    """Make a direct API call and require a recognized, evidence-bearing response."""
     url = source["url"]
-    sel = source.get("selectors", {})
     logger.info(f"[{source['id']}] Fetching (api): {url}")
 
-    resp = httpx.get(url, follow_redirects=True, timeout=30, headers={
+    resp = _httpx_get(url, follow_redirects=True, timeout=30, headers={
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                       "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
         "Accept": "application/json",
     })
-
     _check_http_status(resp.status_code, source_id=source["id"], url=url, body=resp.text)
 
     try:
@@ -418,8 +426,6 @@ def _scrape_api(source: dict) -> list[ScrapeItem]:
     except Exception as exc:
         raise RuntimeError(f"[{source['id']}] API returned invalid JSON: {exc}") from exc
 
-    # Preserve an explicitly empty array: absence of records is not the same as
-    # an unrecognised response shape. Never guess that an unknown schema is empty.
     items_list: list[dict] | None = None
     if isinstance(data, list):
         items_list = data
@@ -438,7 +444,10 @@ def _scrape_api(source: dict) -> list[ScrapeItem]:
                 candidate = data.get(key)
                 if isinstance(candidate, list):
                     if candidate and isinstance(candidate[0], dict) and "node" in candidate[0]:
-                        items_list = [entry["node"] for entry in candidate if isinstance(entry, dict) and isinstance(entry.get("node"), dict)]
+                        items_list = [
+                            entry["node"] for entry in candidate
+                            if isinstance(entry, dict) and isinstance(entry.get("node"), dict)
+                        ]
                     else:
                         items_list = candidate
                     break
@@ -496,7 +505,19 @@ def _scrape_api(source: dict) -> list[ScrapeItem]:
             parser_version=source.get("parser_version", "multi-source-v1"),
             selector_evidence=f"JSON collection length={len(items_list)}; next-page signal present",
         )
-    return items
+
+    complete = _api_pagination_complete(data)
+    return ScrapeResult(
+        items=items,
+        outcome="ok",
+        http_status=resp.status_code,
+        pages_checked=1,
+        pagination_complete=complete,
+        parser_version=source.get("parser_version", "multi-source-v1"),
+        selector_evidence=f"JSON collection length={len(items_list)}; parsed records={len(items)}",
+        evidence="API JSON collection parsed; pagination is complete only when an explicit end marker is present",
+        result_count=len(items_list),
+    )
 
 
 # ---------------------------------------------------------------------------
