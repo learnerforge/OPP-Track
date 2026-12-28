@@ -2,17 +2,18 @@
 
 ## Inventory
 
-- Built-in adapters registered in `run_all.py`: **81**.
+- Built-in adapters registered in `run_all.py`: **80**.
 - Registry adapters in `scripts/scrapers/sources.json`: **60 total, 57 enabled, 3 paused**.
 - Unique active source IDs across both mechanisms: **84**.
 - Registry execution methods among enabled entries: **37 Scrapling, 18 HTTPX, 2 API**.
 - Scraper execution is currently paused by repository variable `ENABLE_DATA_PIPELINE`; do not infer that the full live source fleet was exercised by CI.
 
 Paused adapters:
+- SIH: hard-coded 2026 deadline has passed; awaiting a verified 2027 source.
 - NASA Internships: broad page selectors returned FAQ/program pages rather than actionable internship postings.
 - Mitacs: broad page selectors returned programme information sections; current Summer 2027 call is closed.
 - Handshake: configured employer landing page is not a public opportunity feed.
-- Remotive and SimplifyJobs are not in the active registry: provider redistribution terms / license status are unresolved. See [source compliance register](SOURCE_COMPLIANCE_REGISTER.md).
+- Remotive and SimplifyJobs are not in the active registry: provider redistribution terms / license status are unresolved. See [source compliance register](SOURCE_COMPLIANCE_REGISTER.md). The [retired source policy](../../data/retired_sources.json) removes their existing records (along with the paused NASA, Mitacs and Handshake records) from the next generated candidate, without hand-editing generated JSON.
 
 ## Current adapter contract
 
