@@ -1109,7 +1109,8 @@
       "rate_limit": "not_reviewed",
       "reviewed_at": null,
       "evidence_url": null,
-      "review_notes": "Source-specific terms, redistribution rights, attribution, caching and request limits require manual review before production publication."
+      "review_notes": "Paused: adapter hard-codes expired 20 September 2026 SIH deadline and generic listing URLs; awaiting verified 2027 source.",
+      "operational_status": "paused"
     },
     {
       "id": "simplifyjobs",
