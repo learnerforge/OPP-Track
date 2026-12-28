@@ -108,6 +108,22 @@ class MultiSourceOutcomeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Missing required item/card selector"):
             multi_source._scrape_httpx(source)
 
+    def test_registry_supports_all_nine_canonical_opportunity_types(self):
+        expected = {
+            "hackathon": "Hackathon",
+            "competition": "Competition",
+            "event": "Event",
+            "internship": "Internship",
+            "job": "Job",
+            "scholarship": "Scholarship",
+            "fellowship": "Fellowship",
+            "course": "Course",
+            "certification": "Certification",
+        }
+        for source_type, primary_type in expected.items():
+            with self.subTest(source_type=source_type):
+                self.assertEqual(multi_source._TYPE_MAP[source_type], primary_type)
+
     def test_unsupported_scrape_method_is_configuration_error(self):
         source = {**api_source(), "scrape_method": "unknown"}
         with self.assertRaisesRegex(ValueError, "Unsupported scrape_method"):
