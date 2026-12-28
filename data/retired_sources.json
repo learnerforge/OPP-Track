@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-28",
+  "policy": "Sources listed with remove_from_catalogue=true are excluded from candidate generation, including last-known carry-over records. This is a source policy, not a hand edit of generated opportunity data. Re-enablement requires an explicit review and removal from this file.",
+  "sources": [
+    {
+      "source": "Remotive",
+      "status": "blocked",
+      "remove_from_catalogue": true,
+      "effective_date": "2026-12-28",
+      "reason": "Provider API terms prohibit submitting listings to third-party websites; written permission has not been obtained.",
+      "issue": 22
+    },
+    {
+      "source": "SimplifyJobs",
+      "status": "blocked",
+      "remove_from_catalogue": true,
+      "effective_date": "2026-12-28",
+      "reason": "Upstream public repository has no explicit redistribution license; permission has not been established.",
+      "issue": 22
+    },
+    {
+      "source": "NASA Internships",
+      "status": "paused",
+      "remove_from_catalogue": true,
+      "effective_date": "2026-12-28",
+      "reason": "Current adapter emitted FAQ/program pages rather than actionable individual internship listings.",
+      "issue": 23
+    },
+    {
+      "source": "Mitacs",
+      "status": "paused",
+      "remove_from_catalogue": true,
+      "effective_date": "2026-12-28",
+      "reason": "Current adapter emitted general programme sections; current application call is closed.",
+      "issue": 23
+    },
+    {
+      "source": "Handshake",
+      "status": "paused",
+      "remove_from_catalogue": true,
+      "effective_date": "2026-12-28",
+      "reason": "Configured source was an employer/marketing landing page, not a public opportunity feed.",
+      "issue": 23
+    }
+  ]
+}
