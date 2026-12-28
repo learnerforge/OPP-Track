@@ -113,6 +113,15 @@ def _map_event(event: dict) -> ScrapeItem | None:
         notes=" ".join(notes_parts),
         location=location,
         location_mode=_location_mode_for(event),
+        country=clean_text(event.get("country", "")),
+        state=clean_text(event.get("state", "")),
+        city=clean_text(event.get("city", "")),
+        venue=clean_text(event.get("venue") or event.get("locationName") or ""),
+        eligibility_regions=[
+            clean_text(value)
+            for value in (event.get("eligibleCountries") or event.get("eligibilityRegions") or [])
+            if clean_text(value)
+        ] if isinstance(event.get("eligibleCountries") or event.get("eligibilityRegions") or [], list) else [],
     )
     errors = item.validate()
     if errors:
