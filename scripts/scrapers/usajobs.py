@@ -60,12 +60,18 @@ def _build_item(entry: dict[str, Any]) -> ScrapeItem | None:
 
     locations = descriptor.get("PositionLocation")
     location = str(descriptor.get("PositionLocationDisplay") or "").strip()
-    if not location and isinstance(locations, list):
+    location_rows = [row for row in locations if isinstance(row, dict)] if isinstance(locations, list) else []
+    if not location and location_rows:
         location = "; ".join(
             str(row.get("LocationName") or row.get("CityName") or "").strip()
-            for row in locations
-            if isinstance(row, dict) and (row.get("LocationName") or row.get("CityName"))
+            for row in location_rows
+            if row.get("LocationName") or row.get("CityName")
         )
+    first_location = location_rows[0] if location_rows else {}
+    country = str(first_location.get("CountryCode") or "").strip()
+    state = str(first_location.get("CountrySubDivisionCode") or "").strip()
+    city = str(first_location.get("CityName") or "").strip()
+    venue = str(first_location.get("LocationName") or "").strip()
 
     details = descriptor.get("UserArea", {}).get("Details", {})
     if not isinstance(details, dict):
@@ -113,6 +119,10 @@ def _build_item(entry: dict[str, Any]) -> ScrapeItem | None:
         tags=["usa", "government", "internship", "federal", "student"],
         location=location or "Not specified",
         location_mode="online" if remote else "unknown",
+        country=country,
+        state=state,
+        city=city,
+        venue=venue,
         organizer=agency,
         notes=" ".join(notes),
     )
