@@ -50,7 +50,7 @@ class MultiSourceOutcomeTests(unittest.TestCase):
         with patch.object(multi_source, "_httpx_get", return_value=FakeResponse(200, {"items": []})):
             with self.assertRaises(ScrapePartial) as raised:
                 multi_source._scrape_api(api_source())
-        self.assertIn("pagination completeness not proven", str(raised.exception))
+        self.assertIn("without explicit total=0 and end-of-pagination evidence", str(raised.exception))
 
     def test_explicit_zero_total_and_end_cursor_is_verified_empty(self):
         payload = {"items": [], "total": 0, "has_more": False}
@@ -81,7 +81,7 @@ class MultiSourceOutcomeTests(unittest.TestCase):
             "items": [{"title": "Open AI Hackathon", "url": "https://example.test/hackathon/1"}],
             "has_more": True,
         }
-        with patch.object(multi_source.httpx, "get", return_value=FakeResponse(200, payload)):
+        with patch.object(multi_source, "_httpx_get", return_value=FakeResponse(200, payload)):
             with self.assertRaises(ScrapePartial) as raised:
                 multi_source._scrape_api(api_source())
         self.assertEqual(len(raised.exception.items), 1)
