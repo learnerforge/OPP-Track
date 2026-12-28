@@ -8,6 +8,8 @@
  * The catalog is READ-ONLY here; nothing in this app writes to the dataset.
  */
 
+export type ParticipationMode = 'online' | 'offline' | 'hybrid' | 'unknown';
+
 export interface Opportunity {
   id?: string;
   fingerprint?: string;
@@ -19,6 +21,13 @@ export interface Opportunity {
   eligibility?: string;
   tags?: string[];
   location?: string;
+  participation_mode?: ParticipationMode;
+  location_mode?: ParticipationMode;
+  country?: string;
+  state?: string;
+  city?: string;
+  venue?: string;
+  eligibility_regions?: string[];
   prize_pool?: string;
   participants?: string;
   organizer?: string;
