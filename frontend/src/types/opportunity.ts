@@ -12,6 +12,13 @@ export interface Opportunity {
   notes: string;
   date_added: string; // ISO date YYYY-MM-DD
   location?: string | null;
+  participation_mode?: 'online' | 'offline' | 'hybrid' | 'unknown';
+  location_mode?: 'online' | 'offline' | 'hybrid' | 'unknown';
+  country?: string;
+  state?: string;
+  city?: string;
+  venue?: string;
+  eligibility_regions?: string[];
   prize_pool?: string | null;
   participants?: string | null;
   organizer?: string | null;
