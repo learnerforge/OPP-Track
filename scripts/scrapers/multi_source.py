@@ -698,24 +698,14 @@ def _parse_api_items(items_list: list[dict], source: dict) -> list[ScrapeItem]:
             f"  {title} | {opp_type} | {deadline} | score={quality_score(item)}"
         )
 
-    return ScrapeResult(
-        items=items,
-        outcome="ok",
-        http_status=resp.status_code,
-        pages_checked=1,
-        pagination_complete=_api_pagination_complete(data),
-        parser_version=source.get("parser_version", "multi-source-v1"),
-        selector_evidence=f"JSON collection length={len(items_list)}; parsed records={len(items)}",
-        evidence="API JSON collection parsed successfully; pagination completeness is recorded only when the response exposes an explicit end marker",
-        result_count=len(items_list),
-    )
+    return items
 
 
 # ---------------------------------------------------------------------------
 # Dispatcher
 # ---------------------------------------------------------------------------
 
-def scrape_source(source: dict) -> list[ScrapeItem]:
+def scrape_source(source: dict) -> list[ScrapeItem] | ScrapeResult:
     """Dispatch to the right scraping strategy for a single source."""
     method = source.get("scrape_method", "").lower()
     if method == "scrapling":
@@ -760,10 +750,21 @@ def run_multi_source(
         sid = source["id"]
         logger.info(f"[{i + 1}/{len(targets)}] {source['name']} ({source.get('scrape_method')})")
         try:
-            items = scrape_source(source)
-            all_items.extend(items)
-            succeeded += 1
-            logger.info(f"[{sid}] OK — {len(items)} items scraped")
+            result = scrape_source(source)
+            if isinstance(result, ScrapeResult):
+                items = result.items
+                all_items.extend(items)
+                if result.outcome in {"partial", "blocked", "error", "empty_unverified"}:
+                    failed += 1
+                    logger.warning(f"[{sid}] {result.outcome.upper()} — {len(items)} items; {result.detail}")
+                else:
+                    succeeded += 1
+                    logger.info(f"[{sid}] {result.outcome.upper()} — {len(items)} items scraped")
+            else:
+                items = result
+                all_items.extend(items)
+                succeeded += 1
+                logger.info(f"[{sid}] LEGACY — {len(items)} items scraped (evidence unavailable)")
         except Exception as exc:
             failed += 1
             logger.error(f"[{sid}] FAILED — {exc}", exc_info=True)
