@@ -25,8 +25,8 @@ class ScrapeItem:
     tags: list[str] = field(default_factory=list)
     notes: str = ""
     date_added: str = field(default_factory=lambda: date.today().isoformat())
-    location: str = ""  # Online / Hybrid / Offline
-    location_mode: str = ""  # inferred mode / raw mode
+    location: str = ""  # Transitional free-text geography; do not store mode labels here
+    location_mode: str = ""  # Legacy alias for participation_mode
     prize_pool: str = ""
     participants: str = ""
     organizer: str = ""
@@ -385,6 +385,10 @@ def preserve_last_known_fields(new: ScrapeItem, old: ScrapeItem) -> ScrapeItem:
         "eligibility",
         "location",
         "location_mode",
+        "country",
+        "state",
+        "city",
+        "venue",
         "prize_pool",
         "participants",
         "organizer",
@@ -402,6 +406,22 @@ def preserve_last_known_fields(new: ScrapeItem, old: ScrapeItem) -> ScrapeItem:
         )
         if is_missing and previous:
             setattr(new, name, previous)
+
+    if new.participation_mode == "unknown" and old.participation_mode != "unknown":
+        new.participation_mode = old.participation_mode
+        new.location_mode = old.participation_mode
+
+    # Eligibility regions are additive evidence; retain old values until a
+    # source adapter can explicitly report that a region was removed.
+    merged_regions: list[str] = []
+    seen_regions: set[str] = set()
+    for region in [*(old.eligibility_regions or []), *(new.eligibility_regions or [])]:
+        value = str(region).strip()
+        key = value.casefold()
+        if value and key not in seen_regions:
+            seen_regions.add(key)
+            merged_regions.append(value)
+    new.eligibility_regions = merged_regions
 
     # Tags are additive facets. Preserve old evidence when a parser returns no
     # tags and union values when both generations provide tags.
