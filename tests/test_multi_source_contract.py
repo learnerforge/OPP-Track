@@ -47,7 +47,7 @@ class MultiSourceOutcomeTests(unittest.TestCase):
         self.assertEqual(raised.exception.status_code, 200)
 
     def test_empty_api_collection_without_pagination_evidence_is_unverified(self):
-        with patch.object(multi_source.httpx, "get", return_value=FakeResponse(200, {"items": []})):
+        with patch.object(multi_source, "_httpx_get", return_value=FakeResponse(200, {"items": []})):
             with self.assertRaises(ScrapePartial) as raised:
                 multi_source._scrape_api(api_source())
         self.assertIn("pagination completeness not proven", str(raised.exception))
