@@ -83,10 +83,10 @@ def scrape_fastweb() -> list[ScrapeItem] | ScrapeResult:
         outcome="ok",
         http_status=resp.status_code,
         pages_checked=1,
-        pagination_complete=not bool(next_links),
+        pagination_complete=False,
         parser_version="fastweb-cards-v2",
         selector_evidence=f"Scholarship cards={len(cards)}; valid detail records={len(items)}",
-        evidence="Fastweb scholarship listing page parsed; pagination status inferred from explicit next-page links",
+        evidence="Fastweb scholarship listing page parsed; absence of a next link does not prove the full catalogue was enumerated",
         result_count=len(items),
     )
 
