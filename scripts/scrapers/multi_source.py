@@ -163,6 +163,9 @@ def _extract_items(card: Any, selector: str | None) -> list[str]:
 _TYPE_MAP: dict[str, str] = {
     "hackathon": "Hackathon",
     "internship": "Internship",
+    "job": "Job",
+    "event": "Event",
+    "course": "Course",
     "certification": "Certification",
     "scholarship": "Scholarship",
     "fellowship": "Fellowship",
