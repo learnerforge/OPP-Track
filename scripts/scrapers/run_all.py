@@ -323,7 +323,17 @@ def run_scraper(name: str, func, *, retries: int = 1) -> tuple[list[ScrapeItem],
             elapsed = time.time() - t0
             status = classify_scrape_result(results)
             logging.info(f"    {name} finished in {elapsed:.1f}s — {len(results)} items [{status}]")
-            return results, {"status": status, "items": len(results), "elapsed_s": round(elapsed, 1)}
+            return results, {
+                "status": status,
+                "outcome": status,
+                "items": len(results),
+                "elapsed_s": round(elapsed, 1),
+                "http_status": None,
+                "pages_checked": 0,
+                "pagination_complete": False,
+                "parser_version": "legacy-uninstrumented",
+                "selector_evidence": "Legacy list-returning adapter supplied no transport or selector evidence",
+            }
         except ScrapeEmptyVerified as e:
             elapsed = time.time() - t0
             logging.info(f"    {name} verified empty after {elapsed:.1f}s: {e.evidence}")
@@ -335,11 +345,27 @@ def run_scraper(name: str, func, *, retries: int = 1) -> tuple[list[ScrapeItem],
                 "pages_checked": e.pages_checked,
                 "status_code": e.status_code,
                 "parser_version": e.parser_version,
+                "pagination_complete": e.pagination_complete,
+                "result_count": e.result_count,
+                "selector_evidence": e.selector_evidence,
+                "http_status": e.status_code,
+                "outcome": "success_empty_verified",
             }
         except ScrapePartial as e:
             elapsed = time.time() - t0
             logging.warning(f"    {name} PARTIAL after {elapsed:.1f}s ({e}) — preserving unseen prior records")
-            return e.items, {"status": "partial", "items": len(e.items), "elapsed_s": round(elapsed, 1), "detail": str(e)[:200]}
+            return e.items, {
+                "status": "partial",
+                "outcome": "partial",
+                "items": len(e.items),
+                "elapsed_s": round(elapsed, 1),
+                "detail": str(e)[:200],
+                "http_status": e.status_code,
+                "pages_checked": e.pages_checked,
+                "pagination_complete": e.pagination_complete,
+                "parser_version": e.parser_version,
+                "selector_evidence": e.selector_evidence,
+            }
         except ScrapeBlocked as e:
             elapsed = time.time() - t0
             if attempt <= retries:
@@ -356,18 +382,30 @@ def run_scraper(name: str, func, *, retries: int = 1) -> tuple[list[ScrapeItem],
             )
             return [], {
                 "status": "blocked",
+                "outcome": "blocked",
                 "items": 0,
                 "elapsed_s": round(elapsed, 1),
                 "detail": str(e) or "blocked",
+                "http_status": e.status,
+                "pages_checked": 0,
+                "pagination_complete": False,
+                "parser_version": "unavailable",
+                "selector_evidence": "Transport access was blocked before extraction",
             }
         except Exception as e:
             elapsed = time.time() - t0
             logging.error(f"Scraper {name} failed after {elapsed:.1f}s: {e}")
             return [], {
                 "status": "error",
+                "outcome": "error",
                 "items": 0,
                 "elapsed_s": round(elapsed, 1),
                 "detail": str(e)[:200],
+                "http_status": None,
+                "pages_checked": 0,
+                "pagination_complete": False,
+                "parser_version": "unavailable",
+                "selector_evidence": "Transport/parser failure; no verified result set",
             }
     return [], {"status": "error", "items": 0, "elapsed_s": 0.0, "detail": "unreachable"}
 
