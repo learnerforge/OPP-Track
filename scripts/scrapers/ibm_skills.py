@@ -71,7 +71,7 @@ def scrape_ibm_skills() -> list[ScrapeItem] | ScrapeResult:
             title = ""
             if title_match:
                 title = re.sub(r"<[^>]+>", "", title_match.group(1)).strip()
-                title = re.sub(r"\\s*\\|\\s*IBM Training Certification\\s*$", "", title)
+                title = re.sub(r"\s*\|\s*IBM Training Certification\s*$", "", title)
             if not title:
                 failures.append(f"{url}: title metadata missing")
                 continue
