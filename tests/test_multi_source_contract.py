@@ -70,6 +70,34 @@ class MultiSourceOutcomeTests(unittest.TestCase):
         self.assertEqual(len(raised.exception.items), 1)
         self.assertFalse(raised.exception.pagination_complete)
 
+    def test_http_html_zero_selector_matches_is_partial(self):
+        source = {
+            "id": "fixture",
+            "name": "Fixture Source",
+            "url": "https://example.test/list",
+            "type": "hackathon",
+            "scrape_method": "httpx",
+            "selectors": {"item": ".opportunity-card"},
+        }
+        response = FakeResponse(200, None, "<html><body><main>New page layout</main></body></html>")
+        with patch.object(multi_source.httpx, "get", return_value=response):
+            with self.assertRaises(ScrapePartial) as raised:
+                multi_source._scrape_httpx(source)
+        self.assertIn("matched zero cards", str(raised.exception))
+        self.assertEqual(raised.exception.status_code, 200)
+
+    def test_html_adapter_requires_a_card_selector(self):
+        source = {
+            "id": "fixture",
+            "name": "Fixture Source",
+            "url": "https://example.test/list",
+            "type": "hackathon",
+            "scrape_method": "httpx",
+            "selectors": {},
+        }
+        with self.assertRaisesRegex(ValueError, "Missing required item/card selector"):
+            multi_source._scrape_httpx(source)
+
     def test_unsupported_scrape_method_is_configuration_error(self):
         source = {**api_source(), "scrape_method": "unknown"}
         with self.assertRaisesRegex(ValueError, "Unsupported scrape_method"):
