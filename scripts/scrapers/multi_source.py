@@ -365,50 +365,90 @@ def _scrape_api(source: dict) -> list[ScrapeItem]:
         "Accept": "application/json",
     })
 
-    if resp.status_code != 200:
-        logger.warning(f"[{source['id']}] HTTP {resp.status_code} from {url}")
-        return []
+    _check_http_status(resp.status_code, source_id=source["id"], url=url, body=resp.text)
 
     try:
         data = resp.json()
-    except Exception:
-        logger.warning(f"[{source['id']}] Response is not valid JSON, falling back to HTML parse")
-        return _scrape_httpx(source)
+    except Exception as exc:
+        raise RuntimeError(f"[{source['id']}] API returned invalid JSON: {exc}") from exc
 
-    # The API response structure varies wildly.  We attempt a few common
-    # patterns and fall back to an empty list when none match.
+    # Preserve an explicitly empty array: absence of records is not the same as
+    # an unrecognised response shape. Never guess that an unknown schema is empty.
     items_list: list[dict] | None = None
-
-    # Pattern 1: top-level list
     if isinstance(data, list):
         items_list = data
-
-    # Pattern 2: {"data": [...]}  or  {"results": [...]}  or  {"items": [...]}
-    if items_list is None and isinstance(data, dict):
-        for key in ("data", "results", "items", "competitions", "contests",
-                     "hackathons", "challenges", "events"):
+    elif isinstance(data, dict):
+        for key in (
+            "data", "results", "items", "competitions", "contests",
+            "hackathons", "challenges", "events",
+        ):
             candidate = data.get(key)
-            if isinstance(candidate, list) and candidate:
+            if isinstance(candidate, list):
                 items_list = candidate
                 break
 
-    # Pattern 3: nested under a "nodes" key (Relay/GraphQL)
-    if items_list is None and isinstance(data, dict):
-        for key in ("nodes", "edges"):
-            candidate = data.get(key)
-            if isinstance(candidate, list) and candidate:
-                # edges often have a "node" wrapper
-                if isinstance(candidate[0], dict) and "node" in candidate[0]:
-                    items_list = [n["node"] for n in candidate]
-                else:
-                    items_list = candidate
-                break
+        if items_list is None:
+            for key in ("nodes", "edges"):
+                candidate = data.get(key)
+                if isinstance(candidate, list):
+                    if candidate and isinstance(candidate[0], dict) and "node" in candidate[0]:
+                        items_list = [entry["node"] for entry in candidate if isinstance(entry, dict) and isinstance(entry.get("node"), dict)]
+                    else:
+                        items_list = candidate
+                    break
+
+    if items_list is None:
+        raise ScrapePartial(
+            [],
+            "API response shape did not contain a recognized opportunity collection",
+            status_code=resp.status_code,
+            pages_checked=1,
+            parser_version=source.get("parser_version", "multi-source-v1"),
+            selector_evidence=f"JSON root type={type(data).__name__}; no supported collection key",
+        )
 
     if not items_list:
-        logger.warning(f"[{source['id']}] Could not locate items list in API response")
-        return []
+        verified, evidence = _verified_zero_api_evidence(data)
+        if verified:
+            raise ScrapeEmptyVerified(
+                evidence=f"{source['id']}: {evidence}",
+                pages_checked=1,
+                status_code=resp.status_code,
+                parser_version=source.get("parser_version", "multi-source-v1"),
+                pagination_complete=True,
+                result_count=0,
+                selector_evidence=evidence,
+            )
+        raise ScrapePartial(
+            [],
+            "API returned an empty collection without explicit total=0 and end-of-pagination evidence",
+            status_code=resp.status_code,
+            pages_checked=1,
+            parser_version=source.get("parser_version", "multi-source-v1"),
+            selector_evidence="JSON collection length=0; pagination completeness not proven",
+        )
 
-    return _parse_api_items(items_list, source)
+    items = _parse_api_items(items_list, source)
+    if not items:
+        raise ScrapePartial(
+            [],
+            f"API collection contained {len(items_list)} entries but parser extracted zero valid opportunities",
+            status_code=resp.status_code,
+            pages_checked=1,
+            parser_version=source.get("parser_version", "multi-source-v1"),
+            selector_evidence=f"JSON collection length={len(items_list)}; valid opportunities=0",
+        )
+    if _pagination_has_next(data):
+        raise ScrapePartial(
+            items,
+            "API response indicates another page; adapter has not completed pagination",
+            status_code=resp.status_code,
+            pages_checked=1,
+            pagination_complete=False,
+            parser_version=source.get("parser_version", "multi-source-v1"),
+            selector_evidence=f"JSON collection length={len(items_list)}; next-page signal present",
+        )
+    return items
 
 
 # ---------------------------------------------------------------------------
@@ -605,8 +645,7 @@ def scrape_source(source: dict) -> list[ScrapeItem]:
         return _scrape_httpx(source)
     if method == "api":
         return _scrape_api(source)
-    logger.warning(f"[{source['id']}] Unknown scrape_method '{method}', skipping")
-    return []
+    raise ValueError(f"[{source.get('id', 'unknown')}] Unsupported scrape_method {method!r}")
 
 
 # ---------------------------------------------------------------------------
