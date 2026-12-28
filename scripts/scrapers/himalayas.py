@@ -138,7 +138,7 @@ def scrape_himalayas() -> list[ScrapeItem]:
 
         company = clean_text(job.get("companyName", ""))
         locations = job.get("locationRestrictions", [])
-        location_str = ", ".join(locations[:3]) if locations else ""
+        location_str = ", ".join(str(value) for value in locations[:3]) if locations else ""
         description = job.get("description", "") or ""
 
         eligibility = _extract_eligibility(description)
