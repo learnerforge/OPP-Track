@@ -2,6 +2,8 @@
 
 import unittest
 from unittest.mock import patch
+import sys
+import types
 
 from scripts.scrapers import multi_source
 from scripts.scrapers.base import ScrapeBlocked, ScrapeEmptyVerified, ScrapePartial
@@ -32,7 +34,7 @@ def api_source():
 
 class MultiSourceOutcomeTests(unittest.TestCase):
     def test_http_403_is_blocked_not_empty(self):
-        with patch.object(multi_source.httpx, "get", return_value=FakeResponse(403, {}, "Forbidden")):
+        with patch.object(multi_source, "_httpx_get", return_value=FakeResponse(403, {}, "Forbidden")):
             with self.assertRaises(ScrapeBlocked) as raised:
                 multi_source._scrape_api(api_source())
         self.assertEqual(raised.exception.status, 403)
@@ -80,9 +82,17 @@ class MultiSourceOutcomeTests(unittest.TestCase):
             "selectors": {"item": ".opportunity-card"},
         }
         response = FakeResponse(200, None, "<html><body><main>New page layout</main></body></html>")
-        with patch.object(multi_source.httpx, "get", return_value=response):
-            with self.assertRaises(ScrapePartial) as raised:
-                multi_source._scrape_httpx(source)
+        fake_scrapling = types.ModuleType("scrapling")
+        class EmptySelector:
+            def __init__(self, html, url=None):
+                pass
+            def css(self, selector):
+                return []
+        fake_scrapling.Selector = EmptySelector
+        with patch.dict(sys.modules, {"scrapling": fake_scrapling}):
+            with patch.object(multi_source, "_httpx_get", return_value=response):
+                with self.assertRaises(ScrapePartial) as raised:
+                    multi_source._scrape_httpx(source)
         self.assertIn("matched zero cards", str(raised.exception))
         self.assertEqual(raised.exception.status_code, 200)
 
