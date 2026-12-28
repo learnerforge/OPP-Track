@@ -15,6 +15,7 @@ classify_scrape_result = scraper_base.classify_scrape_result
 preserve_last_known_fields = scraper_base.preserve_last_known_fields
 ScrapeItem = scraper_base.ScrapeItem
 ScrapeEmptyVerified = scraper_base.ScrapeEmptyVerified
+ScrapeResult = scraper_base.ScrapeResult
 
 
 class SourceRecoveryTest(unittest.TestCase):
@@ -70,6 +71,43 @@ class SourceRecoveryTest(unittest.TestCase):
                 result_count=1,
                 selector_evidence="API total=1",
             )
+
+    def test_common_scrape_result_contract_accepts_evidence_backed_empty(self):
+        result = ScrapeResult(
+            items=[],
+            outcome="success_empty_verified",
+            http_status=200,
+            pages_checked=2,
+            pagination_complete=True,
+            parser_version="api-v2",
+            selector_evidence="items=[]; total=0; next_cursor=null",
+            evidence="Fetched both pages and source metadata confirms total=0",
+            result_count=0,
+        )
+        self.assertEqual(result.outcome, "success_empty_verified")
+        self.assertTrue(result.pagination_complete)
+
+    def test_common_scrape_result_rejects_unproven_empty(self):
+        with self.assertRaisesRegex(ValueError, "complete pagination"):
+            ScrapeResult(
+                items=[],
+                outcome="success_empty_verified",
+                http_status=200,
+                pages_checked=1,
+                pagination_complete=False,
+                parser_version="v1",
+                selector_evidence="no cards",
+                evidence="HTTP 200",
+                result_count=0,
+            )
+
+    def test_common_scrape_result_rejects_empty_ok(self):
+        with self.assertRaisesRegex(ValueError, "empty result"):
+            ScrapeResult(items=[], outcome="ok")
+
+    def test_common_scrape_result_accepts_legacy_nonempty_items(self):
+        result = ScrapeResult(items=[object()], outcome="ok")
+        self.assertEqual(len(result.items), 1)
 
     def test_verified_empty_advances_missing_lifecycle(self):
         # Verified absence is not an unavailable source; the normal three-run
