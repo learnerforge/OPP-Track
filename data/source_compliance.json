@@ -645,7 +645,8 @@
       "rate_limit": "not_reviewed",
       "reviewed_at": null,
       "evidence_url": null,
-      "review_notes": "Source-specific terms, redistribution rights, attribution, caching and request limits require manual review before production publication."
+      "review_notes": "Adapter paused because current source configuration does not produce actionable individual opportunity records.",
+      "operational_status": "paused"
     },
     {
       "id": "heapheaphurray",
@@ -921,7 +922,8 @@
       "rate_limit": "not_reviewed",
       "reviewed_at": null,
       "evidence_url": null,
-      "review_notes": "Source-specific terms, redistribution rights, attribution, caching and request limits require manual review before production publication."
+      "review_notes": "Adapter paused because current source configuration does not produce actionable individual opportunity records.",
+      "operational_status": "paused"
     },
     {
       "id": "mlh",
@@ -965,7 +967,8 @@
       "rate_limit": "not_reviewed",
       "reviewed_at": null,
       "evidence_url": null,
-      "review_notes": "Source-specific terms, redistribution rights, attribution, caching and request limits require manual review before production publication."
+      "review_notes": "Adapter paused because broad page selectors captured FAQ/program information rather than individual internship postings.",
+      "operational_status": "paused"
     },
     {
       "id": "nptel",
@@ -1040,13 +1043,13 @@
       "name": "Remotive",
       "adapter": "retired_or_paused",
       "enabled": false,
-      "compliance_status": "unreviewed",
+      "compliance_status": "blocked",
       "redistribution_permission": "not_established",
       "attribution_requirements": "not_reviewed",
       "rate_limit": "not_reviewed",
       "reviewed_at": null,
       "evidence_url": "https://remotive.com/remote-jobs/api",
-      "review_notes": "Source-specific terms, redistribution rights, attribution, caching and request limits require manual review before production publication."
+      "review_notes": "Provider API terms explicitly prohibit submitting listings to third-party websites; ingestion is disabled pending written permission."
     },
     {
       "id": "reskilll",
@@ -1113,13 +1116,13 @@
       "name": "SimplifyJobs",
       "adapter": "retired_or_paused",
       "enabled": false,
-      "compliance_status": "unreviewed",
+      "compliance_status": "blocked",
       "redistribution_permission": "not_established",
       "attribution_requirements": "not_reviewed",
       "rate_limit": "not_reviewed",
       "reviewed_at": null,
       "evidence_url": "https://github.com/SimplifyJobs/Summer2027-Internships",
-      "review_notes": "Source-specific terms, redistribution rights, attribution, caching and request limits require manual review before production publication."
+      "review_notes": "No explicit LICENSE file found in the upstream repository tree; public visibility is not redistribution permission. Ingestion is disabled pending license/permission review."
     },
     {
       "id": "skillenza",
