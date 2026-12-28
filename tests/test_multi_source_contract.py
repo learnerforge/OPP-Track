@@ -1,0 +1,80 @@
+"""Contract tests for the registry-driven multi-source adapters."""
+
+import unittest
+from unittest.mock import patch
+
+from scripts.scrapers import multi_source
+from scripts.scrapers.base import ScrapeBlocked, ScrapeEmptyVerified, ScrapePartial
+
+
+class FakeResponse:
+    def __init__(self, status_code=200, payload=None, text=""):
+        self.status_code = status_code
+        self._payload = payload
+        self.text = text
+
+    def json(self):
+        if isinstance(self._payload, Exception):
+            raise self._payload
+        return self._payload
+
+
+def api_source():
+    return {
+        "id": "fixture",
+        "name": "Fixture Source",
+        "url": "https://example.test/api/opportunities",
+        "type": "hackathon",
+        "scrape_method": "api",
+        "parser_version": "fixture-v1",
+    }
+
+
+class MultiSourceOutcomeTests(unittest.TestCase):
+    def test_http_403_is_blocked_not_empty(self):
+        with patch.object(multi_source.httpx, "get", return_value=FakeResponse(403, {}, "Forbidden")):
+            with self.assertRaises(ScrapeBlocked) as raised:
+                multi_source._scrape_api(api_source())
+        self.assertEqual(raised.exception.status, 403)
+
+    def test_unknown_api_shape_is_partial_not_empty(self):
+        with patch.object(multi_source.httpx, "get", return_value=FakeResponse(200, {"message": "ok"})):
+            with self.assertRaises(ScrapePartial) as raised:
+                multi_source._scrape_api(api_source())
+        self.assertIn("response shape", str(raised.exception))
+        self.assertEqual(raised.exception.status_code, 200)
+
+    def test_empty_api_collection_without_pagination_evidence_is_unverified(self):
+        with patch.object(multi_source.httpx, "get", return_value=FakeResponse(200, {"items": []})):
+            with self.assertRaises(ScrapePartial) as raised:
+                multi_source._scrape_api(api_source())
+        self.assertIn("pagination completeness not proven", str(raised.exception))
+
+    def test_explicit_zero_total_and_end_cursor_is_verified_empty(self):
+        payload = {"items": [], "total": 0, "has_more": False}
+        with patch.object(multi_source.httpx, "get", return_value=FakeResponse(200, payload)):
+            with self.assertRaises(ScrapeEmptyVerified) as raised:
+                multi_source._scrape_api(api_source())
+        self.assertTrue(raised.exception.pagination_complete)
+        self.assertEqual(raised.exception.result_count, 0)
+        self.assertEqual(raised.exception.status_code, 200)
+
+    def test_nonempty_api_with_next_page_is_partial(self):
+        payload = {
+            "items": [{"title": "Open AI Hackathon", "url": "https://example.test/hackathon/1"}],
+            "has_more": True,
+        }
+        with patch.object(multi_source.httpx, "get", return_value=FakeResponse(200, payload)):
+            with self.assertRaises(ScrapePartial) as raised:
+                multi_source._scrape_api(api_source())
+        self.assertEqual(len(raised.exception.items), 1)
+        self.assertFalse(raised.exception.pagination_complete)
+
+    def test_unsupported_scrape_method_is_configuration_error(self):
+        source = {**api_source(), "scrape_method": "unknown"}
+        with self.assertRaisesRegex(ValueError, "Unsupported scrape_method"):
+            multi_source.scrape_source(source)
+
+
+if __name__ == "__main__":
+    unittest.main()
