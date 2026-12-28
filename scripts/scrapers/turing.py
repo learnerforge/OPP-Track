@@ -38,7 +38,7 @@ def _get_job_urls(limit: int = 50) -> tuple[list[str], bool, int]:
     urls = re.findall(r"<loc>(.*?)</loc>", resp.text)
     job_urls = [
         url for url in urls
-        if re.match(r"https://www\\.turing\\.com/jobs/[a-z0-9-]+$", url)
+        if re.match(r"https://www\.turing\.com/jobs/[a-z0-9-]+$", url)
     ]
     if not job_urls:
         raise ScrapePartial(
