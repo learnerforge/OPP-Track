@@ -845,10 +845,11 @@
         "tags": ".job-type-tag",
         "company": ".employer-name"
       },
-      "enabled": true,
+      "enabled": false,
       "priority": "medium",
       "region": "us",
-      "notes": "University career platform; requires university affiliation for most features; 1400+ partner universities"
+      "notes": "University career platform; requires university affiliation for most features; 1400+ partner universities",
+      "disabled_reason": "Paused pending source-specific actionable listing adapter and evidence review (issue #23)."
     },
     {
       "id": "usajobs",
@@ -894,10 +895,11 @@
         "center": ".nasa-center",
         "stipend": ".stipend-info"
       },
-      "enabled": true,
+      "enabled": false,
       "priority": "high",
       "region": "us",
-      "notes": "NASA internship portal; OSSI system; multiple centers (JPL, Goddard, etc.); STEM focused"
+      "notes": "NASA internship portal; OSSI system; multiple centers (JPL, Goddard, etc.); STEM focused",
+      "disabled_reason": "Paused pending source-specific actionable listing adapter and evidence review (issue #23)."
     },
     {
       "id": "nsf_reu",
@@ -966,10 +968,11 @@
         "institution": ".host-institution",
         "program": ".program-name"
       },
-      "enabled": true,
+      "enabled": false,
       "priority": "medium",
       "region": "global",
-      "notes": "Canadian research internships; Globalink and Elevate programs; industry-academic partnerships"
+      "notes": "Canadian research internships; Globalink and Elevate programs; industry-academic partnerships",
+      "disabled_reason": "Paused pending source-specific actionable listing adapter and evidence review (issue #23)."
     },
     {
       "id": "cern_internships",
