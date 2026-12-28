@@ -53,7 +53,7 @@ ROTATE_BACKUPS = PROJECT_ROOT / "scripts" / "rotate_backups.py"
 VERIFY_PUBLISHED_DATA = PROJECT_ROOT / "scripts" / "verify_published_data.py"
 STORAGE_TS = PROJECT_ROOT / "src" / "lib" / "storage.ts"
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 SEED_VERSION_RE = re.compile(r"export const SEED_VERSION = (\d+);")
 VALIDATOR_VERSION_RE = re.compile(r"VALIDATOR_VERSION\s*=\s*['\"]([^'\"]+)['\"]")
 
