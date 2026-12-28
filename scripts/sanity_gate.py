@@ -249,16 +249,35 @@ def absolute_checks(items: List[Any]) -> Tuple[List[str], List[str]]:
     return errors, warnings
 
 
+def load_retired_sources(path: Path) -> set[str]:
+    """Load normalized source names explicitly retired by source policy."""
+    if not path.is_file():
+        return set()
+    payload, error = load_json(path)
+    if error is not None or not isinstance(payload, dict) or not isinstance(payload.get("sources"), list):
+        raise ValueError(f"retired source policy is invalid: {error or 'expected sources array'}")
+    retired = set()
+    for entry in payload["sources"]:
+        if not isinstance(entry, dict) or entry.get("remove_from_catalogue") is not True:
+            continue
+        source = entry.get("source")
+        if isinstance(source, str) and source.strip():
+            retired.add(normalize_source_name(source))
+    return retired
+
+
 def regression_checks(
     current: List[Any],
     baseline_total: Optional[int],
     baseline_per_source: Optional[Dict[str, int]],
     blocked_sources: Optional[set] = None,
     quarantine: bool = False,
+    retired_sources: Optional[set] = None,
 ) -> Tuple[List[str], List[str]]:
     errors: List[str] = []
     warnings: List[str] = []
     blocked_sources = blocked_sources or set()
+    retired_sources = retired_sources or set()
 
     current_total = len(current)
 
@@ -306,6 +325,12 @@ def regression_checks(
         for source in sorted(baseline_per_source):
             prev = baseline_per_source[source]
             if prev <= 0:
+                continue
+            if normalize_source_name(source) in retired_sources:
+                warnings.append(
+                    f"source '{source}' intentionally retired by source policy; "
+                    "removal is excluded from per-source regression checks"
+                )
                 continue
             cur = current_count_for(source)
             delta = 100 * (cur - prev) / prev if prev else 0.0
@@ -453,8 +478,17 @@ def run_gate(
         current, previous_path, allow_init
     )
     blocked_sources = load_blocked_sources(health_path)
+    try:
+        retired_sources = load_retired_sources(current.parent / "retired_sources.json")
+    except ValueError as exc:
+        return GateResult(ok=False, errors=[str(exc)], current_path=str(current))
     reg_errors, reg_warnings = regression_checks(
-        data, base_total, base_per_source, blocked_sources=blocked_sources, quarantine=quarantine
+        data,
+        base_total,
+        base_per_source,
+        blocked_sources=blocked_sources,
+        quarantine=quarantine,
+        retired_sources=retired_sources,
     )
 
     errors = abs_errors + base_errors + reg_errors
