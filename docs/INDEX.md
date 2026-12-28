@@ -12,6 +12,8 @@ This index is the entry point for project documentation. The active engineering 
 | [Scraper adapter audit](engineering/SCRAPER_ADAPTER_AUDIT.md) | Inventory, per-file static failure patterns and adapter migration status | Active |
 | [Source compliance register](engineering/SOURCE_COMPLIANCE_REGISTER.md) | Terms, redistribution, attribution and rate-limit approval status | Active; promotion gate |
 | [Machine-readable source delta](engineering/audits/source-delta-2026-12-28.json) | Per-source added, removed and changed record IDs | Audit evidence |
+| [Retired source policy](../data/retired_sources.json) | Explicit source removals applied during candidate generation | Active policy |
+| [Source compliance register data](../data/source_compliance.json) | Machine-readable approval state for all scraper source IDs | Active gate |
 | [Requirements matrix](engineering/REQUIREMENTS_MATRIX.md) | Requirement-level acceptance and verification status | Active |
 | [Repository map](engineering/REPOSITORY_MAP.md) | Active paths and ownership | Active |
 | [Project overview](PROJECT_OVERVIEW.md) | Product scope and active implementation paths | Active |
