@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import logging
 import os
-from datetime import datetime, timezone
 from typing import Any
 from urllib.parse import urlparse
 
@@ -47,16 +46,6 @@ def _safe_posting_url(value: object) -> str:
     if not parsed.path.startswith("/GetJob/ViewDetails/"):
         return ""
     return url
-
-
-def _first_text(values: object, key: str = "Name") -> str:
-    if not isinstance(values, list):
-        return ""
-    return "; ".join(
-        str(value.get(key, "")).strip()
-        for value in values
-        if isinstance(value, dict) and str(value.get(key, "")).strip()
-    )
 
 
 def _build_item(entry: dict[str, Any]) -> ScrapeItem | None:
@@ -139,7 +128,8 @@ def _parse_payload(payload: object) -> tuple[list[ScrapeItem], int, int]:
     if not isinstance(entries, list):
         raise ValueError("USAJOBS response is missing SearchResultItems array")
     total = int(result.get("SearchResultCountAll") or 0)
-    pages = int(payload.get("UserArea", {}).get("NumberOfPages") or 1)
+    user_area = payload.get("UserArea")
+    pages = int(user_area.get("NumberOfPages") or 1) if isinstance(user_area, dict) else 1
     items = [
         item
         for entry in entries
