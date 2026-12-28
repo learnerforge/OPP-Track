@@ -12,15 +12,13 @@ concurrency:
   group: data-publish # shared with scrape-full: the two can never double-write
   cancel-in-progress: false
 
-# See scrape-full.yml for why these two are the only grants (no secrets exist).
+# Contents/issues are the only token permissions; API keys are scoped to the scraper step and never committed.
 permissions:
   contents: write
   issues: write
 
 env:
   TZ: UTC
-  USAJOBS_API_KEY: ${{ secrets.USAJOBS_API_KEY }}
-  USAJOBS_USER_AGENT: ${{ secrets.USAJOBS_USER_AGENT }}
 
 jobs:
   scrape:
@@ -64,6 +62,9 @@ jobs:
           python -m playwright install --with-deps chromium
 
       - name: Quick scrape (multi + validate)
+        env:
+          USAJOBS_API_KEY: ${{ secrets.USAJOBS_API_KEY }}
+          USAJOBS_USER_AGENT: ${{ secrets.USAJOBS_USER_AGENT }}
         # --validate is a short-circuit (validates the EXISTING file and exits
         # without scraping) — it was silently turning this workflow into a no-op.
         # Quick pass = scrape listing pages only, no enrichment; npm gate below.
