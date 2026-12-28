@@ -22,4 +22,9 @@ export const TYPE_META: Record<
   Internship: { label: 'internship', glyph: '▲', className: 'bg-safe/10 text-safe' },
   Certification: { label: 'certification', glyph: '●', className: 'bg-warning/10 text-warning' },
   Competition: { label: 'competition', glyph: '■', className: 'bg-critical/10 text-critical' },
+  Event: { label: 'event', glyph: '◇', className: 'bg-accent/10 text-accent' },
+  Job: { label: 'job', glyph: '▣', className: 'bg-safe/10 text-safe' },
+  Scholarship: { label: 'scholarship', glyph: '✦', className: 'bg-warning/10 text-warning' },
+  Fellowship: { label: 'fellowship', glyph: '✧', className: 'bg-accent/10 text-accent' },
+  Course: { label: 'course', glyph: '▤', className: 'bg-ink-faint/10 text-ink-soft' },
 };
