@@ -500,6 +500,27 @@ def _item_from_previous(previous: dict) -> ScrapeItem | None:
         return None
 
 
+def load_retired_source_names(data_dir: Path) -> set[str]:
+    """Load source labels that policy explicitly excludes from catalogue data."""
+    path = Path(data_dir) / "retired_sources.json"
+    if not path.is_file():
+        return set()
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise RuntimeError(f"retired source policy is unreadable: {exc}") from exc
+    if not isinstance(payload, dict) or not isinstance(payload.get("sources"), list):
+        raise RuntimeError("retired source policy must contain a sources array")
+    retired = set()
+    for entry in payload["sources"]:
+        if not isinstance(entry, dict) or entry.get("remove_from_catalogue") is not True:
+            continue
+        source = str(entry.get("source") or "").strip()
+        if source:
+            retired.add(source.casefold())
+    return retired
+
+
 def merge_with_previous(
     items: list[ScrapeItem],
     previous_path: Path,
@@ -518,6 +539,8 @@ def merge_with_previous(
       ``filter_stale`` sees three consecutive misses).
     """
     unavailable_sources = {name.strip().casefold() for name in (unavailable_sources or set())}
+    retired_sources = load_retired_source_names(previous_path.parent)
+    items = [item for item in items if item.source.strip().casefold() not in retired_sources]
     previous_map: dict[str, ScrapeItem] = {}
     previous_by_link: dict[str, ScrapeItem] = {}
     if previous_path.is_file():
@@ -525,7 +548,7 @@ def merge_with_previous(
             with open(previous_path, "r", encoding="utf-8") as f:
                 for record in json.load(f):
                     old = _item_from_previous(record)
-                    if old is None:
+                    if old is None or old.source.strip().casefold() in retired_sources:
                         continue
                     previous_map[old.fingerprint] = old
                     link_key = normalize_link(old.link)
