@@ -28,6 +28,10 @@ from scrapling.fetchers import StealthyFetcher
 
 from scripts.scrapers.base import (
     ScrapeItem,
+    ScrapeBlocked,
+    ScrapeEmptyVerified,
+    ScrapePartial,
+    is_blocked_response,
     classify_location,
     clean_text,
     deduplicate,
@@ -169,14 +173,84 @@ _TYPE_MAP: dict[str, str] = {
 }
 
 
+def _check_http_status(status_code: int, *, source_id: str, url: str, body: str = "") -> None:
+    """Raise typed transport failures instead of turning them into empty results."""
+    class _ResponseProbe:
+        def __init__(self, status: int, text: str):
+            self.status_code = status
+            self.text = text
+
+    if status_code in {403, 429, 503} or is_blocked_response(_ResponseProbe(status_code, body)):
+        raise ScrapeBlocked(
+            f"{source_id} refused the request (HTTP {status_code})",
+            source=source_id,
+            status=status_code,
+        )
+    if not 200 <= status_code < 300:
+        raise RuntimeError(f"{source_id} returned HTTP {status_code} for {url}")
+
+
+def _pagination_has_next(data: object) -> bool:
+    """Detect explicit API pagination signals without guessing from item counts."""
+    if not isinstance(data, dict):
+        return False
+    if data.get("has_more") is True or data.get("hasNextPage") is True:
+        return True
+    for key in ("next", "next_url", "nextUrl", "next_cursor", "nextCursor", "next_page", "nextPage"):
+        value = data.get(key)
+        if value not in (None, "", False, 0):
+            return True
+    for key in ("pagination", "meta", "pageInfo"):
+        nested = data.get(key)
+        if isinstance(nested, dict) and (
+            nested.get("has_more") is True
+            or nested.get("hasNextPage") is True
+            or nested.get("has_next_page") is True
+            or nested.get("next") not in (None, "", False, 0)
+            or nested.get("nextCursor") not in (None, "", False, 0)
+        ):
+            return True
+    return False
+
+
+def _verified_zero_api_evidence(data: object) -> tuple[bool, str]:
+    """Return true only when API metadata proves zero total and no next page."""
+    if not isinstance(data, dict):
+        return False, ""
+    total_values = [data.get(key) for key in ("total", "total_count", "totalCount", "total_results", "totalResults")]
+    pagination = data.get("pagination")
+    meta = data.get("meta")
+    for nested in (pagination, meta):
+        if isinstance(nested, dict):
+            total_values.extend(nested.get(key) for key in ("total", "total_count", "totalCount"))
+    has_zero_total = any(value == 0 for value in total_values)
+    has_explicit_end = (
+        data.get("has_more") is False
+        or data.get("hasNextPage") is False
+        or data.get("next") is None and "next" in data
+        or data.get("nextCursor") in ("", None) and "nextCursor" in data
+    )
+    for nested in (pagination, meta):
+        if isinstance(nested, dict):
+            has_explicit_end = has_explicit_end or (
+                nested.get("has_more") is False
+                or nested.get("hasNextPage") is False
+                or nested.get("has_next_page") is False
+                or ("next" in nested and nested.get("next") is None)
+                or ("nextCursor" in nested and nested.get("nextCursor") in ("", None))
+            )
+    if has_zero_total and has_explicit_end:
+        return True, "API metadata reports total=0 and an explicit end-of-pagination signal"
+    return False, ""
+
+
 def _scrape_scrapling(source: dict) -> list[ScrapeItem]:
     """Fetch with StealthyFetcher and parse with source-specific CSS selectors."""
     url = source["url"]
     sel = source.get("selectors", {})
     card_sel = sel.get("item") or sel.get("cards")
     if not card_sel:
-        logger.warning(f"[{source['id']}] No card selector defined, skipping")
-        return []
+        raise ValueError(f"[{source['id']}] Missing required item/card selector")
 
     logger.info(f"[{source['id']}] Fetching (scrapling): {url}")
     page = StealthyFetcher.fetch(
@@ -187,16 +261,43 @@ def _scrape_scrapling(source: dict) -> list[ScrapeItem]:
         timeout=30_000,
     )
 
-    if page.status != 200:
-        logger.warning(f"[{source['id']}] HTTP {page.status} from {url}")
-        return []
+    status_code = int(getattr(page, "status", 0) or 0)
+    body = str(getattr(page, "body", "") or "")
+    _check_http_status(status_code, source_id=source["id"], url=url, body=body)
 
     cards = page.css(card_sel)
     if not cards:
-        logger.warning(f"[{source['id']}] No cards matched '{card_sel}'")
-        return []
+        raise ScrapePartial(
+            [],
+            f"selector '{card_sel}' matched zero cards; parser drift or source emptiness is unverified",
+            status_code=status_code,
+            pages_checked=1,
+            parser_version=source.get("parser_version", "multi-source-v1"),
+            selector_evidence=f"CSS selector {card_sel!r} matched 0 cards",
+        )
 
-    return _parse_cards(cards, source, url)
+    items = _parse_cards(cards, source, url)
+    if not items:
+        raise ScrapePartial(
+            [],
+            f"selector matched {len(cards)} cards but parser extracted zero valid opportunities",
+            status_code=status_code,
+            pages_checked=1,
+            parser_version=source.get("parser_version", "multi-source-v1"),
+            selector_evidence=f"CSS selector {card_sel!r} matched {len(cards)} cards; valid records=0",
+        )
+    next_links = page.css('a[rel="next"], .pagination a.next, a.next')
+    if next_links:
+        raise ScrapePartial(
+            items,
+            "HTML source exposes a next-page link; configured adapter has not completed pagination",
+            status_code=status_code,
+            pages_checked=1,
+            pagination_complete=False,
+            parser_version=source.get("parser_version", "multi-source-v1"),
+            selector_evidence=f"CSS selector {card_sel!r} matched {len(cards)} cards",
+        )
+    return items
 
 
 def _scrape_httpx(source: dict) -> list[ScrapeItem]:
@@ -205,8 +306,7 @@ def _scrape_httpx(source: dict) -> list[ScrapeItem]:
     sel = source.get("selectors", {})
     card_sel = sel.get("item") or sel.get("cards")
     if not card_sel:
-        logger.warning(f"[{source['id']}] No card selector defined, skipping")
-        return []
+        raise ValueError(f"[{source['id']}] Missing required item/card selector")
 
     logger.info(f"[{source['id']}] Fetching (httpx): {url}")
     resp = httpx.get(url, follow_redirects=True, timeout=30, headers={
@@ -214,19 +314,43 @@ def _scrape_httpx(source: dict) -> list[ScrapeItem]:
                       "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
     })
 
-    if resp.status_code != 200:
-        logger.warning(f"[{source['id']}] HTTP {resp.status_code} from {url}")
-        return []
+    _check_http_status(resp.status_code, source_id=source["id"], url=url, body=resp.text)
 
     # Parse with scrapling even for httpx-fetched HTML (reuse Adaptor)
     from scrapling import Selector
     page = Selector(resp.text, url=url)
     cards = page.css(card_sel)
     if not cards:
-        logger.warning(f"[{source['id']}] No cards matched '{card_sel}'")
-        return []
-
-    return _parse_cards(cards, source, url)
+        raise ScrapePartial(
+            [],
+            f"selector '{card_sel}' matched zero cards; parser drift or source emptiness is unverified",
+            status_code=resp.status_code,
+            pages_checked=1,
+            parser_version=source.get("parser_version", "multi-source-v1"),
+            selector_evidence=f"CSS selector {card_sel!r} matched 0 cards",
+        )
+    items = _parse_cards(cards, source, url)
+    if not items:
+        raise ScrapePartial(
+            [],
+            f"selector matched {len(cards)} cards but parser extracted zero valid opportunities",
+            status_code=resp.status_code,
+            pages_checked=1,
+            parser_version=source.get("parser_version", "multi-source-v1"),
+            selector_evidence=f"CSS selector {card_sel!r} matched {len(cards)} cards; valid records=0",
+        )
+    next_links = page.css('a[rel="next"], .pagination a.next, a.next')
+    if next_links:
+        raise ScrapePartial(
+            items,
+            "HTML source exposes a next-page link; configured adapter has not completed pagination",
+            status_code=resp.status_code,
+            pages_checked=1,
+            pagination_complete=False,
+            parser_version=source.get("parser_version", "multi-source-v1"),
+            selector_evidence=f"CSS selector {card_sel!r} matched {len(cards)} cards",
+        )
+    return items
 
 
 def _scrape_api(source: dict) -> list[ScrapeItem]:
