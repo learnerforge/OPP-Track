@@ -23,8 +23,6 @@ from pathlib import Path
 from urllib.parse import urljoin
 from typing import Any
 
-import httpx
-from scrapling.fetchers import StealthyFetcher
 
 from scripts.scrapers.base import (
     ScrapeItem,
@@ -173,6 +171,15 @@ _TYPE_MAP: dict[str, str] = {
 }
 
 
+def _httpx_get(url: str, **kwargs):
+    """Import the optional HTTP client only when a network adapter is executed."""
+    try:
+        import httpx
+    except ImportError as exc:
+        raise RuntimeError("httpx is required for this source adapter") from exc
+    return httpx.get(url, **kwargs)
+
+
 def _check_http_status(status_code: int, *, source_id: str, url: str, body: str = "") -> None:
     """Raise typed transport failures instead of turning them into empty results."""
     class _ResponseProbe:
@@ -253,6 +260,7 @@ def _scrape_scrapling(source: dict) -> list[ScrapeItem]:
         raise ValueError(f"[{source['id']}] Missing required item/card selector")
 
     logger.info(f"[{source['id']}] Fetching (scrapling): {url}")
+    from scrapling.fetchers import StealthyFetcher
     page = StealthyFetcher.fetch(
         url,
         headless=True,
@@ -309,7 +317,7 @@ def _scrape_httpx(source: dict) -> list[ScrapeItem]:
         raise ValueError(f"[{source['id']}] Missing required item/card selector")
 
     logger.info(f"[{source['id']}] Fetching (httpx): {url}")
-    resp = httpx.get(url, follow_redirects=True, timeout=30, headers={
+    resp = _httpx_get(url, follow_redirects=True, timeout=30, headers={
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                       "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
     })
