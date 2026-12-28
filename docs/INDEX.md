@@ -9,6 +9,9 @@ This index is the entry point for project documentation. The active engineering 
 | [Master engineering plan](engineering/MASTER_PLAN.md) | Single roadmap, invariants, phases, gates and execution protocol | Authoritative |
 | [Progress](engineering/PROGRESS.md) | Evidence-backed implementation status and current blockers | Active |
 | [Source delta audit](engineering/SOURCE_DELTA_AUDIT.md) | Source-level count changes, representative false positives and adapter findings | Active |
+| [Scraper adapter audit](engineering/SCRAPER_ADAPTER_AUDIT.md) | Inventory, per-file static failure patterns and adapter migration status | Active |
+| [Source compliance register](engineering/SOURCE_COMPLIANCE_REGISTER.md) | Terms, redistribution, attribution and rate-limit approval status | Active; promotion gate |
+| [Machine-readable source delta](engineering/audits/source-delta-2026-12-28.json) | Per-source added, removed and changed record IDs | Audit evidence |
 | [Requirements matrix](engineering/REQUIREMENTS_MATRIX.md) | Requirement-level acceptance and verification status | Active |
 | [Repository map](engineering/REPOSITORY_MAP.md) | Active paths and ownership | Active |
 | [Project overview](PROJECT_OVERVIEW.md) | Product scope and active implementation paths | Active |
