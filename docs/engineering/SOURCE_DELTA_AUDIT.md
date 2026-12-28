@@ -219,3 +219,38 @@ This is a conservative interim policy. Adapters do not yet provide field-level e
 The source contract now has a distinct `success_empty_verified` outcome, represented by `ScrapeEmptyVerified`. It requires non-empty evidence, a parser version, at least one page checked and a successful HTTP status. Both built-in and multi-source runners capture those fields in the health report.
 
 Unlike `empty_unverified`, `success_empty_verified` is not treated as unavailable: prior unseen records may advance through the normal three-complete-run retirement lifecycle. No current adapter has been converted to emit this status yet; all legacy empty lists remain `empty_unverified`. This avoids turning an unverified zero into destructive deletion.
+
+
+---
+
+## 8. Reconciliation refresh — 2026-12-28
+
+A second read-only comparison was generated using the production `normalize_link()` identity semantics from `scripts/scrapers/base.py`. Unlike naive URL normalization, this preserves identity-bearing query parameters (for example, SIGNATE's `competition=<id>`) and fragments, while stripping only known tracking parameters.
+
+Machine-readable report: [source-delta-2026-12-28.json](audits/source-delta-2026-12-28.json).
+
+| Measure | Published snapshot | Candidate | Delta |
+|---|---:|---:|---:|
+| Records | 2,887 | 3,869 | +982 (+34.0%) |
+| Added stable source/link IDs | — | 2,060 | +2,060 |
+| Removed stable source/link IDs | 1,078 | — | -1,078 |
+| Existing IDs with changed substantive fields | — | 1,809 | 1,809 changed |
+| Candidate duplicate URL groups under production normalization | — | 0 | 0 |
+
+The 1,809 changed records include `location_mode` changes on all 1,809 matched records, plus changes in location, deadline, title, eligibility, notes, tags, participants, prize pool, duration and organizer. This is a major source-data/classification delta and must not be treated as harmless metadata churn.
+
+The candidate catalogue audit currently reports 1,934 quality signals across eight rule families:
+- 1,105 source/type mismatches.
+- 499 location/mode label conflicts.
+- 131 non-detail listing URLs.
+- 106 job-board internships without explicit internship-title evidence.
+- 55 records with remote tags but Offline mode.
+- Additional Microsoft/Coursera-specific classification mismatches.
+
+The corrected normalization produces **zero duplicate URL groups**. An earlier exploratory check stripped all query parameters and incorrectly grouped SIGNATE records whose competition IDs are encoded in the query string. That method was discarded; the machine-readable report uses the same identity semantics as production.
+
+Containment actions:
+- Remotive and SimplifyJobs ingestion were removed from the active registry pending redistribution permission/license review.
+- NASA Internships, Mitacs and Handshake were paused because their current adapters produced non-actionable programme, FAQ or navigation pages.
+- No generated catalogue or manifest was edited by hand.
+- The candidate remains blocked by the unchanged regression thresholds.
