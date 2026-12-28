@@ -11,6 +11,13 @@ export interface Opportunity {
   notes: string;
   date_added: string;
   location?: string;
+  participation_mode?: 'online' | 'offline' | 'hybrid' | 'unknown';
+  location_mode?: 'online' | 'offline' | 'hybrid' | 'unknown';
+  country?: string;
+  state?: string;
+  city?: string;
+  venue?: string;
+  eligibility_regions?: string[];
   prize_pool?: string;
   participants?: string;
   organizer?: string;
@@ -18,7 +25,7 @@ export interface Opportunity {
   quality_score?: number;
 }
 
-export type OpportunityType = 'Hackathon' | 'Internship' | 'Certification' | 'Competition';
+export type OpportunityType = 'Hackathon' | 'Competition' | 'Event' | 'Internship' | 'Job' | 'Scholarship' | 'Fellowship' | 'Course' | 'Certification';
 
 export type OpportunityStatus =
   | 'Not Started'
