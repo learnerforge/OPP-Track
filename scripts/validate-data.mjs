@@ -89,6 +89,26 @@ function validateItems(items) {
       errors.push(`[${label}] 'tags' must be an array of strings`);
     }
 
+    // Schema v2: structured participation and geography are optional for
+    // legacy records, but complete and internally consistent when present.
+    if ('participation_mode' in item) {
+      const validModes = ['online', 'offline', 'hybrid', 'unknown'];
+      if (!validModes.includes(item.participation_mode)) {
+        errors.push(`[${label}] invalid participation_mode '${item.participation_mode}'`);
+      }
+      if ('location_mode' in item && item.location_mode !== item.participation_mode) {
+        errors.push(`[${label}] location_mode legacy alias must match participation_mode`);
+      }
+      for (const field of ['country', 'state', 'city', 'venue']) {
+        if (typeof item[field] !== 'string') {
+          errors.push(`[${label}] schema v2 field '${field}' must be a string`);
+        }
+      }
+      if (!Array.isArray(item.eligibility_regions) || item.eligibility_regions.some((value) => typeof value !== 'string')) {
+        errors.push(`[${label}] schema v2 field 'eligibility_regions' must be an array of strings`);
+      }
+    }
+
     // title: required, non-empty
     if (typeof item.title === 'string' && item.title.trim() === '') {
       errors.push(`[${label}] title is empty`);
