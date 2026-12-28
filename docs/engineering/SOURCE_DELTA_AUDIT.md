@@ -254,3 +254,12 @@ Containment actions:
 - NASA Internships, Mitacs and Handshake were paused because their current adapters produced non-actionable programme, FAQ or navigation pages.
 - No generated catalogue or manifest was edited by hand.
 - The candidate remains blocked by the unchanged regression thresholds.
+
+
+### 2026-12-28 source retirement policy
+
+The candidate currently contains 81 records from sources now blocked or paused: Remotive (17), SimplifyJobs (16), NASA Internships (8), Mitacs (9) and Handshake (31). The approved baseline contains 73 records from those same sources. These five source labels are explicitly listed in `data/retired_sources.json`.
+
+The next candidate-generation run will exclude those records through `merge_with_previous()`; the generated catalogue JSON itself is not hand-edited. The source-level regression gate now exempts only explicitly retired sources from their per-source comparison and reports the retirement as a warning. The overall total-count tolerance remains unchanged. With no other data changes, the candidate would be approximately 3,788 records (+31.2% over the 2,887 baseline), so the total-count gate will still block promotion.
+
+The last-approved public snapshot still contains its previously approved records from these sources until a new candidate clears the unchanged data-quality gate and the source-compliance gate. The strict compliance check is enforced both in the scrape workflows and inside `scripts/promote_candidate.py`.
