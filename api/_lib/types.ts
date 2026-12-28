@@ -27,6 +27,8 @@ export interface ApiResponse {
 }
 
 /** The subset of an opportunity record the API reads (src/types/opportunity.ts). */
+export type ParticipationMode = 'online' | 'offline' | 'hybrid' | 'unknown';
+
 export interface OpportunityRecord {
   id?: string;
   fingerprint?: string;
@@ -41,6 +43,14 @@ export interface OpportunityRecord {
   notes: string;
   date_added: string;
   location?: string;
+  /** Canonical mode; location_mode is a backward-compatible alias. */
+  participation_mode?: ParticipationMode;
+  location_mode?: ParticipationMode;
+  country?: string;
+  state?: string;
+  city?: string;
+  venue?: string;
+  eligibility_regions?: string[];
   prize_pool?: string;
   participants?: string;
   organizer?: string;
