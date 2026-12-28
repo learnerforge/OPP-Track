@@ -81,7 +81,7 @@ def _build_link(job: dict) -> str:
     return ""
 
 
-def scrape_himalayas() -> list[ScrapeItem]:
+def scrape_himalayas() -> list[ScrapeItem] | ScrapeResult:
     """Scrape Himalayas remote jobs via the public JSON API."""
     items: list[ScrapeItem] = []
     logger.info("Fetching Himalayas API: %s", HIMALAYAS_API)
@@ -172,8 +172,9 @@ def scrape_himalayas() -> list[ScrapeItem]:
             deadline="",
             eligibility=eligibility,
             tags=tags,
-            location=location_str or "Not specified",
+            location="Not specified",
             location_mode="online",
+            eligibility_regions=[str(value).strip() for value in locations if str(value).strip()] if isinstance(locations, list) else [],
             organizer=company,
             notes=" ".join(notes_parts),
         )
