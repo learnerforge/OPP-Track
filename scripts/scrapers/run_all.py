@@ -319,6 +319,8 @@ def run_scraper(name: str, func, *, retries: int = 1) -> tuple[list[ScrapeItem],
             if isinstance(raw_result, ScrapeResult):
                 results = raw_result.items
                 status = raw_result.outcome
+                if status == "ok" and not raw_result.pagination_complete:
+                    status = "partial"
                 logging.info(f"    {name} finished in {elapsed:.1f}s — {len(results)} items [{status}]")
                 return results, {
                     "status": status,
