@@ -23,6 +23,8 @@ permissions:
 
 env:
   TZ: UTC
+  USAJOBS_API_KEY: ${{ secrets.USAJOBS_API_KEY }}
+  USAJOBS_USER_AGENT: ${{ secrets.USAJOBS_USER_AGENT }}
 
 jobs:
   scrape:
