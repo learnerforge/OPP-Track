@@ -57,6 +57,11 @@ def _extract_balanced(text: str, start_idx: int):
     return None
 
 
+def _google_role_type(title: str) -> str:
+    """Classify Google roles from explicit title evidence, never the search query."""
+    return "Internship" if is_explicit_internship(title) else "Job"
+
+
 def scrape_google_careers() -> ScrapeResult:
     """Scrape Google internships and new grad roles."""
     items: list[ScrapeItem] = []
@@ -127,7 +132,7 @@ def scrape_google_careers() -> ScrapeResult:
                 locs.append(loc[0])
         location = ", ".join(dict.fromkeys(locs)) if locs else "Various"
 
-        is_internship = is_explicit_internship(title)
+        is_internship = _google_role_type(title) == "Internship"
         item_type = "Internship" if is_internship else "Job"
         tags = ["google", "careers", "tech", "internship" if is_internship else "job"]
         # Graduate/research indicators are descriptive; they do not make a role
