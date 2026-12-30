@@ -26,7 +26,7 @@ class LinkedInAdapterContractTests(unittest.TestCase):
     def test_zero_cards_are_unverified_empty_not_successful_empty(self):
         response = types.SimpleNamespace(status_code=200, text="<html></html>")
         fake_scrapling = types.SimpleNamespace(Selector=lambda *args, **kwargs: types.SimpleNamespace(css=lambda selector: []))
-        with patch.object(linkedin_jobs.httpx, "get", return_value=response), patch.dict(sys.modules, {"scrapling": fake_scrapling}):
+        with patch.object(linkedin_jobs, "_httpx_get", return_value=response), patch.dict(sys.modules, {"scrapling": fake_scrapling}):
             result = linkedin_jobs.scrape_linkedin_jobs()
         self.assertIsInstance(result, ScrapeResult)
         self.assertEqual(result.outcome, "empty_unverified")
@@ -52,7 +52,7 @@ class LinkedInAdapterContractTests(unittest.TestCase):
 
         response = types.SimpleNamespace(status_code=200, text="<html>job card</html>")
         fake_scrapling = types.SimpleNamespace(Selector=lambda *args, **kwargs: Page())
-        with patch.object(linkedin_jobs.httpx, "get", return_value=response), patch.dict(sys.modules, {"scrapling": fake_scrapling}):
+        with patch.object(linkedin_jobs, "_httpx_get", return_value=response), patch.dict(sys.modules, {"scrapling": fake_scrapling}):
             result = linkedin_jobs.scrape_linkedin_jobs()
         self.assertIsInstance(result, ScrapeResult)
         self.assertEqual(result.outcome, "partial")
