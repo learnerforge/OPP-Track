@@ -48,3 +48,22 @@ scripts/scrapers/run_all.py -> data/candidates/
 ## Documentation
 
 Start at [docs index](../INDEX.md). The authoritative sequence and acceptance gates are in [master engineering plan](MASTER_PLAN.md).
+
+
+## File-level review baseline — 2026-12-30
+
+The recursive Git tree at commit `51641d78fdf74f89188bb060dca2a2bec06531e8` contained **354 tracked files**. The complete path/blob-SHA/size inventory is preserved in [repository-file-inventory-2026-12-30.json](audits/repository-file-inventory-2026-12-30.json). The inventory labels each file by subsystem; `review_status: inventory-only` deliberately does not claim semantic review.
+
+| Subsystem | Files | Review focus |
+|---|---:|---|
+| Scraper adapters and scraper support | 106 | Source contract, parser fixtures, rate limits, URL/actionability, pagination and typed outcomes |
+| Pipeline, validation and operations | 17 | Candidate isolation, compliance, regression gates, atomic promotion and publication integrity |
+| API | 17 | Dataset generation, validation, authorization, caching and exports |
+| Deployed frontend | 15 | Data loading, filters, generation consistency, error states and accessibility |
+| Legacy frontend (`src/` + `frontend/`) | 94 | Freeze boundary, dead code and accidental deployment/import paths |
+| Tests | 31 | Coverage gaps and deterministic fixtures |
+| Documentation | 31 | Authority, freshness and consistency with code |
+| CI workflows | 4 | Guard conditions, secrets, artifact flow and failure semantics |
+| Data/published assets/database/root files | 70 | Generated-file ownership, schemas, manifests, runtime configuration and research docs |
+
+The scraper-specific static AST review is tracked separately in [SCRAPER_ADAPTER_AUDIT.md](SCRAPER_ADAPTER_AUDIT.md) and its JSON inventory. The next semantic review should follow dependency order: shared scraper base and orchestration, then source adapters, candidate validation/promotion, API, deployed app, workflows, tests and finally legacy paths. The repository inventory is the baseline for this review; it is not evidence that all 354 files have already been manually reviewed.
