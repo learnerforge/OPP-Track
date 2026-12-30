@@ -52,7 +52,7 @@ Start at [docs index](../INDEX.md). The authoritative sequence and acceptance ga
 
 ## File-level review baseline — 2026-12-30
 
-The recursive Git tree at commit `51641d78fdf74f89188bb060dca2a2bec06531e8` contained **354 tracked files**. The complete path/blob-SHA/size inventory is preserved in [repository-file-inventory-2026-12-30.json](audits/repository-file-inventory-2026-12-30.json). The inventory labels each file by subsystem; `review_status: inventory-only` deliberately does not claim semantic review.
+The recursive Git tree at commit `fa4354407c916d54fac5b5eb41e6cfb3350237cb` contained **355 tracked files**. The complete path/blob-SHA/size inventory is preserved in [repository-file-inventory-2026-12-30.json](audits/repository-file-inventory-2026-12-30.json). The inventory labels each file by subsystem; `review_status: inventory-only` deliberately does not claim semantic review.
 
 | Subsystem | Files | Review focus |
 |---|---:|---|
