@@ -83,10 +83,10 @@ The latest completed verification run #992 (source commit `e74eba13a093db8f25c23
 |---|---:|
 | Python scraper modules inspected | 103 |
 | Modules exposing scraper entrypoints | 89 |
-| Modules using the evidence-aware result contract | 12 |
+| Modules using the evidence-aware result contract | 14 |
 | Legacy list-returning adapters without evidence contract | 23 |
-| Adapters with broad exception/empty-return risk | 54 |
-| Silent-empty return sites | 63 |
+| Adapters with broad exception/empty-return risk | 52 |
+| Silent-empty return sites | 60 |
 
 The exact 89-module inventory, entrypoints, contract flag, risk classification and silent-empty return count are preserved in [scraper-adapter-static-audit-2026-12-30.json](audits/scraper-adapter-static-audit-2026-12-30.json).
 
@@ -94,7 +94,7 @@ This is an AST/static review, not proof that every source was reached successful
 
 ### Current issue-linked changes
 
-- **#21:** the adapter contract and audit are in place, but only 12/89 adapters currently use the evidence-aware contract. The 54 high-risk adapters and 23 legacy adapters remain migration work.
+- **#21:** the adapter contract and audit are in place, but only 14/89 adapters currently use the evidence-aware contract. The 52 high-risk adapters and 23 legacy adapters remain migration work.
 - **#22:** the full and quick publication workflows invoke `audit_source_compliance.py --strict`. The current register has 84 active sources and zero approved entries, so production promotion is intentionally blocked until evidence-backed reviews are recorded. Remotive is disabled and retired pending written redistribution permission.
 - **#23:** the read-only catalogue audit now rejects generic FAQ, privacy, navigation, search and repository-index URLs. It uses the production URL normalizer so tracking parameters are ignored while identity-bearing query parameters are retained. Source-specific adapter remediation and candidate regeneration remain necessary.
 - **#24:** USAJOBS uses the official Search API, requires `USAJOBS_API_KEY` and `USAJOBS_USER_AGENT`, and reports incomplete pagination as partial. Repository secrets and a credentialed live run still require an operator.
