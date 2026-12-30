@@ -97,14 +97,19 @@ jobs:
         if: always() && !cancelled()
         run: python -m compileall -q scripts tests
 
-      # Python 3.13's unittest exits 5 ("NO TESTS RAN") when no test file
-      # matches, so only run discovery once E2's tests/test_*.py exists; the
-      # command itself is exactly the planned one. NOTE: tests must be
-      # unittest.TestCase-based to be collected by discover (bare pytest
-      # functions are not collected by unittest).
       - name: Scraper file-by-file static audit
         if: always() && !cancelled()
         run: python scripts/audit_scraper_adapters.py --output /tmp/scraper-adapter-audit.json
+
+      # Preserve existing debt as an explicit baseline, but prevent regressions.
+      # New adapters must return evidence-aware outcomes; existing adapters may
+      # not add silent-empty paths, lose the contract, or increase risk.
+      - name: Enforce scraper adapter audit baseline
+        if: always() && !cancelled()
+        run: |
+          python scripts/check_scraper_audit_baseline.py \
+            --current /tmp/scraper-adapter-audit.json \
+            --baseline docs/engineering/audits/scraper-adapter-static-audit-2026-12-30.json
 
       - name: Python tests (unittest discovery)
         if: always() && !cancelled()
@@ -116,10 +121,6 @@ jobs:
             echo "No tests/test_*.py yet (milestone E2) - skipping unittest discovery."
           fi
 
-      # Sanity gate is BLOCKING (E2 CLI confirmed 2026-10-19: --current /
-      # --previous / --allow-init all exercised against the real 2,588-item
-      # dataset during integration). It must never be silently skipped: a
-      # missing script means a broken checkout, so fail loudly.
       - name: Python sanity gate
         if: always() && !cancelled()
         shell: bash
