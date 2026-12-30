@@ -1,0 +1,2250 @@
+{
+  "schema_version": 1,
+  "audit_date": "2026-12-30",
+  "baseline": {
+    "file": "public/data/opportunities.34630a54.json",
+    "items": 2887,
+    "manifest_sha256": "34630a5447421e27e90c963b0d48c4e8157592814d19e323c9c0b80974450533"
+  },
+  "candidate": {
+    "file": "data/scraped_opportunities.json",
+    "items": 3869,
+    "manifest_matches": false
+  },
+  "method": "Read-only record comparison by source and canonical opportunity URL. Tracking parameters removed; identity-bearing query parameters preserved. Samples are candidate-only URLs absent from the approved baseline and are not automatically declared invalid.",
+  "source_delta_count": 49,
+  "source_deltas": [
+    {
+      "source": "indeed",
+      "baseline_count": 1,
+      "candidate_count": 64,
+      "delta": 63,
+      "delta_percent": 6300,
+      "added_by_link": 63,
+      "sample_added": [
+        {
+          "title": "[Indeed] Upload your resume",
+          "type": "Internship",
+          "url": "https://www.indeed.com/promo/resume?from=serptop3&subfrom=resprmrtop&trk.origin=jobsearch&trk.variant=resprmrtop&trk.tk=1k9e4ktgai0i4800",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "Various",
+          "eligibility": "Students and graduates; global",
+          "notes": "Source: indeed.com."
+        },
+        {
+          "title": "[Indeed] Veeam Software jobs in Alpharetta, GA",
+          "type": "Internship",
+          "url": "https://www.indeed.com/q-veeam-software-l-alpharetta,-ga-jobs.html",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "Various",
+          "eligibility": "Students and graduates; global",
+          "notes": "Source: indeed.com."
+        },
+        {
+          "title": "[Indeed] Alpharetta jobs",
+          "type": "Internship",
+          "url": "https://www.indeed.com/l-alpharetta,-ga-jobs.html",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "Various",
+          "eligibility": "Students and graduates; global",
+          "notes": "Source: indeed.com."
+        },
+        {
+          "title": "[Indeed] Customer Experience Specialist jobs in Alpharetta, GA",
+          "type": "Internship",
+          "url": "https://www.indeed.com/q-customer-experience-specialist-l-alpharetta,-ga-jobs.html",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "Various",
+          "eligibility": "Students and graduates; global",
+          "notes": "Source: indeed.com."
+        },
+        {
+          "title": "[Indeed] Customer Experience Intern - Summer 2027 salaries in Alpharetta, GA",
+          "type": "Internship",
+          "url": "https://www.indeed.com/career/customer-experience-specialist/salaries/Alpharetta--GA?campaignid=serp-more&fromjk=1bb580937fbb97f5&from=serp-more",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "Various",
+          "eligibility": "Students and graduates; global",
+          "notes": "Source: indeed.com."
+        }
+      ]
+    },
+    {
+      "source": "hackerearth",
+      "baseline_count": 0,
+      "candidate_count": 7,
+      "delta": 7,
+      "delta_percent": null,
+      "added_by_link": 7,
+      "sample_added": [
+        {
+          "title": "ContextCon: Remember Everything",
+          "type": "Hackathon",
+          "url": "https://www.hackerearth.com/challenges/hackathon/contextcon-remember-everything/",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Students, Open to all, Developers, Professionals",
+          "notes": "Source: HackerEarth. Company: YugabyteDB. Status: Live. Participants: 3.0K."
+        },
+        {
+          "title": "FORGE 2027",
+          "type": "Hackathon",
+          "url": "https://www.hackerearth.com/challenges/hackathon/forge-2027-2/",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Students, Open to all, Developers, Professionals",
+          "notes": "Source: HackerEarth. Company: GREAT LAKES INSTITUTE OF MANAGEMENT. Status: Live. Participants: 4."
+        },
+        {
+          "title": "Patram Innovision Hackathon by BharatGen",
+          "type": "Hackathon",
+          "url": "https://www.hackerearth.com/challenges/hackathon/bharatgen-hackathon-2026/",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "Unknown",
+          "eligibility": "Open to all, Developers, Beginners welcome",
+          "notes": "Source: HackerEarth. Company: Bharatgen. Status: Live. Participants: 41. 18–28 December 2026. Four Patram 1.5 tracks. ₹2 lakh in prizes. AI by BharatGen, registration and submissions through HackerEarth."
+        },
+        {
+          "title": "Developer Specialist (Front-End)",
+          "type": "Hackathon",
+          "url": "https://www.hackerearth.com/challenges/hackathon/google-operations-center-codequest-front-end-developer-specialist/",
+          "deadline": "",
+          "participation_mode": "hybrid",
+          "location": "Online",
+          "eligibility": "Developers, Professionals",
+          "notes": "Source: HackerEarth. Company: Google Operations Center India (GOC). Status: Registration Open. Participants: 385. Build what's next. Craft great user experiences."
+        },
+        {
+          "title": "Full Stack Developer Specialist – Applied AI and Engineering",
+          "type": "Hackathon",
+          "url": "https://www.hackerearth.com/challenges/hackathon/google-operations-center-codequest-full-stack-developer-specialist-2/",
+          "deadline": "",
+          "participation_mode": "offline",
+          "location": "Offline",
+          "eligibility": "Developers, Professionals",
+          "notes": "Source: HackerEarth. Company: Google Operations Center India (GOC). Status: Registration Open. Participants: 140. Engineer what's next. Automate what's possible."
+        }
+      ]
+    },
+    {
+      "source": "codechef",
+      "baseline_count": 0,
+      "candidate_count": 4,
+      "delta": 4,
+      "delta_percent": null,
+      "added_by_link": 4,
+      "sample_added": [
+        {
+          "title": "Monday Munch - DSA Challenge 034 (Rated)",
+          "type": "Competition",
+          "url": "https://www.codechef.com/contests/DSAMONDAY034",
+          "deadline": "2026-12-21",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Source: CodeChef."
+        },
+        {
+          "title": "Starters 270",
+          "type": "Competition",
+          "url": "https://www.codechef.com/contests/START270",
+          "deadline": "2026-12-23",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Source: CodeChef."
+        },
+        {
+          "title": "Starters 271",
+          "type": "Competition",
+          "url": "https://www.codechef.com/contests/START271",
+          "deadline": "2026-12-30",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Source: CodeChef."
+        },
+        {
+          "title": "Starters 272",
+          "type": "Competition",
+          "url": "https://www.codechef.com/contests/START272",
+          "deadline": "2027-01-06",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Source: CodeChef."
+        }
+      ]
+    },
+    {
+      "source": "gsoc",
+      "baseline_count": 0,
+      "candidate_count": 1,
+      "delta": 1,
+      "delta_percent": null,
+      "added_by_link": 1,
+      "sample_added": [
+        {
+          "title": "Google Summer of Code 2027",
+          "type": "Internship",
+          "url": "https://summerofcode.withgoogle.com/",
+          "deadline": "2027-03-30",
+          "participation_mode": "online",
+          "location": "Remote",
+          "eligibility": "Students 18+ enrolled in or accepted to an accredited university; global",
+          "notes": "12+ week paid program contributing to open source with a stipend. Application deadline from the official GSoC timeline. Source: developers.google.com/open-source/gsoc/timeline."
+        }
+      ]
+    },
+    {
+      "source": "reskilll",
+      "baseline_count": 0,
+      "candidate_count": 2,
+      "delta": 2,
+      "delta_percent": null,
+      "added_by_link": 2,
+      "sample_added": [
+        {
+          "title": "[Reskilll] MIT India Hackathon 2027 · Indore Round",
+          "type": "Hackathon",
+          "url": "https://mastryhub.com/event/mit-indore",
+          "deadline": "2027-01-30",
+          "participation_mode": "hybrid",
+          "location": "Online",
+          "eligibility": "Students; India-focused",
+          "notes": "Source: reskilll.com. Organizer: MIT India × MastryHub."
+        },
+        {
+          "title": "[Reskilll] DevQuest 2027",
+          "type": "Hackathon",
+          "url": "https://mastryhub.com/event/devquest-cmru",
+          "deadline": "2027-01-23",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Students; India-focused",
+          "notes": "Source: reskilll.com. Organizer: CMR University × MastryHub. Event period: 2027-01-22 to 2027-01-23."
+        }
+      ]
+    },
+    {
+      "source": "ethglobal",
+      "baseline_count": 1,
+      "candidate_count": 4,
+      "delta": 3,
+      "delta_percent": 300,
+      "added_by_link": 4,
+      "sample_added": [
+        {
+          "title": "ETHGlobal Lisbon 2027",
+          "type": "Hackathon",
+          "url": "https://ethglobal.com/events/lisbon2027",
+          "deadline": "2027-10-11",
+          "participation_mode": "unknown",
+          "location": "Offline",
+          "eligibility": "Open to all",
+          "notes": "2027-10-14 to 2027-10-16, Source: ETHGlobal"
+        },
+        {
+          "title": "ETHGlobal Tokyo 2027",
+          "type": "Hackathon",
+          "url": "https://ethglobal.com/events/tokyo2027",
+          "deadline": "2027-08-20",
+          "participation_mode": "offline",
+          "location": "Offline",
+          "eligibility": "Open to all",
+          "notes": "2027-08-23 to 2027-08-25, Source: ETHGlobal"
+        },
+        {
+          "title": "ETHGlobal New York 2027",
+          "type": "Hackathon",
+          "url": "https://ethglobal.com/events/newyork2027",
+          "deadline": "2027-06-12",
+          "participation_mode": "offline",
+          "location": "Offline",
+          "eligibility": "Open to all",
+          "notes": "2027-06-14 to 2027-06-16, Source: ETHGlobal"
+        },
+        {
+          "title": "ETHGlobal Cannes 2027",
+          "type": "Hackathon",
+          "url": "https://ethglobal.com/events/cannes2027",
+          "deadline": "2027-04-12",
+          "participation_mode": "unknown",
+          "location": "Offline",
+          "eligibility": "Open to all",
+          "notes": "2027-04-14 to 2027-04-16, Source: ETHGlobal"
+        }
+      ]
+    },
+    {
+      "source": "console.dev",
+      "baseline_count": 7,
+      "candidate_count": 26,
+      "delta": 19,
+      "delta_percent": 271.4,
+      "added_by_link": 19,
+      "sample_added": [
+        {
+          "title": "[Console.dev] GPUI Kit",
+          "type": "Certification",
+          "url": "https://console.dev/tools/gpui-kit",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Developers worldwide",
+          "notes": "Featured developer tool on console.dev newsletter."
+        },
+        {
+          "title": "[Console.dev] Sprites 2",
+          "type": "Certification",
+          "url": "https://console.dev/tools/sprites-2",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Developers worldwide",
+          "notes": "Featured developer tool on console.dev newsletter."
+        },
+        {
+          "title": "[Console.dev Beta] GitHub Noodles",
+          "type": "Certification",
+          "url": "https://blog.github.com/changelog/2026-12-15-github-noodles-in-technical-preview/?ref=console.dev",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Developers worldwide",
+          "notes": "Beta/preview: Decisions & collaboration around code."
+        },
+        {
+          "title": "[Console.dev Beta] Pico",
+          "type": "Certification",
+          "url": "https://isograph.dev/pico/?ref=console.dev",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Developers worldwide",
+          "notes": "Beta/preview: Fast signals library."
+        },
+        {
+          "title": "[Console.dev Beta] Tortilla",
+          "type": "Certification",
+          "url": "https://tortillagit.org/?ref=console.dev",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Developers worldwide",
+          "notes": "Beta/preview: File-manager integrated Git client."
+        }
+      ]
+    },
+    {
+      "source": "drivendata",
+      "baseline_count": 1,
+      "candidate_count": 3,
+      "delta": 2,
+      "delta_percent": 200,
+      "added_by_link": 3,
+      "sample_added": [
+        {
+          "title": "Where the Wild Features Are",
+          "type": "Competition",
+          "url": "https://platform.k12-ai-infrastructure.org/competitions/4/literacy-speech-modeling/",
+          "deadline": "2027-01-19",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Source: DrivenData. Predict kindergarteners' end-of-year reading scores from literacy screening audio on the K-12 AI Infrastructure Platform, and discover which speech features carry signal beyond correctness scores.. Prize: $50,000."
+        },
+        {
+          "title": "Speaking Fast and Slow",
+          "type": "Competition",
+          "url": "https://competitions.mozilladatacollective.com/competitions/6/speaking-fast-and-slow/page/17/",
+          "deadline": "2027-01-19",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Source: DrivenData. This competition evaluates speech rate conversion systems that slow English speech while preserving speaker identity and natural prosody.. Prize: $10,000."
+        },
+        {
+          "title": "Data to Discovery: Advancing Space Crops & Astronaut Health",
+          "type": "Competition",
+          "url": "https://www.drivendata.org/competitions/314/data-to-discovery-propose/",
+          "deadline": "2027-02-23",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Source: DrivenData. Use existing data from NASA's Open Science Data Repository (OSDR) to produce new, publishable findings in astronaut precision health and space crop viability. 261 joined. Prize: $380,000."
+        }
+      ]
+    },
+    {
+      "source": "himalayas",
+      "baseline_count": 30,
+      "candidate_count": 90,
+      "delta": 60,
+      "delta_percent": 200,
+      "added_by_link": 60,
+      "sample_added": [
+        {
+          "title": "Entry Level Leadership — Fisher Agencies American Income",
+          "type": "Internship",
+          "url": "https://himalayas.app/companies/fisher-agencies-american-income/jobs/entry-level-leadership-552809317?utm_source=api",
+          "deadline": "",
+          "participation_mode": "offline",
+          "location": "Unknown",
+          "eligibility": "Requirements What You'll Do Meet virtually with clients to review and explain benefits Help families access no-cost and supplemental programs Build relationships and provide ongoing client support Schedule and manage appointments Work within a structured system designed for success Benefits What We Provide Remote work ",
+          "notes": "Employment type: Full Time. Location restrictions: United States."
+        },
+        {
+          "title": "Insurance Sales Representative — Fisher Agencies American Income",
+          "type": "Internship",
+          "url": "https://himalayas.app/companies/fisher-agencies-american-income/jobs/insurance-sales-representative-5282507417?utm_source=api",
+          "deadline": "",
+          "participation_mode": "offline",
+          "location": "Unknown",
+          "eligibility": "Requirements Required Qualifications Ability to obtain an insurance license. Must be based in the United States. Availability to work evenings. A quiet home office setup or access to a personal computer for work. Preferred Qualifications Experience in sales or customer service. Comfort using Zoom.",
+          "notes": "Employment type: Full Time. Location restrictions: United States."
+        },
+        {
+          "title": "Salesforce Consultant Agentforce (m/f/x) — Salesfive Consulting GmbH",
+          "type": "Internship",
+          "url": "https://himalayas.app/companies/salesfive-consulting-gmbh/jobs/salesforce-consultant-agentforce-m-f-x?utm_source=api",
+          "deadline": "",
+          "participation_mode": "offline",
+          "location": "Unknown",
+          "eligibility": "Rolle Dein neuer Arbeitsalltag: Als Salesforce Consultant mit Fokus auf Agentforce arbeitest du an der Schnittstelle zwischen Service Operations und digitaler Transformation. Du unterstützt Kund:innen aus unterschiedlichen Branchen und begleitest sie durch den gesamten Projektzyklus – von Discovery ",
+          "notes": "Employment type: Full Time. Location restrictions: Germany, United Kingdom."
+        },
+        {
+          "title": "Principal ASIC Physical Design Engineer — K2 Space",
+          "type": "Internship",
+          "url": "https://himalayas.app/companies/k2-space/jobs/principal-asic-physical-design-engineer-495461644?utm_source=api",
+          "deadline": "",
+          "participation_mode": "offline",
+          "location": "Unknown",
+          "eligibility": "Qualifications Bachelor’s or Master’s degree in Electrical Engineering, Computer Engineering, or related field. 10+ years of experience in ASIC physical design for high-performance SoCs. Proven end-to-end expertise in RTL-to-GDSII flows using industry tools (Synopsys, Cadence, or Siemens).",
+          "notes": "Employment type: Full Time. Salary: USD 190000-280000. Location restrictions: United States."
+        },
+        {
+          "title": "Engenheiro(a) de Dados Sênior - AI & GenAI — Magazine Luiza",
+          "type": "Internship",
+          "url": "https://himalayas.app/companies/magazine-luiza/jobs/engenheiro-a-de-dados-senior-ai-genai?utm_source=api",
+          "deadline": "",
+          "participation_mode": "offline",
+          "location": "Unknown",
+          "eligibility": "Sobre nós O Magalu é uma das maiores empresas de varejo do Brasil, reconhecida por sua inovação e presença digital. O time de tecnologia do Magalu é formado por profissionais inovadores e apaixonados por transformar o varejo digital. Com foco em soluções ágeis e escaláveis, desenvolvem projetos que ",
+          "notes": "Employment type: Full Time. Location restrictions: Brazil."
+        }
+      ]
+    },
+    {
+      "source": "linkedin jobs",
+      "baseline_count": 57,
+      "candidate_count": 145,
+      "delta": 88,
+      "delta_percent": 154.4,
+      "added_by_link": 98,
+      "sample_added": [
+        {
+          "title": "[LinkedIn] Software Project Engineer Intern (Summer 2027)",
+          "type": "Internship",
+          "url": "https://www.linkedin.com/jobs/view/software-project-engineer-intern-summer-2027-at-toyota-automated-logistics-4501707457",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "Louisville, KY",
+          "eligibility": "Students and graduates; global",
+          "notes": "Source: linkedin.com."
+        },
+        {
+          "title": "[LinkedIn] Supply Chain Management Intern",
+          "type": "Internship",
+          "url": "https://www.linkedin.com/jobs/view/supply-chain-management-intern-at-associated-wholesale-grocers-4503317346",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "Oklahoma City, OK",
+          "eligibility": "Students and graduates; global",
+          "notes": "Source: linkedin.com."
+        },
+        {
+          "title": "[LinkedIn] 2027 H/W Electronics Engineering Intern – Buffalo NY",
+          "type": "Internship",
+          "url": "https://www.linkedin.com/jobs/view/2027-h-w-electronics-engineering-intern-%E2%80%93-buffalo-ny-at-northrop-grumman-4504314707",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "Buffalo, NY",
+          "eligibility": "Students and graduates; global",
+          "notes": "Source: linkedin.com."
+        },
+        {
+          "title": "[LinkedIn] Field Marketing Intern",
+          "type": "Internship",
+          "url": "https://www.linkedin.com/jobs/view/field-marketing-intern-at-clearwater-analytics-4459558813",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "Boise, ID",
+          "eligibility": "Students and graduates; global",
+          "notes": "Source: linkedin.com."
+        },
+        {
+          "title": "[LinkedIn] (USA) 2027 Summer Corporate Intern: Corporate Product Marketing Intern",
+          "type": "Internship",
+          "url": "https://www.linkedin.com/jobs/view/usa-2027-summer-corporate-intern-corporate%C2%A0product%C2%A0marketing%C2%A0intern-at-walmart-4483092600",
+          "deadline": "",
+          "participation_mode": "offline",
+          "location": "Bentonville, AR",
+          "eligibility": "Students and graduates; global",
+          "notes": "Source: linkedin.com."
+        }
+      ]
+    },
+    {
+      "source": "hackindia",
+      "baseline_count": 4,
+      "candidate_count": 10,
+      "delta": 6,
+      "delta_percent": 150,
+      "added_by_link": 9,
+      "sample_added": [
+        {
+          "title": "HackIndia Originals- FIN//NEXT 2027",
+          "type": "Hackathon",
+          "url": "https://hackindia.org/2027/hackindia-originals-finnext-2027",
+          "deadline": "2027-02-28",
+          "participation_mode": "unknown",
+          "location": "Offline",
+          "eligibility": "Open to college students and developers",
+          "notes": "Source: HackIndia."
+        },
+        {
+          "title": "PROMPT TIME 2027 - A Voice, Image and Video AI Hackathon",
+          "type": "Hackathon",
+          "url": "https://hackindia.org/2027/prompt-time-2027-a-voice-image-and-video-ai-hackathon",
+          "deadline": "2027-03-28",
+          "participation_mode": "unknown",
+          "location": "Offline",
+          "eligibility": "Open to college students and developers",
+          "notes": "Source: HackIndia."
+        },
+        {
+          "title": "Mailam Builds’27",
+          "type": "Hackathon",
+          "url": "https://hackindia.org/2027/mailam-builds27",
+          "deadline": "2027-03-13",
+          "participation_mode": "unknown",
+          "location": "Offline",
+          "eligibility": "Open to college students and developers",
+          "notes": "Source: HackIndia."
+        },
+        {
+          "title": "HackIndia Originals – Web3 Hack ’27",
+          "type": "Hackathon",
+          "url": "https://hackindia.org/2027/hackindia-originals-web3-hack-27",
+          "deadline": "2027-04-25",
+          "participation_mode": "unknown",
+          "location": "Offline",
+          "eligibility": "Open to college students and developers",
+          "notes": "Source: HackIndia."
+        },
+        {
+          "title": "AI for Lawyers Hackathon | Season 2",
+          "type": "Hackathon",
+          "url": "https://hackindia.org/2027/ai-for-lawyers-hackathon-season-2",
+          "deadline": "2027-07-18",
+          "participation_mode": "unknown",
+          "location": "Offline",
+          "eligibility": "Open to college students and developers",
+          "notes": "Source: HackIndia."
+        }
+      ]
+    },
+    {
+      "source": "coursera",
+      "baseline_count": 9,
+      "candidate_count": 20,
+      "delta": 11,
+      "delta_percent": 122.2,
+      "added_by_link": 11,
+      "sample_added": [
+        {
+          "title": "Google Project Management",
+          "type": "Certification",
+          "url": "https://www.coursera.org/professional-certificates/google-project-management",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Open to all",
+          "notes": "Professional Certificate. 6-course series. Rating: 4.8. 146,265 reviews. Source: Coursera"
+        },
+        {
+          "title": "Python for Everybody",
+          "type": "Certification",
+          "url": "https://www.coursera.org/specializations/python",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Open to all",
+          "notes": "Specialization. 7-course series. Rating: 4.8. 280,904 reviews. Source: Coursera"
+        },
+        {
+          "title": "IBM Generative AI Engineering",
+          "type": "Certification",
+          "url": "https://www.coursera.org/professional-certificates/ibm-generative-ai-engineering",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Open to all",
+          "notes": "Professional Certificate. 16-course series. Rating: 4.7. 101,555 reviews. Source: Coursera"
+        },
+        {
+          "title": "IBM AI Developer",
+          "type": "Certification",
+          "url": "https://www.coursera.org/professional-certificates/applied-artifical-intelligence-ibm-watson-ai",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Open to all",
+          "notes": "Professional Certificate. 6-course series. Rating: 4.6. 83,594 reviews. Source: Coursera"
+        },
+        {
+          "title": "Google IT Support",
+          "type": "Certification",
+          "url": "https://www.coursera.org/professional-certificates/google-it-support",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Open to all",
+          "notes": "Professional Certificate. 6-course series. Rating: 4.8. 216,431 reviews. Source: Coursera"
+        }
+      ]
+    },
+    {
+      "source": "fastweb",
+      "baseline_count": 130,
+      "candidate_count": 277,
+      "delta": 147,
+      "delta_percent": 113.1,
+      "added_by_link": 148,
+      "sample_added": [
+        {
+          "title": "[Fastweb] Find College Scholarships",
+          "type": "Internship",
+          "url": "https://www.fastweb.com/college-scholarships/scholarships/195827-geraldine-k-morris-award",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "US",
+          "eligibility": "US students; college scholarships",
+          "notes": "US scholarship search engine. Source: fastweb.com."
+        },
+        {
+          "title": "[Fastweb] USTA Foundation College Success Scholarship",
+          "type": "Internship",
+          "url": "https://www.fastweb.com/college-scholarships/scholarships/195826-usta-foundation-college-success-scholarship",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "US",
+          "eligibility": "US students; college scholarships",
+          "notes": "US scholarship search engine. Source: fastweb.com."
+        },
+        {
+          "title": "[Fastweb] Pathways to Possibilities Education Scholarship",
+          "type": "Internship",
+          "url": "https://www.fastweb.com/college-scholarships/scholarships/195823-pathways-to-possibilities-education-scholarship",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "US",
+          "eligibility": "US students; college scholarships",
+          "notes": "US scholarship search engine. Source: fastweb.com."
+        },
+        {
+          "title": "[Fastweb] 2027 Equine Wellness Scholarship",
+          "type": "Internship",
+          "url": "https://www.fastweb.com/college-scholarships/scholarships/195817-2027-equine-wellness-scholarship",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "US",
+          "eligibility": "US students; college scholarships",
+          "notes": "US scholarship search engine. Source: fastweb.com."
+        },
+        {
+          "title": "[Fastweb] Estella A. Romero Scholarship: Seeding an Education",
+          "type": "Internship",
+          "url": "https://www.fastweb.com/college-scholarships/scholarships/195816-estella-a-romero-scholarship-seeding-an-education",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "US",
+          "eligibility": "US students; college scholarships",
+          "notes": "US scholarship search engine. Source: fastweb.com."
+        }
+      ]
+    },
+    {
+      "source": "microsoft careers",
+      "baseline_count": 81,
+      "candidate_count": 170,
+      "delta": 89,
+      "delta_percent": 109.9,
+      "added_by_link": 91,
+      "sample_added": [
+        {
+          "title": "[Microsoft] Research Intern Efficient Ai United States",
+          "type": "Internship",
+          "url": "https://apply.careers.microsoft.com/careers/job/1970393557139312-research-intern-efficient-ai-united-states-washington-redmond",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "Washington, Redmond",
+          "eligibility": "Students and recent graduates; global",
+          "notes": "Source: apply.careers.microsoft.com (public sitemap)."
+        },
+        {
+          "title": "[Microsoft] Security Research Internship Opportunities Spear Team United States",
+          "type": "Internship",
+          "url": "https://apply.careers.microsoft.com/careers/job/1970393557114594-security-research-internship-opportunities-spear-team-united-states-washington-redmond",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "Washington, Redmond",
+          "eligibility": "Students and recent graduates; global",
+          "notes": "Source: apply.careers.microsoft.com (public sitemap)."
+        },
+        {
+          "title": "[Microsoft] Finance Director Consumer Sales Finance North America International Emerging Markets United States",
+          "type": "Internship",
+          "url": "https://apply.careers.microsoft.com/careers/job/1970393557115308-finance-director-consumer-sales-finance-north-america-international-emerging-markets-united-states-washington-redmond",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "Washington, Redmond",
+          "eligibility": "Students and recent graduates; global",
+          "notes": "Source: apply.careers.microsoft.com (public sitemap)."
+        },
+        {
+          "title": "[Microsoft] Applied Sciences Intern India Multiple Locations Multiple Locations",
+          "type": "Internship",
+          "url": "https://apply.careers.microsoft.com/careers/job/1970393556917519-applied-sciences-intern-india-multiple-locations-multiple-locations",
+          "deadline": "",
+          "participation_mode": "offline",
+          "location": "India",
+          "eligibility": "Students and recent graduates; global",
+          "notes": "Source: apply.careers.microsoft.com (public sitemap)."
+        },
+        {
+          "title": "[Microsoft] Research Intern Model Foundations For Knowledge Reasoning Microsoft Research Canada British Columbia",
+          "type": "Internship",
+          "url": "https://apply.careers.microsoft.com/careers/job/1970393557075474-research-intern-model-foundations-for-knowledge-reasoning-microsoft-research-canada-british-columbia-vancouver",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "Vancouver",
+          "eligibility": "Students and recent graduates; global",
+          "notes": "Source: apply.careers.microsoft.com (public sitemap)."
+        }
+      ]
+    },
+    {
+      "source": "hackerrank",
+      "baseline_count": 1,
+      "candidate_count": 0,
+      "delta": -1,
+      "delta_percent": -100,
+      "added_by_link": 0,
+      "sample_added": []
+    },
+    {
+      "source": "advent of code",
+      "baseline_count": 1,
+      "candidate_count": 0,
+      "delta": -1,
+      "delta_percent": -100,
+      "added_by_link": 0,
+      "sample_added": []
+    },
+    {
+      "source": "hackathon.com",
+      "baseline_count": 2,
+      "candidate_count": 0,
+      "delta": -2,
+      "delta_percent": -100,
+      "added_by_link": 0,
+      "sample_added": []
+    },
+    {
+      "source": "edx",
+      "baseline_count": 50,
+      "candidate_count": 100,
+      "delta": 50,
+      "delta_percent": 100,
+      "added_by_link": 50,
+      "sample_added": [
+        {
+          "title": "Innovation: Creating Pathways to New Markets",
+          "type": "Certification",
+          "url": "https://www.edx.org/learn/business-management/the-university-of-maryland-college-park-innovation-creating-pathways-to-new-markets",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Source: edX. Provider: The University of Maryland, College Park."
+        },
+        {
+          "title": "Correlation & Linear Regression",
+          "type": "Certification",
+          "url": "https://www.edx.org/learn/math/codesignal-correlation-linear-regression",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Source: edX. Provider: CodeSignal."
+        },
+        {
+          "title": "Advanced View of Division",
+          "type": "Certification",
+          "url": "https://www.edx.org/learn/math/codesignal-advanced-view-of-division",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Source: edX. Provider: CodeSignal."
+        },
+        {
+          "title": "Mastering the macOS Terminal",
+          "type": "Certification",
+          "url": "https://www.edx.org/learn/computer-science/codesignal-mastering-the-macos-terminal",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Source: edX. Provider: CodeSignal."
+        },
+        {
+          "title": "Algebra 2: Exploring Function Transformations",
+          "type": "Certification",
+          "url": "https://www.edx.org/learn/math/codesignal-algebra-2-exploring-function-transformations",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Source: edX. Provider: CodeSignal."
+        }
+      ]
+    },
+    {
+      "source": "outreachy",
+      "baseline_count": 1,
+      "candidate_count": 0,
+      "delta": -1,
+      "delta_percent": -100,
+      "added_by_link": 0,
+      "sample_added": []
+    },
+    {
+      "source": "devfolio",
+      "baseline_count": 19,
+      "candidate_count": 35,
+      "delta": 16,
+      "delta_percent": 84.2,
+      "added_by_link": 31,
+      "sample_added": [
+        {
+          "title": "Off The Way",
+          "type": "Hackathon",
+          "url": "https://off-the-way.devfolio.co/",
+          "deadline": "2027-04-10",
+          "participation_mode": "offline",
+          "location": "Mumbai, Maharashtra, India",
+          "eligibility": "Developers, Beginners welcome",
+          "notes": "Source: Devfolio. Team size: 1-4"
+        },
+        {
+          "title": "Susegad Sprint 2027",
+          "type": "Hackathon",
+          "url": "https://susegad-sprint-1.devfolio.co/",
+          "deadline": "2027-04-21",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Students, Open to all",
+          "notes": "Source: Devfolio. Team size: 1-4"
+        },
+        {
+          "title": "ECLIPSE 7.0",
+          "type": "Hackathon",
+          "url": "https://eclipse.devfolio.co/",
+          "deadline": "2027-03-20",
+          "participation_mode": "offline",
+          "location": "Thapar Institute of Engineering & Technology, Bhadson Road, Patiala, Punjab, India",
+          "eligibility": "Students",
+          "notes": "Source: Devfolio. Team size: 2-5"
+        },
+        {
+          "title": "Touch Some Grass",
+          "type": "Hackathon",
+          "url": "https://touch-some-grass.devfolio.co/",
+          "deadline": "2027-03-27",
+          "participation_mode": "offline",
+          "location": "Chennai, Tamil Nadu, India",
+          "eligibility": "Students, Open to all",
+          "notes": "Source: Devfolio. +35 participants Team size: 4-5"
+        },
+        {
+          "title": "EDUC-A-THON '27",
+          "type": "Hackathon",
+          "url": "https://educathon.devfolio.co/",
+          "deadline": "2027-03-14",
+          "participation_mode": "offline",
+          "location": "Offbeat CCU | TopCat CCU, Topsia Road, Panchanna Pally, Topsia, Kolkata, West Bengal, India",
+          "eligibility": "Students, Beginners welcome",
+          "notes": "Source: Devfolio. Team size: 2-4"
+        }
+      ]
+    },
+    {
+      "source": "internshala",
+      "baseline_count": 63,
+      "candidate_count": 115,
+      "delta": 52,
+      "delta_percent": 82.5,
+      "added_by_link": 108,
+      "sample_added": [
+        {
+          "title": "Accounts (Female)",
+          "type": "Internship",
+          "url": "https://internshala.com/internship/detail/accounts-female-internship-in-madanapalle-at-highway-delite1797168085",
+          "deadline": "2027-01-12",
+          "participation_mode": "unknown",
+          "location": "Madanapalle, Andhra Pradesh",
+          "eligibility": "Company: Highway Delite. Location: Madanapalle, Andhra Pradesh. Duration: Duration Of 6 Months. are available for full time (in-office) internship can start the internship between 12th dec'26 and 16th jan'27 are available for duration of 6 months are from madanapalle only have relevant skills an",
+          "notes": "Source: Internshala. ₹12,000 - 14,000 /month Duration Of 6 Months Industry: Travel. Openings: 1."
+        },
+        {
+          "title": "Content Writing",
+          "type": "Internship",
+          "url": "https://internshala.com/internship/detail/content-writing-internship-in-multiple-locations-at-banter-marketo1797418121",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "Unknown",
+          "eligibility": "Check Internshala for details",
+          "notes": "Source: Internshala."
+        },
+        {
+          "title": "Email Marketing",
+          "type": "Internship",
+          "url": "https://internshala.com/internship/detail/email-marketing-internship-in-multiple-locations-at-banter-marketo1797482341",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "Unknown",
+          "eligibility": "Check Internshala for details",
+          "notes": "Source: Internshala."
+        },
+        {
+          "title": "Video Editing/Making",
+          "type": "Internship",
+          "url": "https://internshala.com/internship/detail/video-editing-making-internship-in-multiple-locations-at-the-digiconnects1793293138",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "Unknown",
+          "eligibility": "Check Internshala for details",
+          "notes": "Source: Internshala."
+        },
+        {
+          "title": "Business Development (Sales)",
+          "type": "Internship",
+          "url": "https://internshala.com/internship/detail/business-development-sales-internship-in-delhi-at-maximyz-cloud1796377426",
+          "deadline": "2027-01-03",
+          "participation_mode": "offline",
+          "location": "Delhi, Delhi",
+          "eligibility": "Company: Maximyz Cloud. Location: Delhi, Delhi. Duration: Duration Of 4 Months. are available for full time (in-office) internship can start the internship between 4th dec'26 and 8th jan'27 are available for duration of 4 months are from delhi only have relevant skills and intere",
+          "notes": "Source: Internshala. ₹11,500 - 14,500 /month Duration Of 4 Months Industry: Computer Services. Openings: 5."
+        }
+      ]
+    },
+    {
+      "source": "google careers",
+      "baseline_count": 17,
+      "candidate_count": 31,
+      "delta": 14,
+      "delta_percent": 82.4,
+      "added_by_link": 15,
+      "sample_added": [
+        {
+          "title": "[Google] MBA Intern, 2027",
+          "type": "Internship",
+          "url": "https://www.google.com/about/careers/applications/jobs/results/139072640168927942",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "Hong Kong",
+          "eligibility": "Students and recent graduates; global",
+          "notes": "Source: google.com/about/careers."
+        },
+        {
+          "title": "[Google] Software Developer Intern, PhD, Summer 2027",
+          "type": "Internship",
+          "url": "https://www.google.com/about/careers/applications/jobs/results/112518690523488966",
+          "deadline": "",
+          "participation_mode": "offline",
+          "location": "Waterloo, ON, Canada, Toronto, ON, Canada",
+          "eligibility": "Students and recent graduates; global",
+          "notes": "Source: google.com/about/careers."
+        },
+        {
+          "title": "[Google] Numerical Simulation Intern, PhD, Summer 2027",
+          "type": "Internship",
+          "url": "https://www.google.com/about/careers/applications/jobs/results/82387470938710726",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "Taipei, Taiwan",
+          "eligibility": "Students and recent graduates; global",
+          "notes": "Source: google.com/about/careers."
+        },
+        {
+          "title": "[Google] Software Engineering PhD Intern, Summer 2027",
+          "type": "Internship",
+          "url": "https://www.google.com/about/careers/applications/jobs/results/109976286780105414",
+          "deadline": "",
+          "participation_mode": "offline",
+          "location": "Bengaluru, Karnataka, India, Hyderabad, Telangana, India, Pune, Maharashtra, India",
+          "eligibility": "Students and recent graduates; global",
+          "notes": "Source: google.com/about/careers."
+        },
+        {
+          "title": "[Google] Mechanical Engineer Intern, PhD, Summer 2027",
+          "type": "Internship",
+          "url": "https://www.google.com/about/careers/applications/jobs/results/98194553416098502",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "Taipei, Taiwan",
+          "eligibility": "Students and recent graduates; global",
+          "notes": "Source: google.com/about/careers."
+        }
+      ]
+    },
+    {
+      "source": "buddy4study",
+      "baseline_count": 75,
+      "candidate_count": 136,
+      "delta": 61,
+      "delta_percent": 81.3,
+      "added_by_link": 64,
+      "sample_added": [
+        {
+          "title": "IndiaAI Research Fellowships for PhD Students 2026",
+          "type": "Certification",
+          "url": "https://www.buddy4study.com/fellowship/indiaai-research-fellowships-for-phd-students",
+          "deadline": "",
+          "participation_mode": "offline",
+          "location": "India",
+          "eligibility": "PhD students",
+          "notes": "Scholarship for Indian students. Source: Buddy4Study. Award: Monthly financial assistance of up to INR 80,000, along with other benefits. Eligibility: PhD students."
+        },
+        {
+          "title": "International Peace Scholarship 2027",
+          "type": "Certification",
+          "url": "https://www.buddy4study.com/scholarship/international-peace-scholarship-2027",
+          "deadline": "",
+          "participation_mode": "offline",
+          "location": "India",
+          "eligibility": "Females pursuing graduate studies in US and Canada",
+          "notes": "Scholarship for Indian students. Source: Buddy4Study. Award: Up to USD 12,500. Eligibility: Females pursuing graduate studies in US and Canada."
+        },
+        {
+          "title": "IndiaAI Fellowships for Postgraduate Students 2026",
+          "type": "Certification",
+          "url": "https://www.buddy4study.com/fellowship/indiaai-fellowships-for-postgraduate-students",
+          "deadline": "",
+          "participation_mode": "offline",
+          "location": "India",
+          "eligibility": "Postgraduate Students",
+          "notes": "Scholarship for Indian students. Source: Buddy4Study. Award: Up to INR 2,00,000. Eligibility: Postgraduate Students."
+        },
+        {
+          "title": "MOPGA Visiting Fellowship 2027",
+          "type": "Certification",
+          "url": "https://www.buddy4study.com/fellowship/mopga-visiting-fellowship-2027",
+          "deadline": "",
+          "participation_mode": "offline",
+          "location": "India",
+          "eligibility": "Early-career researchers",
+          "notes": "Scholarship for Indian students. Source: Buddy4Study. Award: Monthly allowance of €2,500 and other benefits. Eligibility: Early-career researchers."
+        },
+        {
+          "title": "Kotak Kanya Scholarship 2026-27",
+          "type": "Certification",
+          "url": "https://www.buddy4study.com/page/kotak-kanya-scholarship",
+          "deadline": "",
+          "participation_mode": "offline",
+          "location": "India",
+          "eligibility": "Meritorious girls in the first year of graduation programs",
+          "notes": "Scholarship for Indian students. Source: Buddy4Study. Award: INR 1.5 lakh* per year. Eligibility: Meritorious girls in the first year of graduation programs."
+        }
+      ]
+    },
+    {
+      "source": "hackerone",
+      "baseline_count": 15,
+      "candidate_count": 27,
+      "delta": 12,
+      "delta_percent": 80,
+      "added_by_link": 12,
+      "sample_added": [
+        {
+          "title": "[HackerOne] Superhuman (formerly Grammarly)",
+          "type": "Competition",
+          "url": "https://hackerone.com/superhuman?type=team",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Open to registered researchers",
+          "notes": "Source: HackerOne. Always-open bug bounty program."
+        },
+        {
+          "title": "[HackerOne] Bumba",
+          "type": "Competition",
+          "url": "https://hackerone.com/bumba_bbp?type=team",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Open to registered researchers",
+          "notes": "Source: HackerOne. Always-open bug bounty program."
+        },
+        {
+          "title": "[HackerOne] Wickr",
+          "type": "Competition",
+          "url": "https://hackerone.com/wickr?type=team",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Open to registered researchers",
+          "notes": "Source: HackerOne. Always-open bug bounty program."
+        },
+        {
+          "title": "[HackerOne] Grindr",
+          "type": "Competition",
+          "url": "https://hackerone.com/grindr?type=team",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Open to registered researchers",
+          "notes": "Source: HackerOne. Always-open bug bounty program."
+        },
+        {
+          "title": "[HackerOne] Tinder",
+          "type": "Competition",
+          "url": "https://hackerone.com/tinder?type=team",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Open to registered researchers",
+          "notes": "Source: HackerOne. Always-open bug bounty program."
+        }
+      ]
+    },
+    {
+      "source": "remotive",
+      "baseline_count": 10,
+      "candidate_count": 17,
+      "delta": 7,
+      "delta_percent": 70,
+      "added_by_link": 9,
+      "sample_added": [
+        {
+          "title": "Relentlessly Curious Payments Operations Specialist — YNAB",
+          "type": "Internship",
+          "url": "https://remotive.com/remote-jobs/finance/relentlessly-curious-payments-operations-specialist-2091220",
+          "deadline": "",
+          "participation_mode": "offline",
+          "location": "Offline",
+          "eligibility": "Requirements For this role, you must: Have at least 3 years of experience in each of the below: Working in payment operations or a related financial services function (such as financial reconciliation, accounting operations, or banking operations).",
+          "notes": "Posted by YNAB on Remotive. Candidate region: USA."
+        },
+        {
+          "title": "Customer Service Representative — ShyftOff",
+          "type": "Internship",
+          "url": "https://remotive.com/remote-jobs/customer-service/customer-service-representative-2091171",
+          "deadline": "",
+          "participation_mode": "offline",
+          "location": "Offline",
+          "eligibility": "Work From Home. Pick Your Schedule. Get Paid Weekly. Welcome to ShyftOff! Tired of traditional jobs that expect you to build your life around a fixed schedule? At ShyftOff, we believe work should fit into your life, not the other way around! We're changing the way customer service works by connectin",
+          "notes": "Posted by ShyftOff on Remotive. Candidate region: USA."
+        },
+        {
+          "title": "US Remote Patient Care Advocate (Customer Service) — VXI Global Solutions",
+          "type": "Internship",
+          "url": "https://remotive.com/remote-jobs/customer-service/us-remote-patient-care-advocate-customer-service-2091168",
+          "deadline": "",
+          "participation_mode": "hybrid",
+          "location": "Offline",
+          "eligibility": "requirements and monitoring of patient eligibility for ongoing assistance Why Join Us? Be part of a team that makes a real difference in patients' lives by reducing the cost of necessary medications Opportunity for professional growth in the healthcare and insurance sectors Competitive compensation and benefits package",
+          "notes": "Posted by VXI Global Solutions on Remotive. Candidate region: USA."
+        },
+        {
+          "title": "Full-Stack Developer — Fluence International, Inc.",
+          "type": "Internship",
+          "url": "https://remotive.com/remote-jobs/software-development/full-stack-developer-2091165",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "requirements into robust, secure, and well-documented applications, as well as maintain existing ones. What you’ll do Build and maintain full-stack web applications using React and Next.js .",
+          "notes": "Posted by Fluence International, Inc. on Remotive. Candidate region: Worldwide."
+        },
+        {
+          "title": "Produktspezialist:in (German-speaking) — Creative Force",
+          "type": "Internship",
+          "url": "https://remotive.com/remote-jobs/customer-service/produktspezialist-in-german-speaking-2091212",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "Unknown",
+          "eligibility": "You know SaaS. You like helping people get it right. And you'd rather have a real conversation than a hard sell. Do you speak German natively and want to help organisations get the most from a world-class SaaS platform? Then this might be the role you're looking for. Join a lean-by-design, globally ",
+          "notes": "Posted by Creative Force on Remotive. Candidate region: Europe, EMEA, Germany, European timezones."
+        }
+      ]
+    },
+    {
+      "source": "meta careers",
+      "baseline_count": 10,
+      "candidate_count": 17,
+      "delta": 7,
+      "delta_percent": 70,
+      "added_by_link": 7,
+      "sample_added": [
+        {
+          "title": "[Meta] Research Scientist Intern, Perception, Displays and Graphics (PhD)",
+          "type": "Internship",
+          "url": "https://www.metacareers.com/profile/job_details/1500136678656794",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "Various",
+          "eligibility": "Students and recent graduates; global",
+          "notes": "Source: metacareers.com. (Internship - PhD)"
+        },
+        {
+          "title": "[Meta] Research Scientist Intern, Physical Foundational Model (PhD)",
+          "type": "Internship",
+          "url": "https://www.metacareers.com/profile/job_details/2220426085498247",
+          "deadline": "",
+          "participation_mode": "offline",
+          "location": "Various",
+          "eligibility": "Students and recent graduates; global",
+          "notes": "Source: metacareers.com. (Internship - PhD)"
+        },
+        {
+          "title": "[Meta] Technical Program Manager Intern, Reality Labs — 2027",
+          "type": "Internship",
+          "url": "https://www.metacareers.com/profile/job_details/1649069223327170",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "Various",
+          "eligibility": "Students and recent graduates; global",
+          "notes": "Source: metacareers.com."
+        },
+        {
+          "title": "[Meta] Research Scientist Intern, Eye Tracking and Health (PhD)",
+          "type": "Internship",
+          "url": "https://www.metacareers.com/profile/job_details/2406739783423460",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "Various",
+          "eligibility": "Students and recent graduates; global",
+          "notes": "Source: metacareers.com. (Internship - PhD)"
+        },
+        {
+          "title": "[Meta] Research Scientist Intern, Physics-Grounded Multimodal Robot Learning (PhD)",
+          "type": "Internship",
+          "url": "https://www.metacareers.com/profile/job_details/994911809842621",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "Various",
+          "eligibility": "Students and recent graduates; global",
+          "notes": "Source: metacareers.com. (Internship - PhD)"
+        }
+      ]
+    },
+    {
+      "source": "codeforces",
+      "baseline_count": 6,
+      "candidate_count": 9,
+      "delta": 3,
+      "delta_percent": 50,
+      "added_by_link": 9,
+      "sample_added": [
+        {
+          "title": "Codeforces Round (Div. 2)",
+          "type": "Competition",
+          "url": "https://codeforces.com/contest/2307",
+          "deadline": "2027-01-07",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Duration: 2h. Type: CF. Source: Codeforces API"
+        },
+        {
+          "title": "Hello 2027",
+          "type": "Competition",
+          "url": "https://codeforces.com/contest/2306",
+          "deadline": "2027-01-05",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Duration: 3h. Type: CF. Source: Codeforces API"
+        },
+        {
+          "title": "Good Bye 2026",
+          "type": "Competition",
+          "url": "https://codeforces.com/contest/2301",
+          "deadline": "2026-12-29",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Duration: 3h. Type: CF. Source: Codeforces API"
+        },
+        {
+          "title": "Codeforces Round 1144 (Div. 2)",
+          "type": "Competition",
+          "url": "https://codeforces.com/contest/2300",
+          "deadline": "2026-12-26",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Duration: 2h. Type: CF. Source: Codeforces API"
+        },
+        {
+          "title": "Codeforces Round 1143 (Div. 3)",
+          "type": "Competition",
+          "url": "https://codeforces.com/contest/2305",
+          "deadline": "2026-12-24",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Duration: 2h 30m. Type: ICPC. Source: Codeforces API"
+        }
+      ]
+    },
+    {
+      "source": "lablab.ai",
+      "baseline_count": 2,
+      "candidate_count": 1,
+      "delta": -1,
+      "delta_percent": -50,
+      "added_by_link": 0,
+      "sample_added": []
+    },
+    {
+      "source": "zindi",
+      "baseline_count": 20,
+      "candidate_count": 29,
+      "delta": 9,
+      "delta_percent": 45,
+      "added_by_link": 9,
+      "sample_added": [
+        {
+          "title": "AMD Global Physical AI Behavioral Safety Challenge",
+          "type": "Competition",
+          "url": "https://zindi.world/competitions/amd-global-physical-ai-safety-challenge",
+          "deadline": "",
+          "participation_mode": "hybrid",
+          "location": "Online",
+          "eligibility": "Global participants (Africa-focused)",
+          "notes": "Source: Zindi Africa. Prize: $10 000 USD."
+        },
+        {
+          "title": "BENIN Fongbe Tonal ASR Challenge",
+          "type": "Competition",
+          "url": "https://zindi.world/competitions/frugal-tonal-asr-challenge-for-fongbe",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants (Africa-focused)",
+          "notes": "Source: Zindi Africa. Prize: $5 000 USD."
+        },
+        {
+          "title": "HOTOSM African Highway Segmentation Challenge",
+          "type": "Competition",
+          "url": "https://zindi.world/competitions/hotosm-african-highway-segmentation",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants (Africa-focused)",
+          "notes": "Source: Zindi Africa. Prize: $2 500 USD."
+        },
+        {
+          "title": "Dis-Chem Product Data Enrichment Challenge",
+          "type": "Competition",
+          "url": "https://zindi.world/competitions/dischem-product-data-entichment-challenge",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants (Africa-focused)",
+          "notes": "Source: Zindi Africa. Prize: $5 000 USD."
+        },
+        {
+          "title": "GenAI for Good Challenge: Cities Edition (Phase 1 Technical Assessment)",
+          "type": "Competition",
+          "url": "https://zindi.world/competitions/GenAI-for-Good-Challenge",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants (Africa-focused)",
+          "notes": "Source: Zindi Africa. Prize: $40 000 USD."
+        }
+      ]
+    },
+    {
+      "source": "unstop",
+      "baseline_count": 611,
+      "candidate_count": 866,
+      "delta": 255,
+      "delta_percent": 41.7,
+      "added_by_link": 792,
+      "sample_added": [
+        {
+          "title": "JoyStix DTU Winter 2026 Game Jam",
+          "type": "Hackathon",
+          "url": "https://unstop.com/hackathons/joystix-winter-game-jam-dtu-new-delhi-1870928",
+          "deadline": "2026-12-31",
+          "participation_mode": "hybrid",
+          "location": "Online",
+          "eligibility": "Engineering Students, Postgraduate, Undergraduate, Management, Medical, Law",
+          "notes": "Source: Unstop. Org: Delhi Technological University (DTU), New Delhi. Location: Online. Registered: 23. Duration: 2 Weeks 5 Days."
+        },
+        {
+          "title": "DotSlash 10.0 – Beyond the Binary",
+          "type": "Hackathon",
+          "url": "https://unstop.com/hackathons/dotslash-100-beyond-the-binary-svnit-surat-1872338",
+          "deadline": "2027-01-31",
+          "participation_mode": "offline",
+          "location": "Offline",
+          "eligibility": "Engineering Students, Postgraduate, Undergraduate, Management, Medical, Law",
+          "notes": "Source: Unstop. Org: Sardar Vallabhbhai National Institute of Technology (SVNIT), Surat. Location: SVPB Guest House, SVNIT Surat, Ichchhanath, Surat, Gujarat 395007, Surat, Gujarat, India. Registered: 6. Duration: 9 Weeks 2 Days."
+        },
+        {
+          "title": "Inner Circle Hack '26",
+          "type": "Hackathon",
+          "url": "https://unstop.com/hackathons/inner-circle-hack-26-jaypee-institute-of-information-technology-jiit-noida-1871073",
+          "deadline": "2027-01-01",
+          "participation_mode": "hybrid",
+          "location": "Online",
+          "eligibility": "All",
+          "notes": "Source: Unstop. Org: Jaypee Institute of Information Technology (JIIT), Noida. Location: Online. Registered: 42. Duration: 2 Weeks."
+        },
+        {
+          "title": "SharkHack 2027",
+          "type": "Hackathon",
+          "url": "https://unstop.com/hackathons/sharkhack-2027-impulse-1760483",
+          "deadline": "2027-01-10",
+          "participation_mode": "offline",
+          "location": "Offline",
+          "eligibility": "Engineering Students, Postgraduate, Undergraduate, Management, Medical, Law",
+          "notes": "Source: Unstop. Org: Impulse. Location: Delhi, Delhi, India. Registered: 190. Duration: 7 Weeks 2 Days."
+        },
+        {
+          "title": "MCA - Coding Assessment",
+          "type": "Hackathon",
+          "url": "https://unstop.com/hackathons/mca-coding-assessment-aditya-university-1872132",
+          "deadline": "2026-12-22",
+          "participation_mode": "hybrid",
+          "location": "Online",
+          "eligibility": "Engineering Students, Postgraduate, Undergraduate, Management, Medical, Law",
+          "notes": "Source: Unstop. Org: Aditya University. Location: Online. Registered: 40. Duration: 3 Days."
+        }
+      ]
+    },
+    {
+      "source": "hack2skill",
+      "baseline_count": 5,
+      "candidate_count": 7,
+      "delta": 2,
+      "delta_percent": 40,
+      "added_by_link": 7,
+      "sample_added": [
+        {
+          "title": "NEST 3.0",
+          "type": "Hackathon",
+          "url": "https://hack2skill.com/event/nest3/",
+          "deadline": "2027-01-24",
+          "participation_mode": "hybrid",
+          "location": "Hybrid",
+          "eligibility": "Open to all",
+          "notes": "Source: Hack2skill. Status: Register Now. Entry: Free."
+        },
+        {
+          "title": "Agentic Architect Accelerator India",
+          "type": "Hackathon",
+          "url": "https://hack2skill.com/event/agentic-architect-accelerator-in/",
+          "deadline": "2027-01-31",
+          "participation_mode": "hybrid",
+          "location": "Virtual",
+          "eligibility": "Open to all",
+          "notes": "Source: Hack2skill. Status: Register Now. Entry: Free."
+        },
+        {
+          "title": "IRYS Presents Prove & Build",
+          "type": "Hackathon",
+          "url": "https://hack2skill.com/event/irys_hackathon/",
+          "deadline": "2027-01-01",
+          "participation_mode": "hybrid",
+          "location": "Hybrid",
+          "eligibility": "Open to all",
+          "notes": "Source: Hack2skill. Status: Register Now. Entry: Free."
+        },
+        {
+          "title": "A&T Ownlython 2027",
+          "type": "Hackathon",
+          "url": "https://hack2skill.com/event/atownlython2027/",
+          "deadline": "2026-12-25",
+          "participation_mode": "online",
+          "location": "Virtual",
+          "eligibility": "Open to all",
+          "notes": "Source: Hack2skill. Status: Register Now. Entry: Paid."
+        },
+        {
+          "title": "Virtual: PromptWars",
+          "type": "Hackathon",
+          "url": "https://hack2skill.com/event/pwvirtual1/",
+          "deadline": "2026-12-30",
+          "participation_mode": "online",
+          "location": "Virtual",
+          "eligibility": "Open to all",
+          "notes": "Source: Hack2skill. Status: Register Now. Entry: Free."
+        }
+      ]
+    },
+    {
+      "source": "amazon jobs",
+      "baseline_count": 72,
+      "candidate_count": 100,
+      "delta": 28,
+      "delta_percent": 38.9,
+      "added_by_link": 35,
+      "sample_added": [
+        {
+          "title": "[Amazon] WHS Intern",
+          "type": "Internship",
+          "url": "https://www.amazon.jobs/en/jobs/10565367/whs-intern",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "GB, Rugby",
+          "eligibility": "Students and recent graduates; global",
+          "notes": "Source: amazon.jobs public API."
+        },
+        {
+          "title": "[Amazon] Operations Intern",
+          "type": "Internship",
+          "url": "https://www.amazon.jobs/en/jobs/10585196/operations-intern",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "DE, RP, Frankenthal",
+          "eligibility": "Students and recent graduates; global",
+          "notes": "Source: amazon.jobs public API."
+        },
+        {
+          "title": "[Amazon] Software Engineering Intern",
+          "type": "Internship",
+          "url": "https://www.amazon.jobs/en/jobs/10622146/software-engineering-intern",
+          "deadline": "",
+          "participation_mode": "offline",
+          "location": "US, CA, San Francisco",
+          "eligibility": "Students and recent graduates; global",
+          "notes": "Source: amazon.jobs public API."
+        },
+        {
+          "title": "[Amazon] Solutions Architect Intern",
+          "type": "Internship",
+          "url": "https://www.amazon.jobs/en/jobs/10616249/solutions-architect-intern",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "MY, 15, Kuala Lumpur",
+          "eligibility": "Students and recent graduates; global",
+          "notes": "Source: amazon.jobs public API."
+        },
+        {
+          "title": "[Amazon] Financial Analyst Intern",
+          "type": "Internship",
+          "url": "https://www.amazon.jobs/en/jobs/10498382/financial-analyst-intern",
+          "deadline": "",
+          "participation_mode": "offline",
+          "location": "IN, KA, Bengaluru",
+          "eligibility": "Students and recent graduates; global",
+          "notes": "Source: amazon.jobs public API."
+        }
+      ]
+    },
+    {
+      "source": "leetcode",
+      "baseline_count": 105,
+      "candidate_count": 145,
+      "delta": 40,
+      "delta_percent": 38.1,
+      "added_by_link": 45,
+      "sample_added": [
+        {
+          "title": "Biweekly Contest 199",
+          "type": "Competition",
+          "url": "https://leetcode.com/contest/biweekly-contest-199",
+          "deadline": "2027-01-02",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Source: LeetCode. Duration: 1 hours."
+        },
+        {
+          "title": "Weekly Contest 534",
+          "type": "Competition",
+          "url": "https://leetcode.com/contest/weekly-contest-534",
+          "deadline": "2026-12-27",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Source: LeetCode. Duration: 1 hours."
+        },
+        {
+          "title": "Weekly Contest 533",
+          "type": "Competition",
+          "url": "https://leetcode.com/contest/weekly-contest-533",
+          "deadline": "2026-12-20",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Source: LeetCode. Duration: 1 hours."
+        },
+        {
+          "title": "Biweekly Contest 198",
+          "type": "Competition",
+          "url": "https://leetcode.com/contest/biweekly-contest-198",
+          "deadline": "2026-12-19",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Source: LeetCode. Duration: 1 hours."
+        },
+        {
+          "title": "[LeetCode Daily] Check If String Is a Prefix of Array (Easy)",
+          "type": "Competition",
+          "url": "https://leetcode.com/problems/check-if-string-is-a-prefix-of-array/",
+          "deadline": "2026-12-19",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "LeetCode Daily Coding Challenge. Difficulty: Easy. Source: leetcode.com."
+        }
+      ]
+    },
+    {
+      "source": "atcoder",
+      "baseline_count": 6,
+      "candidate_count": 8,
+      "delta": 2,
+      "delta_percent": 33.3,
+      "added_by_link": 8,
+      "sample_added": [
+        {
+          "title": "UNIQUE VISION Programming Contest 2026 (ChristmasAtCoder Beginner Contest 489)",
+          "type": "Competition",
+          "url": "https://atcoder.jp/contests/abc489",
+          "deadline": "2026-12-20",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Source: AtCoder. Duration: 01:40. Rated range: - 1999."
+        },
+        {
+          "title": "AtCoder Goods Programming Contest (AtCoder Beginner Contest 490)",
+          "type": "Competition",
+          "url": "https://atcoder.jp/contests/abc490",
+          "deadline": "2026-12-26",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Source: AtCoder. Duration: 01:40. Rated range: - 1999."
+        },
+        {
+          "title": "AtCoder Grand Contest 081",
+          "type": "Competition",
+          "url": "https://atcoder.jp/contests/agc081",
+          "deadline": "2026-12-27",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Source: AtCoder. Duration: 03:00. Rated range: 2400 -."
+        },
+        {
+          "title": "AtCoder Beginner Contest 491 (Promotion of Engineer Guild Fes)",
+          "type": "Competition",
+          "url": "https://atcoder.jp/contests/abc491",
+          "deadline": "2027-01-02",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Source: AtCoder. Duration: 01:40. Rated range: - 1999."
+        },
+        {
+          "title": "AtCoder Beginner Contest 492 (Promotion of Engineer Guild Fes)",
+          "type": "Competition",
+          "url": "https://atcoder.jp/contests/abc492",
+          "deadline": "2027-01-09",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Source: AtCoder. Duration: 01:40. Rated range: - 1999."
+        }
+      ]
+    },
+    {
+      "source": "nasa internships",
+      "baseline_count": 6,
+      "candidate_count": 8,
+      "delta": 2,
+      "delta_percent": 33.3,
+      "added_by_link": 2,
+      "sample_added": [
+        {
+          "title": "[NASA] Making an Impact: Johnson Recognizes Fall 2026 Interns and Mentors",
+          "type": "Internship",
+          "url": "https://www.nasa.gov/centers-and-facilities/johnson/making-an-impact-johnson-recognizes-fall-2026-interns-and-mentors/",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "Various (US)",
+          "eligibility": "US citizens and permanent residents; students",
+          "notes": "Source: nasa.gov."
+        },
+        {
+          "title": "[NASA] https://stemgateway.nasa.gov/s/course-offering/a0BSJ0000099Bjp/launch-your-future-nasa-internships-webinar-12032026",
+          "type": "Internship",
+          "url": "https://stemgateway.nasa.gov/s/course-offering/a0BSJ0000099Bjp/launch-your-future-nasa-internships-webinar-12032026",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Various (US)",
+          "eligibility": "US citizens and permanent residents; students",
+          "notes": "Source: nasa.gov."
+        }
+      ]
+    },
+    {
+      "source": "challenge.gov",
+      "baseline_count": 15,
+      "candidate_count": 10,
+      "delta": -5,
+      "delta_percent": -33.3,
+      "added_by_link": 0,
+      "sample_added": []
+    },
+    {
+      "source": "mlh",
+      "baseline_count": 68,
+      "candidate_count": 48,
+      "delta": -20,
+      "delta_percent": -29.4,
+      "added_by_link": 20,
+      "sample_added": [
+        {
+          "title": "Hack Canada 2027",
+          "type": "Hackathon",
+          "url": "https://hackcanada.org",
+          "deadline": "2027-01-08",
+          "participation_mode": "offline",
+          "location": "Toronto, CA",
+          "eligibility": "Students",
+          "notes": "JAN 08 - 10, physical, Source: MLH"
+        },
+        {
+          "title": "SheHacks+ 11",
+          "type": "Hackathon",
+          "url": "https://www.shehacks.ca/",
+          "deadline": "2027-01-08",
+          "participation_mode": "offline",
+          "location": "London, CA",
+          "eligibility": "Students",
+          "notes": "JAN 08 - 10, physical, Source: MLH"
+        },
+        {
+          "title": "DeFy'27",
+          "type": "Hackathon",
+          "url": "https://defy.daocommunity.in",
+          "deadline": "2027-01-09",
+          "participation_mode": "offline",
+          "location": "Chennai, IN",
+          "eligibility": "Students",
+          "notes": "JAN 09 - 10, physical, Source: MLH"
+        },
+        {
+          "title": "SB Hacks XIII",
+          "type": "Hackathon",
+          "url": "https://sbhacks.com/",
+          "deadline": "2027-01-09",
+          "participation_mode": "offline",
+          "location": "Isla Vista, US",
+          "eligibility": "Students",
+          "notes": "JAN 09 - 10, physical, Source: MLH"
+        },
+        {
+          "title": "Techacks 5.0",
+          "type": "Hackathon",
+          "url": "https://techacks.tech",
+          "deadline": "2027-01-15",
+          "participation_mode": "offline",
+          "location": "Rajpura, IN",
+          "eligibility": "Students",
+          "notes": "JAN 15 - 16, physical, Source: MLH"
+        }
+      ]
+    },
+    {
+      "source": "dorahacks",
+      "baseline_count": 12,
+      "candidate_count": 9,
+      "delta": -3,
+      "delta_percent": -25,
+      "added_by_link": 6,
+      "sample_added": [
+        {
+          "title": "Stellar Hacks: Full Orbit",
+          "type": "Hackathon",
+          "url": "https://dorahacks.io/hackathon/stellar-hacks-full-orbit/",
+          "deadline": "2026-12-30",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Open to all",
+          "notes": "2026-12-10 to 2026-12-30, Source: DoraHacks"
+        },
+        {
+          "title": "VisionPsy Hackathon: Build Agents That See",
+          "type": "Hackathon",
+          "url": "https://dorahacks.io/hackathon/visionpsy/",
+          "deadline": "2027-01-17",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Open to all",
+          "notes": "2026-12-18 to 2027-01-17, Source: DoraHacks"
+        },
+        {
+          "title": "LNMHacks 9.0",
+          "type": "Hackathon",
+          "url": "https://dorahacks.io/hackathon/lnmhacks9/",
+          "deadline": "2027-01-24",
+          "participation_mode": "unknown",
+          "location": "Unknown",
+          "eligibility": "Open to all",
+          "notes": "2026-12-16 to 2027-01-24, Source: DoraHacks"
+        },
+        {
+          "title": "Bytex Open-Source Trading Engine Hackathon",
+          "type": "Hackathon",
+          "url": "https://dorahacks.io/hackathon/bytex-trading-engine/",
+          "deadline": "2027-01-07",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Open to all",
+          "notes": "2026-12-13 to 2027-01-07, Source: DoraHacks"
+        },
+        {
+          "title": "Terminal 3 Build+Scale Agent Micro Grant",
+          "type": "Hackathon",
+          "url": "https://dorahacks.io/hackathon/t3-build-scale-grant/",
+          "deadline": "2026-12-24",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Open to all",
+          "notes": "2026-11-10 to 2026-12-24, Source: DoraHacks"
+        }
+      ]
+    },
+    {
+      "source": "devpost",
+      "baseline_count": 18,
+      "candidate_count": 22,
+      "delta": 4,
+      "delta_percent": 22.2,
+      "added_by_link": 18,
+      "sample_added": [
+        {
+          "title": "ForgeHacks December 2026",
+          "type": "Hackathon",
+          "url": "https://forgehacks-december-2026.devpost.com/?ref_feature=challenge&ref_medium=discover",
+          "deadline": "",
+          "participation_mode": "hybrid",
+          "location": "Online",
+          "eligibility": "18+, Students, Open to all, Beginners welcome",
+          "notes": "Source: Devpost. Location: Online. Host: ForgeHacks. Prize: $29,961. Participants: 1389. Team size: up to 1"
+        },
+        {
+          "title": "Larpathon",
+          "type": "Hackathon",
+          "url": "https://larpathon1.devpost.com/?ref_feature=challenge&ref_medium=discover",
+          "deadline": "2026-12-22",
+          "participation_mode": "hybrid",
+          "location": "Online",
+          "eligibility": "18+, Students, Beginners welcome",
+          "notes": "Source: Devpost. Location: Online. Host: Ronak Sarda. Prize: $500. Participants: 328."
+        },
+        {
+          "title": "checkpoint 1 — games for good",
+          "type": "Hackathon",
+          "url": "https://checkpoint-1.devpost.com/?ref_feature=challenge&ref_medium=discover",
+          "deadline": "",
+          "participation_mode": "hybrid",
+          "location": "Online",
+          "eligibility": "18+, Students, Open to all, Beginners welcome",
+          "notes": "Source: Devpost. Location: Online. Host: Checkpoint. Prize: $18,221. Participants: 322. Team size: up to 4"
+        },
+        {
+          "title": "SunnyHacks Jan 2027",
+          "type": "Hackathon",
+          "url": "https://sunnyhacks-jan-2027.devpost.com/?ref_feature=challenge&ref_medium=discover",
+          "deadline": "2027-02-01",
+          "participation_mode": "hybrid",
+          "location": "Online",
+          "eligibility": "18+, Students, Open to all, Beginners welcome",
+          "notes": "Source: Devpost. Location: Online. Host: SunnyHacks. Prize: 9. Participants: 240. Team size: up to 4"
+        },
+        {
+          "title": "MACHINE AGE",
+          "type": "Hackathon",
+          "url": "https://machineage.devpost.com/?ref_feature=challenge&ref_medium=discover",
+          "deadline": "2027-03-31",
+          "participation_mode": "hybrid",
+          "location": "Online",
+          "eligibility": "18+, Students, Open to all, Beginners welcome",
+          "notes": "Source: Devpost. Location: Online. Host: Paramam. Prize: $10,000. Participants: 231."
+        }
+      ]
+    },
+    {
+      "source": "heap heap hurray",
+      "baseline_count": 317,
+      "candidate_count": 253,
+      "delta": -64,
+      "delta_percent": -20.2,
+      "added_by_link": 250,
+      "sample_added": [
+        {
+          "title": "Learn GEN AI in 60 minutes || Become certified GEN AI Engineer",
+          "type": "Competition",
+          "url": "https://unstop.com/workshops-webinars/wtf-is-ai-vibe-coding-build-a-fully-dynamic-website-with-me-in-60-minutes-yai-infraventure-1856930",
+          "deadline": "2026-12-19",
+          "participation_mode": "hybrid",
+          "location": "Online",
+          "eligibility": "Open to developers, students and builders in India; see listing for details",
+          "notes": "Source: events.heapheaphurray.com (tech events in India). Runs 2026-12-11 to 2026-12-19. Online event."
+        },
+        {
+          "title": "GSoC and Open Source Sprint",
+          "type": "Competition",
+          "url": "https://gdg.community.dev/events/details/google-gdg-on-campus-visvesvaraya-technological-university-belgaum-india-presents-gsoc-and-open-source-sprint/",
+          "deadline": "2026-12-19",
+          "participation_mode": "hybrid",
+          "location": "Hybrid",
+          "eligibility": "Open to developers, students and builders in India; see listing for details",
+          "notes": "Source: events.heapheaphurray.com (tech events in India). Runs 2026-12-17 to 2026-12-19. Location: Belagavi, IN. Hybrid event."
+        },
+        {
+          "title": "SAP Workshop | ISTE-RAIT",
+          "type": "Competition",
+          "url": "https://unstop.com/workshops-webinars/sap-workshop-iste-rait-dy-patil-ramrao-adik-institute-of-technology-rait-navi-mumbai-1870495",
+          "deadline": "2026-12-19",
+          "participation_mode": "offline",
+          "location": "Offline",
+          "eligibility": "Open to developers, students and builders in India; see listing for details",
+          "notes": "Source: events.heapheaphurray.com (tech events in India). Runs 2026-12-17 to 2026-12-19. Location: Navi Mumbai, IN. Offline event."
+        },
+        {
+          "title": "Hyderabad: WIP Over Walk, Talk & Coffee",
+          "type": "Competition",
+          "url": "https://lu.ma/sbx8rh3k",
+          "deadline": "2026-12-19",
+          "participation_mode": "offline",
+          "location": "Offline",
+          "eligibility": "Open to developers, students and builders in India; see listing for details",
+          "notes": "Source: events.heapheaphurray.com (tech events in India). Starts 2026-12-19. Location: Hyderabad, IN. Offline event."
+        },
+        {
+          "title": "WIP over Brunch",
+          "type": "Competition",
+          "url": "https://lu.ma/t3h29mbn",
+          "deadline": "2026-12-19",
+          "participation_mode": "offline",
+          "location": "Offline",
+          "eligibility": "Open to developers, students and builders in India; see listing for details",
+          "notes": "Source: events.heapheaphurray.com (tech events in India). Starts 2026-12-19. Location: Gurugram, IN. Offline event."
+        }
+      ]
+    },
+    {
+      "source": "immunefi",
+      "baseline_count": 10,
+      "candidate_count": 12,
+      "delta": 2,
+      "delta_percent": 20,
+      "added_by_link": 2,
+      "sample_added": [
+        {
+          "title": "[Immunefi] Cosmos",
+          "type": "Competition",
+          "url": "https://immunefi.com/bug-bounty/cosmos/information/",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Security researchers (Web3 focus)",
+          "notes": "Source: Immunefi. Always-open Web3 bug bounty program."
+        },
+        {
+          "title": "[Immunefi] Spark (Lightspark)",
+          "type": "Competition",
+          "url": "https://immunefi.com/bug-bounty/spark-lightspark/information/",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Security researchers (Web3 focus)",
+          "notes": "Source: Immunefi. Always-open Web3 bug bounty program."
+        }
+      ]
+    },
+    {
+      "source": "bugcrowd",
+      "baseline_count": 24,
+      "candidate_count": 27,
+      "delta": 3,
+      "delta_percent": 12.5,
+      "added_by_link": 3,
+      "sample_added": [
+        {
+          "title": "[Bugcrowd] PlanetHoster Bug Bounty",
+          "type": "Competition",
+          "url": "https://bugcrowd.com/engagements/planethosterinc",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Open to registered researchers",
+          "notes": "Source: Bugcrowd. Always-open bug bounty program."
+        },
+        {
+          "title": "[Bugcrowd] Internet Brands Public",
+          "type": "Competition",
+          "url": "https://bugcrowd.com/engagements/internetbrands-public",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Open to registered researchers",
+          "notes": "Source: Bugcrowd. Always-open bug bounty program."
+        },
+        {
+          "title": "[Bugcrowd] YNAB",
+          "type": "Competition",
+          "url": "https://bugcrowd.com/engagements/ynab",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Open to registered researchers",
+          "notes": "Source: Bugcrowd. Always-open bug bounty program."
+        }
+      ]
+    },
+    {
+      "source": "ibm skills",
+      "baseline_count": 46,
+      "candidate_count": 51,
+      "delta": 5,
+      "delta_percent": 10.9,
+      "added_by_link": 5,
+      "sample_added": [
+        {
+          "title": "IBM Certified Storage FlashSystem v9.1.x Administrator - Professional",
+          "type": "Certification",
+          "url": "https://www.ibm.com/training/certification/ibm-certified-storage-flashsystem-v91x-administrator-professional-C9011000",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Source: IBM Training. An IBM Storage FlashSystem v9.1.x Administrator is an individual who owns the design, implementation, operation, and continuous optimization of our enterprise storage environment. They are critical to"
+        },
+        {
+          "title": "IBM Certified Cognos Analytics v12 Administrator - Professional",
+          "type": "Certification",
+          "url": "https://www.ibm.com/training/certification/ibm-certified-cognos-analytics-v12-administrator-professional-C9006600",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Source: IBM Training. An IBM Certified Cognos Analytics v12 Administrator is responsible for the administration of servers and content. This includes report execution, administrative tasks, and server tasks. They also are "
+        },
+        {
+          "title": "HashiCorp Certified: Terraform Infrastructure Engineer Professional (002)",
+          "type": "Certification",
+          "url": "https://www.ibm.com/training/certification/hashicorp-certified-terraform-infrastructure-engineer-professional-002-C9010700",
+          "deadline": "",
+          "participation_mode": "hybrid",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Source: IBM Training. A Terraform Infrastructure Engineer builds, automates, secures, and maintains scalable infrastructure using Terraform v1.15 across cloud, hybrid, and enterprise environments. They implement shared mod"
+        },
+        {
+          "title": "IBM Certified Bob v2 Developer - Associate",
+          "type": "Certification",
+          "url": "https://www.ibm.com/training/certification/ibm-certified-bob-v2-developer-associate-C9010800",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Source: IBM Training. An IBM Certified Bob Associate is skilled in using IBM Bob as an AI development partner across the software development life cycle. They can write effective prompts, and apply Bob's core capabilities "
+        },
+        {
+          "title": "IBM Certified Integration SaaS v1.0 Solution Implementer - Professional",
+          "type": "Certification",
+          "url": "https://www.ibm.com/training/certification/ibm-certified-integration-saas-v10-solution-implementer-professional-C9010900",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Source: IBM Training. This intermediate-level certification is intended for technical professionals who are responsible for designing, developing, deploying, and managing integration solutions using IBM Integration SaaS. T"
+        }
+      ]
+    },
+    {
+      "source": "techgig",
+      "baseline_count": 12,
+      "candidate_count": 11,
+      "delta": -1,
+      "delta_percent": -8.3,
+      "added_by_link": 0,
+      "sample_added": []
+    },
+    {
+      "source": "udacity",
+      "baseline_count": 24,
+      "candidate_count": 26,
+      "delta": 2,
+      "delta_percent": 8.3,
+      "added_by_link": 2,
+      "sample_added": [
+        {
+          "title": "Agentic Thinking 101",
+          "type": "Certification",
+          "url": "https://www.udacity.com/course/agentic-thinking-101--cd15637",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants (18+)",
+          "notes": "Source: Udacity catalog. Most people plateau a few months into using AI. They know how to summarize documents or rephrase emails, but they're not getting more out of these tools over time. The reason usually isn't a lack of t"
+        },
+        {
+          "title": "Harness Engineering with Claude and Claude Code",
+          "type": "Certification",
+          "url": "https://www.udacity.com/course/claude-harness-engineering--cd15315",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants (18+)",
+          "notes": "Source: Udacity catalog. Build the engineering skills to put Claude and Claude Code to work on real systems. You'll choose the right Claude model for a job by weighing intelligence, speed, and cost, then design agent architec"
+        }
+      ]
+    },
+    {
+      "source": "kaggle",
+      "baseline_count": 25,
+      "candidate_count": 27,
+      "delta": 2,
+      "delta_percent": 8,
+      "added_by_link": 18,
+      "sample_added": [
+        {
+          "title": "Google - Agent Harness on Physical-Engineering\\'s Last Exam",
+          "type": "Competition",
+          "url": "https://www.kaggle.com/competitions/physical-engineerings-last-exam",
+          "deadline": "2027-01-06",
+          "participation_mode": "hybrid",
+          "location": "Online",
+          "eligibility": "Open to all",
+          "notes": "Source: Kaggle. Status: 18 days to go (approx). Prize: $400,000."
+        },
+        {
+          "title": "PetFinder.my - AI Fur Good",
+          "type": "Competition",
+          "url": "https://www.kaggle.com/competitions/petfinder-ai-fur-good",
+          "deadline": "2027-02-17",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Open to all",
+          "notes": "Source: Kaggle. Status: 2 months to go (approx). Prize: $50,000."
+        },
+        {
+          "title": "5-Day AI Evaluation Intensive Course with Google",
+          "type": "Competition",
+          "url": "https://www.kaggle.com/competitions/5-day-ai-evaluation-intensive-course-with-google",
+          "deadline": "2027-01-18",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Open to all",
+          "notes": "Source: Kaggle. Status: A month to go (approx)."
+        },
+        {
+          "title": "Google Quantum AI - Verifiable Quantum Circuit Compilation",
+          "type": "Competition",
+          "url": "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation",
+          "deadline": "2027-01-18",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Open to all",
+          "notes": "Source: Kaggle. Status: A month to go (approx). Prize: $150,000."
+        },
+        {
+          "title": "Santa 2026 - The Elf Calculator",
+          "type": "Competition",
+          "url": "https://www.kaggle.com/competitions/santa-2026",
+          "deadline": "2027-01-18",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Open to all",
+          "notes": "Source: Kaggle. Status: A month to go (approx). Prize: $50,000."
+        }
+      ]
+    },
+    {
+      "source": "simplifyjobs",
+      "baseline_count": 17,
+      "candidate_count": 16,
+      "delta": -1,
+      "delta_percent": -5.9,
+      "added_by_link": 0,
+      "sample_added": []
+    },
+    {
+      "source": "signate",
+      "baseline_count": 44,
+      "candidate_count": 45,
+      "delta": 1,
+      "delta_percent": 2.3,
+      "added_by_link": 1,
+      "sample_added": [
+        {
+          "title": "【招待制】NEDO Challenge Baggage-Loading Robot コンテスト2: 積付アルゴリズム 成果審査",
+          "type": "Competition",
+          "url": "https://user.competition.signate.jp/ja/competition/detail/?competition=3e47fc8014554fddb6ecdd9251e71b67",
+          "deadline": "",
+          "participation_mode": "online",
+          "location": "Online",
+          "eligibility": "Global participants",
+          "notes": "Source: SIGNATE."
+        }
+      ]
+    },
+    {
+      "source": "jpmorgan",
+      "baseline_count": 57,
+      "candidate_count": 58,
+      "delta": 1,
+      "delta_percent": 1.8,
+      "added_by_link": 1,
+      "sample_added": [
+        {
+          "title": "[JPMorgan] Insights",
+          "type": "Internship",
+          "url": "https://careers.jpmorgan.com/insights",
+          "deadline": "",
+          "participation_mode": "unknown",
+          "location": "Various",
+          "eligibility": "Students; global; finance and tech",
+          "notes": "Source: careers.jpmorgan.com."
+        }
+      ]
+    }
+  ]
+}
