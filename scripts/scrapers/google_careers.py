@@ -13,7 +13,7 @@ import json
 import logging
 import re
 
-from scripts.scrapers.base import ScrapeItem, clean_text, deduplicate_by_link
+from scripts.scrapers.base import ScrapeBlocked, ScrapeItem, ScrapeResult, clean_text, deduplicate_by_link, is_explicit_internship
 
 logger = logging.getLogger(__name__)
 
@@ -57,7 +57,7 @@ def _extract_balanced(text: str, start_idx: int):
     return None
 
 
-def scrape_google_careers() -> list[ScrapeItem]:
+def scrape_google_careers() -> ScrapeResult:
     """Scrape Google internships and new grad roles."""
     items: list[ScrapeItem] = []
     logger.info("Fetching Google Careers")
@@ -73,12 +73,16 @@ def scrape_google_careers() -> list[ScrapeItem]:
             timeout=45000,
         )
     except Exception as e:
-        logger.error("Google Careers fetch failed: %s", e)
-        return items
+        raise RuntimeError(f"Google Careers fetch failed: {e}") from e
 
+    if page.status in {403, 429, 503}:
+        raise ScrapeBlocked(
+            f"Google Careers denied or throttled the request (HTTP {page.status})",
+            source="Google Careers",
+            status=page.status,
+        )
     if page.status != 200:
-        logger.warning("Google Careers returned %d", page.status)
-        return items
+        raise RuntimeError(f"Google Careers returned HTTP {page.status}")
 
     body = page.body
     text = body.decode("utf-8", errors="replace") if isinstance(body, bytes) else str(body)
@@ -90,15 +94,13 @@ def scrape_google_careers() -> list[ScrapeItem]:
     data_start = text.find("data:", idx)
     span = _extract_balanced(text, data_start + len("data:")) if data_start >= 0 else None
     if span is None:
-        logger.warning("Google Careers: could not locate job data block")
-        return items
+        raise RuntimeError("Google Careers page no longer contains the expected ds:1 job-data block")
 
     raw = text[span[0]:span[1]]
     try:
         data = json.loads(raw)
     except Exception as e:
-        logger.error("Google Careers: JSON parse error: %s", e)
-        return items
+        raise RuntimeError(f"Google Careers job-data JSON parse failed: {e}") from e
 
     # top-level is a list whose first element is the list of jobs
     jobs = data[0] if isinstance(data, list) and data and isinstance(data[0], list) else data
@@ -125,21 +127,29 @@ def scrape_google_careers() -> list[ScrapeItem]:
                 locs.append(loc[0])
         location = ", ".join(dict.fromkeys(locs)) if locs else "Various"
 
-        tags = ["google", "internship", "careers", "tech"]
-        # new-grad / PhD variants
+        is_internship = is_explicit_internship(title)
+        item_type = "Internship" if is_internship else "Job"
+        tags = ["google", "careers", "tech", "internship" if is_internship else "job"]
+        # Graduate/research indicators are descriptive; they do not make a role
+        # an internship unless the title explicitly establishes that category.
         tl = title.lower()
         if "phd" in tl:
             tags.append("phd")
         if "new grad" in tl or "early career" in tl:
-            tags.append("new grad")
+            tags.append("new-grad")
+        eligibility = (
+            "Student internship; verify country-specific eligibility on the official listing."
+            if is_internship
+            else "Recent graduates or experienced candidates; verify eligibility on the official listing."
+        )
 
         item = ScrapeItem(
             title=f"[Google] {title}",
-            type="Internship",
+            type=item_type,
             source="Google Careers",
             link=link,
             deadline="",
-            eligibility="Students and recent graduates; global",
+            eligibility=eligibility,
             tags=tags,
             location=location,
             organizer="Google",
@@ -149,8 +159,17 @@ def scrape_google_careers() -> list[ScrapeItem]:
             items.append(item)
 
     items = deduplicate_by_link(items)
-    logger.info("Google Careers: scraped %d items", len(items))
-    return items
+    logger.info("Google Careers: parsed %d actionable roles from one search page", len(items))
+    return ScrapeResult(
+        items=items,
+        outcome="partial" if items else "empty_unverified",
+        http_status=page.status,
+        pages_checked=1,
+        pagination_complete=False,
+        parser_version="google-careers-af-init-data-v2",
+        selector_evidence="AF_initDataCallback ds:1 job payload; unique job IDs and title tokens parsed",
+        detail="The public search page does not expose a verified complete pagination boundary.",
+    )
 
 
 if __name__ == "__main__":
