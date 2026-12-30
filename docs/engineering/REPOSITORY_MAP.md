@@ -62,7 +62,7 @@ The recursive Git tree at commit `fa4354407c916d54fac5b5eb41e6cfb3350237cb` cont
 | Deployed frontend | 15 | Data loading, filters, generation consistency, error states and accessibility |
 | Legacy frontend (`src/` + `frontend/`) | 94 | Freeze boundary, dead code and accidental deployment/import paths |
 | Tests | 31 | Coverage gaps and deterministic fixtures |
-| Documentation | 31 | Authority, freshness and consistency with code |
+| Documentation | 32 | Authority, freshness and consistency with code |
 | CI workflows | 4 | Guard conditions, secrets, artifact flow and failure semantics |
 | Data/published assets/database/root files | 70 | Generated-file ownership, schemas, manifests, runtime configuration and research docs |
 
