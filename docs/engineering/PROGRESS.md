@@ -136,3 +136,53 @@ Other previously observed signals:
 ## 6. Protected data policy
 
 Do not hand-edit `data/scraped_opportunities.json`, `data/manifest.json`, `data/scraper_health.json`, `public/data/`, or generated seed files to make CI green. Change them only through their owning, guarded pipeline. Preserve dated reports as historical evidence. Never weaken source regression thresholds without item-level evidence and an explicit review record.
+
+
+## 7. 2026-12-30 live repository audit and implementation update
+
+**Audit date:** 2026-12-30  
+**Current branch:** `master` only  
+**Latest code verification:** run #1013 on `29cc0df542565593f158f3bd97aaefab877ddff3`  
+**Latest documentation update:** `0911e13efa53de2e3caba0e8b64decff73a2ce80`
+
+### CI result for run #1013
+
+Passed: npm install, source freeze check, root/app/API typechecks, Node regression tests, root/app builds, Node data validation, read-only catalogue audit, Python syntax compilation, scraper AST audit and Python unittest discovery (**125 tests passed**).
+
+Failed (release blockers):
+- Published-data integrity: canonical dataset has 3,869 records and SHA-256 `9b71ed53c553a52e22b759100794d3f6c25885b210229aed0a9d919a809c7a99`; manifest has 2,887 records and SHA-256 `34630a5447421e27e90c963b0d48c4e8157592814d19e323c9c0b80974450533`.
+- Sanity/regression gate: +34% total growth and 13 source-level deltas outside ±50%; thresholds unchanged.
+- npm audit still reports 9 vulnerabilities (1 moderate, 6 high, 2 critical); the audit is non-blocking in this workflow but remains a security release blocker.
+
+### Scraper fleet audit and targeted migrations
+
+The static AST audit now reports 103 Python scraper modules, 89 adapter entrypoints, 14 evidence-aware adapters, 23 legacy adapters, 52 high-risk adapters and 60 silent-empty return sites. The exact module inventory is in `docs/engineering/audits/scraper-adapter-static-audit-2026-12-30.json`.
+
+Targeted changes on master:
+- Google Careers now distinguishes explicitly titled internships from ordinary jobs/new-grad roles, reports transport/parser failures instead of silently returning empty lists, and emits partial/unverified evidence because one rendered search page is not proof of complete pagination.
+- LinkedIn Jobs now reports HTTP blocks separately, rejects non-success HTTP responses, and marks one-page scans partial or empty-unverified. Its HTTP dependency is lazy-loaded so standard-library verification tests do not require the browser/scraper environment.
+- SIH is disabled in the multi-source registry, its expired 2026 records are retired from future candidates, and the registry metadata count is corrected. Issue #25 is closed.
+- The catalogue audit flags generic FAQ, policy, navigation, search and repository-index URLs, and uses the production URL normalizer for duplicate detection.
+
+### Source and catalogue findings
+
+- Current active source set: 83 unique IDs; compliance register approvals: 0/83. Both scrape workflows and `promote_candidate.py` enforce strict compliance. Publication must remain blocked until source-by-source evidence is reviewed; no source has been marked approved without evidence.
+- The record-level comparison of the approved snapshot and candidate found 49 sources with changed counts. Detailed source deltas and up to five candidate-only record samples per source are in `docs/engineering/audits/source-delta-samples-2026-12-30.json`.
+- Candidate samples confirm old-data defects for Indeed, Fastweb, Buddy4Study, Microsoft Careers, Himalayas and Remotive. Several parser/type fixes already exist in current adapters, but those changes have not yet been reflected in a regenerated, accepted candidate.
+- USAJOBS is wired to the official API and fails closed without `USAJOBS_API_KEY` and `USAJOBS_USER_AGENT`; credentials and a live authenticated run remain operator tasks.
+
+### Current issue and PR state
+
+- Closed this pass: #25 (SIH pause/retirement). Previously closed: #18 and #9–#17.
+- Open issues: #1, #7, #8, #19, #20, #21, #22, #23 and #24.
+- PR #3 is draft and not mergeable; it is 586 commits behind `master` and one commit ahead. Do not merge it wholesale. Port only still-needed changes after review.
+- No live full-source scrape, production URL smoke test, private Blob migration or authenticated USAJOBS run was performed in this audit.
+
+### Next execution order
+
+1. Finish item-level source reconciliation and create a new candidate only from sources with approved redistribution status.
+2. Continue converting the highest-volume legacy/high-risk adapters to evidence-aware contracts, starting with Buddy4Study, Fastweb, Microsoft Careers, Himalayas, Internshala and Coursera.
+3. Build labelled test fixtures for category, deadline, location, eligibility, URL identity and pagination; require source-level regression tests before enabling each adapter.
+4. Reconcile the schema-v2 participation/geography/eligibility fields against a labelled evaluation set.
+5. Upgrade dependencies and complete private Blob/auth deployment validation.
+6. Re-run full verification, candidate promotion and production smoke tests only after all gates pass.
