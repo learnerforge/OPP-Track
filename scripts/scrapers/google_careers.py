@@ -109,6 +109,8 @@ def scrape_google_careers() -> ScrapeResult:
 
     # top-level is a list whose first element is the list of jobs
     jobs = data[0] if isinstance(data, list) and data and isinstance(data[0], list) else data
+    if not isinstance(jobs, list):
+        raise RuntimeError("Google Careers ds:1 payload did not contain a job list")
 
     seen = set()
     for job in jobs:
@@ -180,6 +182,6 @@ def scrape_google_careers() -> ScrapeResult:
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
     results = scrape_google_careers()
-    print(f"Google Careers: {len(results)} items")
+    print(f"Google Careers: {len(results.items)} items [{results.outcome}]")
     for item in results[:15]:
         print(f"  {item.title[:60]} | {item.type} | {item.link[:60]}")
