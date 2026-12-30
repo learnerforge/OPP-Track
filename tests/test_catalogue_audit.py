@@ -3,6 +3,9 @@
 import importlib.util
 import sys
 import unittest
+from unittest.mock import patch
+
+import scripts.audit_catalogue as audit
 from pathlib import Path
 
 MODULE_PATH = Path(__file__).resolve().parents[1] / "scripts" / "audit_catalogue.py"
@@ -114,6 +117,26 @@ class CatalogueAuditTests(unittest.TestCase):
             item("Source B", "Event", "Second", url),
         ])
         self.assertEqual(report["issue_counts"]["duplicate_link"], 1)
+
+
+class StrictUrlGateTests(unittest.TestCase):
+    def test_strict_url_audit_blocks_navigation_urls(self):
+        with tempfile.TemporaryDirectory() as directory:
+            dataset = Path(directory) / "candidate.json"
+            dataset.write_text(json.dumps([
+                {"title": "Internships", "source": "Example", "type": "Internship", "link": "https://example.com/internships"}
+            ]), encoding="utf-8")
+            with patch("sys.argv", ["audit_catalogue.py", "--dataset", str(dataset), "--strict-urls"]):
+                self.assertEqual(audit.main(), 1)
+
+    def test_strict_url_audit_allows_actionable_detail_urls(self):
+        with tempfile.TemporaryDirectory() as directory:
+            dataset = Path(directory) / "candidate.json"
+            dataset.write_text(json.dumps([
+                {"title": "Research Intern", "source": "Example", "type": "Internship", "link": "https://example.com/jobs/research-intern-123"}
+            ]), encoding="utf-8")
+            with patch("sys.argv", ["audit_catalogue.py", "--dataset", str(dataset), "--strict-urls"]):
+                self.assertEqual(audit.main(), 0)
 
 
 if __name__ == "__main__":
