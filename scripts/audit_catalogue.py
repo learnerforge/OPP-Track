@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 from collections import Counter
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -13,6 +14,8 @@ from urllib.parse import parse_qs, urlparse
 from scripts.scrapers.base import normalize_link
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 DEFAULT_DATASET = ROOT / "data" / "scraped_opportunities.json"
 
 # Source-specific primary categories supported by the current adapter contract.
