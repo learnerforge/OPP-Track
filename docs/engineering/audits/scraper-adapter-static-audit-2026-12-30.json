@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
   "audit_date": "2026-12-30",
-  "source_commit": "e74eba13a093db8f25c23b67a4305ccfe2432afa",
+  "source_commit": "2fcf4413844d7c5413726c079136b54c39437274",
   "method": "Python AST static inspection via scripts/audit_scraper_adapters.py; not a live-source execution report.",
   "scraper_modules": 103,
   "adapter_modules": 89,
-  "instrumented_adapter_modules": 12,
+  "instrumented_adapter_modules": 14,
   "legacy_uninstrumented_adapter_modules": 23,
-  "high_risk_adapter_modules": 54,
-  "silent_empty_return_sites": 63,
+  "high_risk_adapter_modules": 52,
+  "silent_empty_return_sites": 60,
   "modules": [
     {
       "risk": "high",
@@ -290,13 +290,13 @@
       "typed_outcome_contract": false
     },
     {
-      "risk": "high",
+      "risk": "instrumented",
       "path": "scripts/scrapers/google_careers.py",
       "entrypoints": [
         "scrape_google_careers"
       ],
-      "silent_empty_returns": 2,
-      "typed_outcome_contract": false
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": true
     },
     {
       "risk": "high",
@@ -506,13 +506,13 @@
       "typed_outcome_contract": false
     },
     {
-      "risk": "high",
+      "risk": "instrumented",
       "path": "scripts/scrapers/linkedin_jobs.py",
       "entrypoints": [
         "scrape_linkedin_jobs"
       ],
-      "silent_empty_returns": 1,
-      "typed_outcome_contract": false
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": true
     },
     {
       "risk": "high",
