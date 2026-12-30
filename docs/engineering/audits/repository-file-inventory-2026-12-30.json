@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "audit_date": "2026-12-30",
-  "commit": "51641d78fdf74f89188bb060dca2a2bec06531e8",
-  "total_files": 354,
+  "commit": "fa4354407c916d54fac5b5eb41e6cfb3350237cb",
+  "total_files": 355,
   "semantic_review_status": "The inventory establishes a complete file baseline; it is not a claim that every file has been manually reviewed.",
   "subsystem_counts": {
     "root-config-and-research": 17,
@@ -11,7 +11,7 @@
     "deployed-frontend": 15,
     "data-policy-and-generated-artifacts": 12,
     "database-migration": 1,
-    "documentation": 31,
+    "documentation": 32,
     "legacy-frontend": 94,
     "published-static-assets": 9,
     "pipeline-validation-operations": 17,
@@ -453,8 +453,8 @@
     },
     {
       "path": "data/source_compliance.json",
-      "sha": "e72cd95556a556884abc3cd4abf132cab618f603",
-      "size_bytes": 53680,
+      "sha": "78f64ea1d300f18961f473095eca33b81f31fafb",
+      "size_bytes": 54622,
       "extension": "json",
       "subsystem": "data-policy-and-generated-artifacts",
       "review_status": "inventory-only"
@@ -613,16 +613,16 @@
     },
     {
       "path": "docs/engineering/PROGRESS.md",
-      "sha": "5af7765afb308543940ded87f796fde907e9c0d4",
-      "size_bytes": 15609,
+      "sha": "a2040de4b68eeda7ef0819a0caf1f9dd88bc1dfb",
+      "size_bytes": 17364,
       "extension": "md",
       "subsystem": "documentation",
       "review_status": "inventory-only"
     },
     {
       "path": "docs/engineering/REPOSITORY_MAP.md",
-      "sha": "98546754e7c43e2840afc11a564840716141ca93",
-      "size_bytes": 3115,
+      "sha": "90ae04f290e5e16024bc5360b7e6f99f5489874d",
+      "size_bytes": 5033,
       "extension": "md",
       "subsystem": "documentation",
       "review_status": "inventory-only"
@@ -637,8 +637,8 @@
     },
     {
       "path": "docs/engineering/SCRAPER_ADAPTER_AUDIT.md",
-      "sha": "e87288500b006494839b6a479783809bfd4e7ae3",
-      "size_bytes": 9227,
+      "sha": "5894b27986e27ec27191fae566d88ee3fb608795",
+      "size_bytes": 9222,
       "extension": "md",
       "subsystem": "documentation",
       "review_status": "inventory-only"
@@ -672,6 +672,14 @@
       "sha": "4d4bc411c2f785894d688c2f04f4a68052592779",
       "size_bytes": 7656,
       "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/engineering/audits/repository-file-inventory-2026-12-30.json",
+      "sha": "2aa14351ab30684723121ffc3bad232be19e98fc",
+      "size_bytes": 88261,
+      "extension": "json",
       "subsystem": "documentation",
       "review_status": "inventory-only"
     },
