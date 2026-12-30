@@ -19,7 +19,7 @@ class GoogleCareerClassificationTests(unittest.TestCase):
 class LinkedInAdapterContractTests(unittest.TestCase):
     def test_http_429_is_reported_as_blocked_not_empty(self):
         response = types.SimpleNamespace(status_code=429, text="rate limited")
-        with patch.object(linkedin_jobs.httpx, "get", return_value=response):
+        with patch.object(linkedin_jobs, "_httpx_get", return_value=response):
             with self.assertRaises(ScrapeBlocked):
                 linkedin_jobs.scrape_linkedin_jobs()
 
