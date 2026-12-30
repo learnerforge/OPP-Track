@@ -11,11 +11,12 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from scripts.scrapers.base import normalize_link
-
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+
+from scripts.scrapers.base import normalize_link
+
 DEFAULT_DATASET = ROOT / "data" / "scraped_opportunities.json"
 
 # Source-specific primary categories supported by the current adapter contract.
@@ -30,6 +31,7 @@ ALLOWED_TYPES = {
     "remotive": {"Job", "Internship"},
     "indeed": {"Internship"},
     "linkedin jobs": {"Internship"},
+    "google careers": {"Internship", "Job"},
     "microsoft careers": {"Internship"},
     "console.dev": set(),
 }
