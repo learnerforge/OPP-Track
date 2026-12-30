@@ -1,0 +1,2855 @@
+{
+  "schema_version": 1,
+  "audit_date": "2026-12-30",
+  "commit": "51641d78fdf74f89188bb060dca2a2bec06531e8",
+  "total_files": 354,
+  "semantic_review_status": "The inventory establishes a complete file baseline; it is not a claim that every file has been manually reviewed.",
+  "subsystem_counts": {
+    "root-config-and-research": 17,
+    "ci-workflows": 4,
+    "serverless-api": 17,
+    "deployed-frontend": 15,
+    "data-policy-and-generated-artifacts": 12,
+    "database-migration": 1,
+    "documentation": 31,
+    "legacy-frontend": 94,
+    "published-static-assets": 9,
+    "pipeline-validation-operations": 17,
+    "scraper-adapters": 106,
+    "automated-tests": 31
+  },
+  "files": [
+    {
+      "path": ".env.example",
+      "sha": "2bda4f4023110b9c584b722622f116197cadcc4a",
+      "size_bytes": 483,
+      "extension": "example",
+      "subsystem": "root-config-and-research",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": ".gitattributes",
+      "sha": "fd62c46665b6818798ea3735dcd7044a9f059759",
+      "size_bytes": 1115,
+      "extension": "gitattributes",
+      "subsystem": "root-config-and-research",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": ".github/dependabot.yml",
+      "sha": "6d6a0167b4f4d694c687642eb92831d563a1aed6",
+      "size_bytes": 1185,
+      "extension": "yml",
+      "subsystem": "ci-workflows",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": ".github/workflows/scrape-full.yml",
+      "sha": "1a29660d988314d4d157a08969a9e32b8517247b",
+      "size_bytes": 9669,
+      "extension": "yml",
+      "subsystem": "ci-workflows",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": ".github/workflows/scrape-quick.yml",
+      "sha": "f796fae66d1a76f48223567efe937ebdf645b231",
+      "size_bytes": 7400,
+      "extension": "yml",
+      "subsystem": "ci-workflows",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": ".github/workflows/verify.yml",
+      "sha": "9cf97bf6cf7a66b294151bdc1b95a4055b8a6d5c",
+      "size_bytes": 4717,
+      "extension": "yml",
+      "subsystem": "ci-workflows",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": ".gitignore",
+      "sha": "26fb6441d32aa18d94f8f2a1dc2658dc72c24b90",
+      "size_bytes": 870,
+      "extension": "gitignore",
+      "subsystem": "root-config-and-research",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": ".nvmrc",
+      "sha": "ec058773bf283a56297bea67a46705a365cf5d1a",
+      "size_bytes": 8,
+      "extension": "nvmrc",
+      "subsystem": "root-config-and-research",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": ".vercelignore",
+      "sha": "300fdf61ceaee0f053d64f56d979ab1bc38a0528",
+      "size_bytes": 1033,
+      "extension": "vercelignore",
+      "subsystem": "root-config-and-research",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "PLATFORMS_RESEARCH.md",
+      "sha": "e3b836cfed03b10e837b9e6f0f4daf7132fe8618",
+      "size_bytes": 32624,
+      "extension": "md",
+      "subsystem": "root-config-and-research",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "README.md",
+      "sha": "596384911571e54f191febefac047412c80605c6",
+      "size_bytes": 4070,
+      "extension": "md",
+      "subsystem": "root-config-and-research",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "api/_lib/edits.ts",
+      "sha": "0e54bd4d8c0de850cd8459be6fb118d1cf5234cb",
+      "size_bytes": 9062,
+      "extension": "ts",
+      "subsystem": "serverless-api",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "api/_lib/loadDataset.ts",
+      "sha": "2cab0870dfbb448a7b9cee880d94676920ab320d",
+      "size_bytes": 3865,
+      "extension": "ts",
+      "subsystem": "serverless-api",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "api/_lib/respond.ts",
+      "sha": "84fe263f1ea42dcf8b62736594d0990e57a8179c",
+      "size_bytes": 3370,
+      "extension": "ts",
+      "subsystem": "serverless-api",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "api/_lib/sourceHealth.ts",
+      "sha": "4e950fcdd0cd35d88fa93b7110cbde9c8f91fc03",
+      "size_bytes": 2221,
+      "extension": "ts",
+      "subsystem": "serverless-api",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "api/_lib/types.ts",
+      "sha": "f70354578852cfcb9cdae8f016a38ccd9d34667d",
+      "size_bytes": 1799,
+      "extension": "ts",
+      "subsystem": "serverless-api",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "api/_lib/validate.ts",
+      "sha": "fe8984ece172911a508d9b77f4b312cc73c28f43",
+      "size_bytes": 7011,
+      "extension": "ts",
+      "subsystem": "serverless-api",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "api/edits.ts",
+      "sha": "ccbb51c710190b4e8c6e938c4086255639be8e25",
+      "size_bytes": 1437,
+      "extension": "ts",
+      "subsystem": "serverless-api",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "api/export.ts",
+      "sha": "4b103c859e9db344485ed54880ddb61508b13e45",
+      "size_bytes": 5966,
+      "extension": "ts",
+      "subsystem": "serverless-api",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "api/health.ts",
+      "sha": "262a020b5b7396cebdfe38aaa13ae4bd5db2e94d",
+      "size_bytes": 2494,
+      "extension": "ts",
+      "subsystem": "serverless-api",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "api/manifest.ts",
+      "sha": "1bf65430d3017aca396e37bc3c820159c6058411",
+      "size_bytes": 847,
+      "extension": "ts",
+      "subsystem": "serverless-api",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "api/og.ts",
+      "sha": "cdcfed8ff528648d2ab9d69e9f06a460fdc44fb0",
+      "size_bytes": 3659,
+      "extension": "ts",
+      "subsystem": "serverless-api",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "api/opportunities.ts",
+      "sha": "3aae7ccefed2693e562472343be7f4cbc5694493",
+      "size_bytes": 2587,
+      "extension": "ts",
+      "subsystem": "serverless-api",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "api/opportunities/[id].ts",
+      "sha": "6361a48f7f214ffe57b5df20b5347dea64be8537",
+      "size_bytes": 1678,
+      "extension": "ts",
+      "subsystem": "serverless-api",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "api/report/latest.ts",
+      "sha": "747cf2077ffdba8361cc5b69158bc1a74df86561",
+      "size_bytes": 1538,
+      "extension": "ts",
+      "subsystem": "serverless-api",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "api/sources.ts",
+      "sha": "6aba8090a7b49cf430af10de61fd2279ea15179b",
+      "size_bytes": 1605,
+      "extension": "ts",
+      "subsystem": "serverless-api",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "api/stats.ts",
+      "sha": "af9e71239ae12a12b56ee588e22aa82c3639bc89",
+      "size_bytes": 1470,
+      "extension": "ts",
+      "subsystem": "serverless-api",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "api/tsconfig.json",
+      "sha": "8638acb0153e90012915c9c89b14ad68ee0f5f1a",
+      "size_bytes": 377,
+      "extension": "json",
+      "subsystem": "serverless-api",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "app/index.html",
+      "sha": "e7338017ff567b88f6d342039ea3debe91eb8221",
+      "size_bytes": 1035,
+      "extension": "html",
+      "subsystem": "deployed-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "app/src/App.tsx",
+      "sha": "4863c554e2737f7895bc3edda0a5f3ca1a04faa1",
+      "size_bytes": 830,
+      "extension": "tsx",
+      "subsystem": "deployed-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "app/src/auth.ts",
+      "sha": "de0e911e84916793f9f7edc20998a924921a9524",
+      "size_bytes": 535,
+      "extension": "ts",
+      "subsystem": "deployed-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "app/src/components/Nav.tsx",
+      "sha": "f5135370eb88a144d35ee3b0e9cc16a890df06f2",
+      "size_bytes": 1151,
+      "extension": "tsx",
+      "subsystem": "deployed-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "app/src/data.ts",
+      "sha": "4289eed1804753732cf22a744b4f49773711fe40",
+      "size_bytes": 13065,
+      "extension": "ts",
+      "subsystem": "deployed-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "app/src/index.css",
+      "sha": "4ca099c3e76e36016840142bf22b65c7f5ccf1aa",
+      "size_bytes": 1271,
+      "extension": "css",
+      "subsystem": "deployed-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "app/src/location.ts",
+      "sha": "618706549f18db02e2b7723f287bccb5b252cdfa",
+      "size_bytes": 33296,
+      "extension": "ts",
+      "subsystem": "deployed-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "app/src/main.tsx",
+      "sha": "c2a145c6dffb338d68acc73a4f9968b8d43af5ef",
+      "size_bytes": 231,
+      "extension": "tsx",
+      "subsystem": "deployed-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "app/src/pages/Events.tsx",
+      "sha": "42011120281533cd80687bfe10f9f5efc8273c5e",
+      "size_bytes": 36047,
+      "extension": "tsx",
+      "subsystem": "deployed-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "app/src/pages/Index.tsx",
+      "sha": "fdb8837d3fbc55d0be823178526bc9d6e66a1646",
+      "size_bytes": 2095,
+      "extension": "tsx",
+      "subsystem": "deployed-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "app/src/pages/Login.tsx",
+      "sha": "ecbc293ee9db1c8ba95c12198a5a29f9e580d71a",
+      "size_bytes": 878,
+      "extension": "tsx",
+      "subsystem": "deployed-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "app/src/router.tsx",
+      "sha": "2a300cc899e95b695e8f65654b4fa87b68d5d5dc",
+      "size_bytes": 1140,
+      "extension": "tsx",
+      "subsystem": "deployed-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "app/src/vite-env.d.ts",
+      "sha": "a288d5cdd1ddfa94c74fced54a53b1f360f3af2a",
+      "size_bytes": 104,
+      "extension": "ts",
+      "subsystem": "deployed-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "app/tsconfig.json",
+      "sha": "2298b5d6ba0aed94f1033b46cffa4f68d5b44cf1",
+      "size_bytes": 633,
+      "extension": "json",
+      "subsystem": "deployed-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "app/vite.config.ts",
+      "sha": "e228fa2a8c44b128dccaec3e33c8978fe4f81a8a",
+      "size_bytes": 962,
+      "extension": "ts",
+      "subsystem": "deployed-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "data/location_cache.json",
+      "sha": "be457d6c4f64a34da56d4c9bdcd1fb4ea8e8b199",
+      "size_bytes": 58896,
+      "extension": "json",
+      "subsystem": "data-policy-and-generated-artifacts",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "data/manifest.json",
+      "sha": "e417664eeb63b9c2d1afe45389ea053292ba2443",
+      "size_bytes": 1548,
+      "extension": "json",
+      "subsystem": "data-policy-and-generated-artifacts",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "data/reports/publish-20261019-064832.md",
+      "sha": "4b58191c7f1b0028037a9739eddca0129dda2c85",
+      "size_bytes": 2735,
+      "extension": "md",
+      "subsystem": "data-policy-and-generated-artifacts",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "data/reports/publish-20261019-080905.md",
+      "sha": "ef53138b80cca29d45864c27af5e452aca974109",
+      "size_bytes": 2773,
+      "extension": "md",
+      "subsystem": "data-policy-and-generated-artifacts",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "data/reports/publish-20261021-135802.md",
+      "sha": "92a15302adafd263034e6dbe9b75d3f35f719bf8",
+      "size_bytes": 11980,
+      "extension": "md",
+      "subsystem": "data-policy-and-generated-artifacts",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "data/reports/publish-20261021-201848.md",
+      "sha": "b4b2bf6a27d60fb3d672c605860bc64fe9076bc7",
+      "size_bytes": 11236,
+      "extension": "md",
+      "subsystem": "data-policy-and-generated-artifacts",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "data/reports/publish-20261022-080107.md",
+      "sha": "d39d471520e296b5eb62b0a34fc4dabfb3b3f93e",
+      "size_bytes": 2747,
+      "extension": "md",
+      "subsystem": "data-policy-and-generated-artifacts",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "data/reports/publish-20261023-060834.md",
+      "sha": "031adeabe4073c58ac98b37884e93a62354e4dcb",
+      "size_bytes": 2747,
+      "extension": "md",
+      "subsystem": "data-policy-and-generated-artifacts",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "data/retired_sources.json",
+      "sha": "7c34a2952b75661a24f85fda4e26bcb185980946",
+      "size_bytes": 2132,
+      "extension": "json",
+      "subsystem": "data-policy-and-generated-artifacts",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "data/scraped_opportunities.json",
+      "sha": "4f4e577cddd2e8b34f5ef6c43e79d144b16e4d11",
+      "size_bytes": 3524507,
+      "extension": "json",
+      "subsystem": "data-policy-and-generated-artifacts",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "data/scraper_health.json",
+      "sha": "1f52b3ac6305a5e3061bb703d1903dcc68d05f4f",
+      "size_bytes": 7799,
+      "extension": "json",
+      "subsystem": "data-policy-and-generated-artifacts",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "data/source_compliance.json",
+      "sha": "e72cd95556a556884abc3cd4abf132cab618f603",
+      "size_bytes": 53680,
+      "extension": "json",
+      "subsystem": "data-policy-and-generated-artifacts",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "db/migrations/0001_initial.sql",
+      "sha": "2f78bed583992defbaaf1731afa4041581e9e56b",
+      "size_bytes": 7432,
+      "extension": "sql",
+      "subsystem": "database-migration",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/API.md",
+      "sha": "fb6f01b23067e101f270c1d8e0afff4925974709",
+      "size_bytes": 4358,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/CODING_RULES.md",
+      "sha": "d909d01ddc42a04cd6d39cd8e10195c4dfdd50e9",
+      "size_bytes": 3207,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/DATA_CONTRACT.md",
+      "sha": "82e6107b7b6e1ce98d16e8884d1d57f716aa7172",
+      "size_bytes": 10579,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/ENGINE.md",
+      "sha": "679fcb673b760ea6fab59c6ada28d7ef33164c95",
+      "size_bytes": 2720,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/FREEZE_ALLOWLIST.md",
+      "sha": "7484f61e31e7b6f80d3ec6425c3c0157f1a35ef8",
+      "size_bytes": 3692,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/INDEX.md",
+      "sha": "c1fec42f0c498a54009ece947b8d8985f6a9b09e",
+      "size_bytes": 5057,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/LOCAL_DEVELOPMENT_SETUP.md",
+      "sha": "7b4f435f93c280414ccd24b31e7c8a208f3df8be",
+      "size_bytes": 3826,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/PRD.md",
+      "sha": "e17b84b1dfaf57d748f54ce66307f9a72521e39a",
+      "size_bytes": 9392,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/PROJECT_OVERVIEW.md",
+      "sha": "ec0f99f00f146e7c9c04c96111d041f93d244abe",
+      "size_bytes": 1724,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/RESEARCH_LOG.md",
+      "sha": "73fc628b1ad9c8cfe56af77a6fc20995c0e74987",
+      "size_bytes": 8166,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/RESEARCH_WORKFLOW.md",
+      "sha": "d652d2359f838cb2ef3951ca148c16fa9506933a",
+      "size_bytes": 2695,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/RISKS_AND_EDGE_CASES.md",
+      "sha": "8085cf22ddbab9c58bb1d005fd4862336209eee4",
+      "size_bytes": 3587,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/SCRAPING_SYSTEM.md",
+      "sha": "488c1d7d275b27f37b8e8ed593daa72d882a813a",
+      "size_bytes": 43883,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/SCRAPING_WORKFLOW.md",
+      "sha": "eaa1d2b16d2baab8a5409d5cfb80a49fb52b54c3",
+      "size_bytes": 5861,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/TECHSNAP_EVENTS_IMPLEMENTATION_PLAN.md",
+      "sha": "749062f6014e9bf8031510981391ac72d553a936",
+      "size_bytes": 8752,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/VERCEL_NEON_DEPLOYMENT.md",
+      "sha": "e977b7378bf7269d216ddcc08db9500bab41ddae",
+      "size_bytes": 2280,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/engineering/IMPLEMENTATION_PLAN.md",
+      "sha": "4b1680f4011bffc125f240b2a731ed7c0d6e3eaf",
+      "size_bytes": 4399,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/engineering/MASTER_PLAN.md",
+      "sha": "33fe63018b576f63a4118fc2e534b0e331e5ca08",
+      "size_bytes": 15792,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/engineering/PROGRESS.md",
+      "sha": "5af7765afb308543940ded87f796fde907e9c0d4",
+      "size_bytes": 15609,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/engineering/REPOSITORY_MAP.md",
+      "sha": "98546754e7c43e2840afc11a564840716141ca93",
+      "size_bytes": 3115,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/engineering/REQUIREMENTS_MATRIX.md",
+      "sha": "68f51af7e5af0fe1a48b9fb7d3b3382fdcdcf390",
+      "size_bytes": 3219,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/engineering/SCRAPER_ADAPTER_AUDIT.md",
+      "sha": "e87288500b006494839b6a479783809bfd4e7ae3",
+      "size_bytes": 9227,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/engineering/SECURITY_DEPENDENCY_AUDIT.md",
+      "sha": "039787496dbed0c535159ae8087d20e3359da028",
+      "size_bytes": 3846,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/engineering/SOURCE_COMPLIANCE_REGISTER.md",
+      "sha": "9668190111777e8d45096c8e444579f3a8bd3e30",
+      "size_bytes": 6046,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/engineering/SOURCE_DELTA_AUDIT.md",
+      "sha": "cbdc6ef6a8bd2c9f2f98faee025025302d7ac253",
+      "size_bytes": 21923,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/engineering/TEST_REPORT.md",
+      "sha": "4d4bc411c2f785894d688c2f04f4a68052592779",
+      "size_bytes": 7656,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/engineering/audits/scraper-adapter-static-audit-2026-12-30.json",
+      "sha": "ee1ad40e7a0c9787b1ffbdcc79ce257a02f4e927",
+      "size_bytes": 19964,
+      "extension": "json",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/engineering/audits/source-delta-2026-12-28.json",
+      "sha": "fb26956a660867aad6065801ae8c45164d8d00c2",
+      "size_bytes": 658601,
+      "extension": "json",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/engineering/audits/source-delta-samples-2026-12-30.json",
+      "sha": "806243b7ae5df58eec4f629c7bbfd3bec0c1aa38",
+      "size_bytes": 94639,
+      "extension": "json",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/hyderabad-student-events.md",
+      "sha": "ffcfad0ac12336c4f75329373f18377de723df73",
+      "size_bytes": 15636,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "docs/research-hackathons-2026.md",
+      "sha": "7223a28682e5024a3c8f38a92c2bf3b9b4119ae2",
+      "size_bytes": 26373,
+      "extension": "md",
+      "subsystem": "documentation",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/.env.example",
+      "sha": "eec5ad4fbd31ccd1b919d826659d790c3f082296",
+      "size_bytes": 248,
+      "extension": "example",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/.gitignore",
+      "sha": "930f05fcdd9a9496e02d9af545c9cb220344be8a",
+      "size_bytes": 75,
+      "extension": "gitignore",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/PLAN.md",
+      "sha": "876ce4fb689de7ae23330816595ae704862af1ae",
+      "size_bytes": 4667,
+      "extension": "md",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/README.md",
+      "sha": "4a29296e46b08f0b2438906107881a6e07e5f1a6",
+      "size_bytes": 5983,
+      "extension": "md",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/index.html",
+      "sha": "149af708690d3d6b990b0a8a99ed6d76d5237164",
+      "size_bytes": 943,
+      "extension": "html",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/package-lock.json",
+      "sha": "97f463c913643af2595eb3b663b8b719eed6efd2",
+      "size_bytes": 156885,
+      "extension": "json",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/package.json",
+      "sha": "55b532e1aeb952b473afed09f32aa66f9724bb99",
+      "size_bytes": 907,
+      "extension": "json",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/App.tsx",
+      "sha": "63324a43ab8a91dd0c926e0cb5d0485e958ac1ef",
+      "size_bytes": 2163,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/components/ArchiveSection.tsx",
+      "sha": "01aa6079c501ccb3666decb5b110ea05822c7692",
+      "size_bytes": 4007,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/components/EmptyState.tsx",
+      "sha": "ee8a311e20b9d3c660f8760866ab970a4723966d",
+      "size_bytes": 933,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/components/EntryForm.tsx",
+      "sha": "276c053452a89a1f6de628b52464095197845f51",
+      "size_bytes": 8585,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/components/FilterBar.tsx",
+      "sha": "b189b7b85ed182e476bdfa4663869db2aff0ece3",
+      "size_bytes": 7790,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/components/Header.tsx",
+      "sha": "4615da761d2b55f2ac61f45080065a4c1292da70",
+      "size_bytes": 2414,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/components/OpportunityCard.tsx",
+      "sha": "09ff9f9279286f1fd2b187919018c56c4c4a1089",
+      "size_bytes": 7040,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/components/StatsPanel.tsx",
+      "sha": "35813e37b0f68ac28014940b72cd679c5e14404b",
+      "size_bytes": 3568,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/components/Toast.tsx",
+      "sha": "ac123d0e79a29746cc81e25befd475c44fddff7d",
+      "size_bytes": 2585,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/components/ui/alert.tsx",
+      "sha": "2ecd1b4236245a3f842bab537d17f299e52065be",
+      "size_bytes": 1586,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/components/ui/badge.tsx",
+      "sha": "d73a6b57e95f78287ce08c1bf9be86c6c1d86dcb",
+      "size_bytes": 1465,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/components/ui/button.tsx",
+      "sha": "5ebd2cce58e0aad3528070556d182ec7b706288f",
+      "size_bytes": 2370,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/components/ui/card.tsx",
+      "sha": "4c5df662ddc3c646413c0c8fd6a34efa53e5008b",
+      "size_bytes": 1636,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/components/ui/dialog.tsx",
+      "sha": "6d992a833df5efa5cce74c848004117b092d09b0",
+      "size_bytes": 3859,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/components/ui/dropdown-menu.tsx",
+      "sha": "a1fe89593c10100343ea743f9ca5b5c8fef89041",
+      "size_bytes": 3720,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/components/ui/empty.tsx",
+      "sha": "01d8e542000c4d38077bdd562c017cec51e8a820",
+      "size_bytes": 1280,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/components/ui/input.tsx",
+      "sha": "aa9773d6648543da76d105901e21de3bfe01ed11",
+      "size_bytes": 912,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/components/ui/label.tsx",
+      "sha": "b8cb35c2f7411dc679705587f77f5fe3ee0d18ec",
+      "size_bytes": 489,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/components/ui/select.tsx",
+      "sha": "503444eae43b6aa53bd43818cc5f9780fdc156b7",
+      "size_bytes": 5870,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/components/ui/separator.tsx",
+      "sha": "98546a5007d2dd40ef5542dfc94fce4a3c3b0cea",
+      "size_bytes": 624,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/components/ui/skeleton.tsx",
+      "sha": "0118624f6e6a64b90c24502a4e2b8c5513098072",
+      "size_bytes": 275,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/components/ui/tabs.tsx",
+      "sha": "ba7e176ed418be767ab0ce88eaa03066ddd477d7",
+      "size_bytes": 1945,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/components/ui/textarea.tsx",
+      "sha": "878f520896d12bd551f76cb994a25b569596938f",
+      "size_bytes": 683,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/context/AuthContext.tsx",
+      "sha": "bad65212bc62882cd7aaa20cc2f1b548e449cf91",
+      "size_bytes": 2468,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/hooks/useFilters.ts",
+      "sha": "f9c9cb77247c56fb927beb25a8f340866faf9db0",
+      "size_bytes": 1989,
+      "extension": "ts",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/hooks/useOpportunities.ts",
+      "sha": "ea512cfb9a7d3e866e0ce20c87a5ce5838ba67cb",
+      "size_bytes": 4369,
+      "extension": "ts",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/index.css",
+      "sha": "1d369aec0d9855044bc84bd01764ad2929bc792e",
+      "size_bytes": 2501,
+      "extension": "css",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/lib/constants.ts",
+      "sha": "9970bb95cced7480a22bb9fb3acdc246e1500667",
+      "size_bytes": 1339,
+      "extension": "ts",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/lib/date.ts",
+      "sha": "f217a0c27d0002fccb3d6d29636674313d6ab6f5",
+      "size_bytes": 1933,
+      "extension": "ts",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/lib/meta.ts",
+      "sha": "1b0bfffaab2ad270c918a1e9b2406cb3c8ac50ec",
+      "size_bytes": 1190,
+      "extension": "ts",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/lib/supabase.ts",
+      "sha": "7be0defeaef422d147e97b8dffd098325b13268d",
+      "size_bytes": 737,
+      "extension": "ts",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/lib/utils.ts",
+      "sha": "a5ef193506d07d0459fec4f187af08283094d7c8",
+      "size_bytes": 169,
+      "extension": "ts",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/lib/validation.ts",
+      "sha": "4f53a07a379ead61056af9e3f59535d0392818b8",
+      "size_bytes": 1145,
+      "extension": "ts",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/main.tsx",
+      "sha": "2339d59cf67910c2bd93c28509f754e71476374e",
+      "size_bytes": 236,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/pages/Auth.tsx",
+      "sha": "2e58b6dfa6d533cfc7ef8d9c28325024c28b266b",
+      "size_bytes": 8984,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/pages/Dashboard.tsx",
+      "sha": "c398f50e545b33551872671391969b96b6980304",
+      "size_bytes": 9064,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/pages/Landing.tsx",
+      "sha": "6a0698f859d300083ba0c35078a19006d01b6cf1",
+      "size_bytes": 6554,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/types/opportunity.ts",
+      "sha": "ebc0212af2953862f56c62b6118c47d3ae3fe89f",
+      "size_bytes": 1471,
+      "extension": "ts",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/src/vite-env.d.ts",
+      "sha": "11f02fe2a0061d6e6e1f271b21da95423b448b32",
+      "size_bytes": 38,
+      "extension": "ts",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/supabase/schema.sql",
+      "sha": "200586325ee9d38a690235fb2e075be4bb91c742",
+      "size_bytes": 4037,
+      "extension": "sql",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/tsconfig.json",
+      "sha": "d0a631be8aa935738ea4e5ab93a9a65bc834f347",
+      "size_bytes": 682,
+      "extension": "json",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/vercel.json",
+      "sha": "52a93b42504a497a4c9133c1b8b08fee438fdadc",
+      "size_bytes": 221,
+      "extension": "json",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "frontend/vite.config.ts",
+      "sha": "a0108c99d9f2169c39256fd3bfc0fb8630fb313d",
+      "size_bytes": 380,
+      "extension": "ts",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "fullstack.md",
+      "sha": "f643eadcf5bbcc7f807de3b1c4c07b70f15f3c81",
+      "size_bytes": 99127,
+      "extension": "md",
+      "subsystem": "root-config-and-research",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "hackathon-platforms.md",
+      "sha": "2225e935873ad697d4907560697352e913f9e158",
+      "size_bytes": 40160,
+      "extension": "md",
+      "subsystem": "root-config-and-research",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "index.html",
+      "sha": "11f902e55004263af4607ccb319c54de0121d901",
+      "size_bytes": 1061,
+      "extension": "html",
+      "subsystem": "root-config-and-research",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "issues_working.txt",
+      "sha": "0ab10d7cce870ff3e298dbfa61bcddbab42dc74b",
+      "size_bytes": 10991,
+      "extension": "txt",
+      "subsystem": "root-config-and-research",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "package-lock.json",
+      "sha": "5e029efb5ffc9c43755f7dffd80a6cfb9a4bc1d7",
+      "size_bytes": 165439,
+      "extension": "json",
+      "subsystem": "root-config-and-research",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "package.json",
+      "sha": "62401ed2160be66dc46edd01c65e31fb7cf34ee5",
+      "size_bytes": 3200,
+      "extension": "json",
+      "subsystem": "root-config-and-research",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "public/data/locations.json",
+      "sha": "85e5d09f7fec85c7a4e37bf2a0c9306752148c24",
+      "size_bytes": 48278,
+      "extension": "json",
+      "subsystem": "published-static-assets",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "public/data/manifest.json",
+      "sha": "e417664eeb63b9c2d1afe45389ea053292ba2443",
+      "size_bytes": 1548,
+      "extension": "json",
+      "subsystem": "published-static-assets",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "public/data/opportunities.0072aef6.json",
+      "sha": "ac75c034ab8d756d028bffa1de21b0413ca963f7",
+      "size_bytes": 2128927,
+      "extension": "json",
+      "subsystem": "published-static-assets",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "public/data/opportunities.0bc30304.json",
+      "sha": "07d0e27680f6d1521d461101a82c552d6ad769ad",
+      "size_bytes": 1887500,
+      "extension": "json",
+      "subsystem": "published-static-assets",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "public/data/opportunities.34630a54.json",
+      "sha": "05272fffb1243dca345e1f81754b5204017f5c88",
+      "size_bytes": 1744105,
+      "extension": "json",
+      "subsystem": "published-static-assets",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "public/data/opportunities.569671e2.json",
+      "sha": "07d0e27680f6d1521d461101a82c552d6ad769ad",
+      "size_bytes": 1887500,
+      "extension": "json",
+      "subsystem": "published-static-assets",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "public/data/opportunities.7a3ed015.json",
+      "sha": "5ffbccab26dc8eae179e9e41436406f7ed1b8a7b",
+      "size_bytes": 2156027,
+      "extension": "json",
+      "subsystem": "published-static-assets",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "public/data/opportunities.d996cd93.json",
+      "sha": "ac75c034ab8d756d028bffa1de21b0413ca963f7",
+      "size_bytes": 2128927,
+      "extension": "json",
+      "subsystem": "published-static-assets",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "public/favicon.svg",
+      "sha": "71c76be88328cfbfe200011eb0ff892ad7f85fe7",
+      "size_bytes": 112,
+      "extension": "svg",
+      "subsystem": "published-static-assets",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "requirements.txt",
+      "sha": "34fca0698e11d97a85a8a324f4d9a79b5ca0df47",
+      "size_bytes": 1696,
+      "extension": "txt",
+      "subsystem": "root-config-and-research",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/assert-health.mjs",
+      "sha": "cb0f504b896ddb2b472447e626932fda1160a42b",
+      "size_bytes": 1308,
+      "extension": "mjs",
+      "subsystem": "pipeline-validation-operations",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/audit_catalogue.py",
+      "sha": "b9e6a3ff67b7fe39260c7fafe86580e54e93fb1d",
+      "size_bytes": 11302,
+      "extension": "py",
+      "subsystem": "pipeline-validation-operations",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/audit_scraper_adapters.py",
+      "sha": "11587385429418d4bdb790b1773d2f59bdf22125",
+      "size_bytes": 7286,
+      "extension": "py",
+      "subsystem": "pipeline-validation-operations",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/audit_source_compliance.py",
+      "sha": "9082b0b43635ff771efd72cbd8aff3d3067a23c1",
+      "size_bytes": 3027,
+      "extension": "py",
+      "subsystem": "pipeline-validation-operations",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/check_all_links.py",
+      "sha": "1ac4fe049d37fb5a323ff5ddeb2144da7b5581ae",
+      "size_bytes": 1940,
+      "extension": "py",
+      "subsystem": "pipeline-validation-operations",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/check_freeze.py",
+      "sha": "8dc849a2254d28fed3971c096159afd82edaf3c9",
+      "size_bytes": 12524,
+      "extension": "py",
+      "subsystem": "pipeline-validation-operations",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/merge_seeds.py",
+      "sha": "f0a63673e3faaed1c6671f49299e3b705abc206a",
+      "size_bytes": 7052,
+      "extension": "py",
+      "subsystem": "pipeline-validation-operations",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/promote_candidate.py",
+      "sha": "4fabc157167327e9e6b3ad6c096b07faa1da5b84",
+      "size_bytes": 10766,
+      "extension": "py",
+      "subsystem": "pipeline-validation-operations",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/publish_dataset.py",
+      "sha": "3cc0a15f1f2d0f276b6da5450617644ff73c7b12",
+      "size_bytes": 21394,
+      "extension": "py",
+      "subsystem": "pipeline-validation-operations",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/published_snapshot.py",
+      "sha": "38785de1bec28baf521887da4925cbdf8a7d2088",
+      "size_bytes": 3054,
+      "extension": "py",
+      "subsystem": "pipeline-validation-operations",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/regenerate_seeds.py",
+      "sha": "a0b8ba4db665183379e57c764b1e7c8c869ed446",
+      "size_bytes": 4247,
+      "extension": "py",
+      "subsystem": "pipeline-validation-operations",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/rotate_backups.py",
+      "sha": "00f4b1a76335ac53d1ed9db864a65d2f6259b54f",
+      "size_bytes": 8162,
+      "extension": "py",
+      "subsystem": "pipeline-validation-operations",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/sanity_gate.py",
+      "sha": "90d957dfbe9ef514e42ee84f53a48efeccc8f7f0",
+      "size_bytes": 22701,
+      "extension": "py",
+      "subsystem": "pipeline-validation-operations",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/TASK_PLAN.md",
+      "sha": "9ec353ea237a651647449fe58ddb8f920d567d5b",
+      "size_bytes": 24360,
+      "extension": "md",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/__init__.py",
+      "sha": "1d09cba49b32fc785aaff781817a0d8233fec871",
+      "size_bytes": 1045,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/_check.py",
+      "sha": "013bac4fcfea9efa9a548f1161f7d6f89ab409a0",
+      "size_bytes": 700,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/_run_new.py",
+      "sha": "6296a56e60a56511d6e55c325d725890735e9eee",
+      "size_bytes": 528,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/advent_of_code.py",
+      "sha": "090c49db08a65729e86a4fb4d1f780eddd30e508",
+      "size_bytes": 3934,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/aicrowd.py",
+      "sha": "925dc93d5325642acdf2dbb6d84035166315fced",
+      "size_bytes": 3793,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/aiesec.py",
+      "sha": "68cfa9de584d948a06bc7ab6dcd48b1495146847",
+      "size_bytes": 1880,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/amazon_jobs.py",
+      "sha": "6b2ba5a70239debb459cdb817035af7d4dbe90df",
+      "size_bytes": 3135,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/analytics_vidhya.py",
+      "sha": "1137071a61ae556c1caa64ad75fe0065aed797b6",
+      "size_bytes": 9270,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/angelhack.py",
+      "sha": "2aa58c54b149e56dc4879ea5e72fbc228a12643d",
+      "size_bytes": 6543,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/apple_jobs.py",
+      "sha": "ba89b35756f71cf7d4ef050e2b60ab0ebbc7717d",
+      "size_bytes": 2656,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/atcoder.py",
+      "sha": "a0bf7233cb2032c3377254728d9692bbe56863ca",
+      "size_bytes": 3975,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/aws_training.py",
+      "sha": "de19bbdea2a9b64977ee5980d5f0698628ce0f54",
+      "size_bytes": 5301,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/base.py",
+      "sha": "fee3d51aefb8574c850f9f87465d0cc9fce86dfe",
+      "size_bytes": 31031,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/buddy4study.py",
+      "sha": "31a3232bd13df7cee9531bb5e67a25a36856cc24",
+      "size_bytes": 4722,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/bugcrowd.py",
+      "sha": "342ef25975314bc1d189b409b67dffadd2103b63",
+      "size_bytes": 2925,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/cern_internships.py",
+      "sha": "de9fb685224d52d04695083eab670b457dd89d2a",
+      "size_bytes": 2070,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/challenge_gov.py",
+      "sha": "26023d992891d5e000b19d0e364456c3c276c8e1",
+      "size_bytes": 6461,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/codabench.py",
+      "sha": "be0455af1175c7c7e5c6f86ce0de1661cf101f53",
+      "size_bytes": 6433,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/codechef.py",
+      "sha": "5d9cc9249b9e9f4e29883fc8a622ea4ad0957f8d",
+      "size_bytes": 6734,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/codeforces.py",
+      "sha": "1d90bd428389db8473b601d0e281798bd64f3ab1",
+      "size_bytes": 2798,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/codegladiators.py",
+      "sha": "66d8c4bbaf20dcf4fe297a4b238d99e9fa94d51e",
+      "size_bytes": 3814,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/codingninjas.py",
+      "sha": "8e6fc24fe9662d58903cbaffe4af5115fcc17ab4",
+      "size_bytes": 3731,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/console_dev.py",
+      "sha": "697c6aab6f4ff7d2946e6dd69aeb37ad16c086af",
+      "size_bytes": 5070,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/coursera.py",
+      "sha": "1f7125932d5bb07315892c1b921e067d52e3c94a",
+      "size_bytes": 7108,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/daad_rise.py",
+      "sha": "f10cd61978980193b235003e0003faccbf357b12",
+      "size_bytes": 2277,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/devfolio.py",
+      "sha": "ee1c30900a36fe4e4dcc40001e4401a8abe330ea",
+      "size_bytes": 24192,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/devpost.py",
+      "sha": "70b317db9983552f4b56f0481bc55517b6bf95da",
+      "size_bytes": 11586,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/dorahacks.py",
+      "sha": "fe072e64376af4c2b181f00da6775dd83cc50462",
+      "size_bytes": 7637,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/drivendata.py",
+      "sha": "6efe7f9aa779d00736961bce0c96ab8d11c9db3c",
+      "size_bytes": 5829,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/edx.py",
+      "sha": "cf098e28416b4c76a2be9eb8227f03cc063ff6a6",
+      "size_bytes": 6872,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/enrich.py",
+      "sha": "7d4708732e157d20fc5a374ab203a5f728327679",
+      "size_bytes": 24311,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/ethglobal.py",
+      "sha": "36e2ee4ae956980caedbed550e85e42440388774",
+      "size_bytes": 6966,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/fastweb.py",
+      "sha": "4015e12adc7c28549f86f1ce59d671d4703c53fa",
+      "size_bytes": 3930,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/flipkart.py",
+      "sha": "9f6d3573c7b7e39a1ecf3da8c57b227775725033",
+      "size_bytes": 1974,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/forage.py",
+      "sha": "b0169a58ecb205534b9d8d0d44ffe2a1d0352327",
+      "size_bytes": 2350,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/geocode.py",
+      "sha": "9330abc27eba3869c1e23c5f45592e0c78a69812",
+      "size_bytes": 8949,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/goldman_sachs.py",
+      "sha": "8f728606fb3bd982a503dd90063bb04bd2363c4c",
+      "size_bytes": 2048,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/google_careers.py",
+      "sha": "57b186db1e0678139301538762f8c1b26ff3b705",
+      "size_bytes": 6672,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/google_cloud_skills.py",
+      "sha": "62684f0a7393c87d4025aabdd32538207dbc7878",
+      "size_bytes": 5141,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/gsoc.py",
+      "sha": "517eaabc7ed318532c82a5a7f3ba2c155af1b991",
+      "size_bytes": 4580,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/hack2skill.py",
+      "sha": "61d4ea397e1e25676a31001535186696bca52d46",
+      "size_bytes": 6308,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/hackathon_dotcom.py",
+      "sha": "020896802103e122417c7bb7a0c14982960847c0",
+      "size_bytes": 5379,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/hackclub.py",
+      "sha": "8144ac13addc6a76a411a771339aae74a63bc499",
+      "size_bytes": 8872,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/hackerearth.py",
+      "sha": "98cabc0688640ad6048c135bbb3b145e2337327b",
+      "size_bytes": 19500,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/hackerone.py",
+      "sha": "ad3242efca19184984510b785ebe1bc3ccbbfe0a",
+      "size_bytes": 2902,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/hackerrank.py",
+      "sha": "7eebd47864cfa53fcf893b07cc808f1d5684bac6",
+      "size_bytes": 6382,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/hackindia.py",
+      "sha": "399bec421c8f4c1dad907587d4668f76105d4f1a",
+      "size_bytes": 11300,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/hackwithinfy.py",
+      "sha": "28126972e55bb175ecdaedaa38bebb5f50903d8b",
+      "size_bytes": 5482,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/handshake.py",
+      "sha": "66e45be04cf2dc5bace9ff4fcaa3872e90f63c0b",
+      "size_bytes": 1994,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/health_check.py",
+      "sha": "1e31aa01741a81f1d20a77ca4b07f24287a2e11b",
+      "size_bytes": 2776,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/heapheaphurray.py",
+      "sha": "ccb327e2c6f1b21eba050dfb174ba482b3e4bcd2",
+      "size_bytes": 14108,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/himalayas.py",
+      "sha": "19fabb260a168c60def5cce9a8aec6e3f6434fe7",
+      "size_bytes": 8211,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/ibm_skills.py",
+      "sha": "b2c12e6fee86b653900e4f558fcea284ace68ae7",
+      "size_bytes": 6699,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/immunefi.py",
+      "sha": "29d80216c9c44514aea3b724e508d51c4e91b8bd",
+      "size_bytes": 3147,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/indeed.py",
+      "sha": "16df24478fa5ae66ed4457d0e21b3aba03e48093",
+      "size_bytes": 2549,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/internshala.py",
+      "sha": "ce89976951156ae3c0c9f70bc2a4ad7f28168f6d",
+      "size_bytes": 15355,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/interviewbit.py",
+      "sha": "6c60ec483097e97f308140fbb141dd7d4e2f184c",
+      "size_bytes": 3309,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/jpmorgan.py",
+      "sha": "26f1ac8f9b9b8c619c50c5f9423524f473aee3ba",
+      "size_bytes": 2003,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/kaggle.py",
+      "sha": "74eb2241b91b0249d23d9385651f8e2e50ec66a0",
+      "size_bytes": 8932,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/lablab_ai.py",
+      "sha": "ef9939bff9ebab0c79ed012ee1d30cab2cbf835d",
+      "size_bytes": 9680,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/leetcode_contest.py",
+      "sha": "8ef51e26849538b8123f304419b4346f486adb9c",
+      "size_bytes": 4000,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/leetcode_problems.py",
+      "sha": "d49cb646f377be67b53bd91e08394186aa5a27c7",
+      "size_bytes": 5173,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/linkedin_jobs.py",
+      "sha": "d33c6a52f34af93e281015e2d9e56cdf6789f955",
+      "size_bytes": 3874,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/machinehack.py",
+      "sha": "770678e4b9f519e97d75d5c6e7f27c1d971dff61",
+      "size_bytes": 5022,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/meta_careers.py",
+      "sha": "6ba92bf0dfd268ac727b4654a6016f1b5889c76e",
+      "size_bytes": 3704,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/meta_hacker_cup.py",
+      "sha": "edeab0ce5821b63e1e82ea672daf99cc81c69b5b",
+      "size_bytes": 4726,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/microsoft_careers.py",
+      "sha": "1c4a5bc71ecaab04e148d6a658a64a39f6a18448",
+      "size_bytes": 6370,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/mitacs.py",
+      "sha": "4f1c40607c74cad6f62b544864257a12876d54e7",
+      "size_bytes": 2082,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/mlh.py",
+      "sha": "bd0abdbf64357a12292c3f0259f8abf5df7658e9",
+      "size_bytes": 4207,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/mlh_fellowship.py",
+      "sha": "277d1423f46a5452278fd4243fe702c16fd921d4",
+      "size_bytes": 3953,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/multi_source.py",
+      "sha": "c766ae9b92a9e2cc0e2dfd3859b22456ce527c06",
+      "size_bytes": 32667,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/nasa_internships.py",
+      "sha": "9f501d36f628da05c8eda75fe4a028abc708a862",
+      "size_bytes": 2026,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/nptel.py",
+      "sha": "73d0ef808ce317b6f3085afe1b314934f42c2a9f",
+      "size_bytes": 4367,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/nsf_reu.py",
+      "sha": "b6197d2cdd4328ee0ec39130227279abd02c2630",
+      "size_bytes": 4084,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/outreachy.py",
+      "sha": "970372d03358b58f7c407e3be508633f2a88413b",
+      "size_bytes": 5789,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/prepbytes.py",
+      "sha": "41c387e655245cf98776cf3205bd8000116a2f4f",
+      "size_bytes": 4097,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/qureka.py",
+      "sha": "a50a451f83871ce915ccc8d7eb99228dc97b7308",
+      "size_bytes": 4102,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/remotive.py",
+      "sha": "a83cc4f9c596452c70f22634a76f18dee3c878ba",
+      "size_bytes": 4565,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/reskilll.py",
+      "sha": "5afb854c9a521b4c90ebda14427a351b659ac067",
+      "size_bytes": 3623,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/run_all.py",
+      "sha": "72cff5194c77adbdd885f68e553c457ebb2d0411",
+      "size_bytes": 50212,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/scholarshipowl.py",
+      "sha": "0412e0600905a505a7b5c03fdd5b6f85ff9709b8",
+      "size_bytes": 2056,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/signate.py",
+      "sha": "9787c1ecc870ee46d63d12bffd66a079f4f710f3",
+      "size_bytes": 3930,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/sih.py",
+      "sha": "4e8824bb41ef6b30fd75b914c09a4b20e83211b6",
+      "size_bytes": 3705,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/simplifyjobs.py",
+      "sha": "061957edfebcfd60a511e03a6a9f00a4d6738140",
+      "size_bytes": 2769,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/skillenza.py",
+      "sha": "a403587fea50758a12710c36120df81eb28bccce",
+      "size_bytes": 5317,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/sources.json",
+      "sha": "43b5a441d00053f54834d8d539625ecc6039d12d",
+      "size_bytes": 49960,
+      "extension": "json",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/swayam.py",
+      "sha": "a0e5fd95d4228a002e8e6c2e3293315a8e23028b",
+      "size_bytes": 4443,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/tcs_codevita.py",
+      "sha": "1d37f719befe94342aa1493da0c597afab3db4b1",
+      "size_bytes": 3404,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/techgig.py",
+      "sha": "e39c6a4fecc3ed54943b5a7bb17804de865d6be4",
+      "size_bytes": 6054,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/test_apis.py",
+      "sha": "997ff55895354cd162af9820d40be30f4b2c2bb1",
+      "size_bytes": 3358,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/test_devpost.py",
+      "sha": "58e982077679e0c8ed9a7f8700be7540e1782817",
+      "size_bytes": 6629,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/test_hackerearth.py",
+      "sha": "d7b04d640fdfca7be79002ae896ff32bf3d4c2dd",
+      "size_bytes": 8437,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/test_investigate.py",
+      "sha": "5a7bbef169d9dc0649e94081659ca57ed335a53f",
+      "size_bytes": 1890,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/test_mlh.py",
+      "sha": "f3b02c6088441df3ee20ed8f4feaa98eddf1450e",
+      "size_bytes": 834,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/test_unstop.py",
+      "sha": "06955d110f15916f44478097a4191218e1deb670",
+      "size_bytes": 7770,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/topcoder.py",
+      "sha": "22529d039f6629d28d9a7589c4c1c8ebac7f8b03",
+      "size_bytes": 6722,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/turing.py",
+      "sha": "8d80cdab66293deb7110a3a7009d9fd2b2158fb7",
+      "size_bytes": 7224,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/udacity.py",
+      "sha": "cc1d680deeca3c6ea8749c2d999f5b3e5e2c4666",
+      "size_bytes": 4566,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/unstop.py",
+      "sha": "77bd435d603c8e24a372e29395ae73e2b9047f1a",
+      "size_bytes": 10647,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/usajobs.py",
+      "sha": "d3251950b1760b0f3cae3b3dc951cf2dc2e3fab6",
+      "size_bytes": 10403,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/validation.py",
+      "sha": "219887c5c41cae82464498919cd516ecec7536a2",
+      "size_bytes": 2345,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/virtual_internships.py",
+      "sha": "a58ec3a06d4384688ca0f180b84477cf4bd191e8",
+      "size_bytes": 2266,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/wellfound.py",
+      "sha": "f96708fca919d10d3f764d995f11b6369607defa",
+      "size_bytes": 2387,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/yc_jobs.py",
+      "sha": "28633b0485ee522642cf7e5d18c0d3d53c5085c7",
+      "size_bytes": 2119,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/scrapers/zindi.py",
+      "sha": "32465fac6198be404815f32f64891fd5e4194e19",
+      "size_bytes": 5765,
+      "extension": "py",
+      "subsystem": "scraper-adapters",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/validate-data.mjs",
+      "sha": "5974dca38a116831faa02303dd7e148ac4a0e996",
+      "size_bytes": 11650,
+      "extension": "mjs",
+      "subsystem": "pipeline-validation-operations",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/validate_live.py",
+      "sha": "ee9e8627f31fb59c2a0b301a6ce1044202b0b8fa",
+      "size_bytes": 2479,
+      "extension": "py",
+      "subsystem": "pipeline-validation-operations",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/validation_report.py",
+      "sha": "021e8e901d768d6ed2bae7689a0374c0ad19b927",
+      "size_bytes": 6376,
+      "extension": "py",
+      "subsystem": "pipeline-validation-operations",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "scripts/verify_published_data.py",
+      "sha": "575ff99e577cbf54ac235c51b73a189fce8f7649",
+      "size_bytes": 5290,
+      "extension": "py",
+      "subsystem": "pipeline-validation-operations",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/App.tsx",
+      "sha": "ea4043542db9f14a79ecaf08995f80cef9178491",
+      "size_bytes": 8878,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/components/ArchiveSection.tsx",
+      "sha": "6bcd10b74e14c980870823d4fba981dea5b23355",
+      "size_bytes": 1743,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/components/EmptyState.tsx",
+      "sha": "37d3021969208f726472e3253c2736039cd9f586",
+      "size_bytes": 821,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/components/EntryForm.tsx",
+      "sha": "ccd16bdb6f3ed45c62b472ae14527393117ae80b",
+      "size_bytes": 8809,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/components/ExportButton.tsx",
+      "sha": "202e3c91afec3a029a49d0b716edc7d50bc1d59c",
+      "size_bytes": 3331,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/components/FilterBar.tsx",
+      "sha": "26c7ca4818a86128caf1b9d588ddaf32e0d51dfd",
+      "size_bytes": 8009,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/components/Header.tsx",
+      "sha": "9ab23f3a33db52ca1a1fd433a66817771839989c",
+      "size_bytes": 4419,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/components/Hero.tsx",
+      "sha": "5e1c1ebafc4e43b4b09e22510b7545f5b975e913",
+      "size_bytes": 3178,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/components/OpportunityCard.tsx",
+      "sha": "a1b8c969b4ea5b30539db61c401d8360e31c954e",
+      "size_bytes": 7066,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/components/StatsPanel.tsx",
+      "sha": "513e26ce49f8af4302910ce54e94f45ee8c10f8c",
+      "size_bytes": 6615,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/components/Toast.tsx",
+      "sha": "ccc56ac7ebdf8a720cfd410372909bfd68e71076",
+      "size_bytes": 2649,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/components/WeeklyReviewMode.tsx",
+      "sha": "0250a9ce39e6a3f333792a067e726585fe43be58",
+      "size_bytes": 3385,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/components/index.ts",
+      "sha": "6b4211f009a7ca43ff59f1c108073344b9362221",
+      "size_bytes": 533,
+      "extension": "ts",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/components/ui/alert.tsx",
+      "sha": "f99164ed4b320790482f514342dab5e72f284aca",
+      "size_bytes": 1614,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/components/ui/badge.tsx",
+      "sha": "d73a6b57e95f78287ce08c1bf9be86c6c1d86dcb",
+      "size_bytes": 1465,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/components/ui/button.tsx",
+      "sha": "12b1a500cdcc069657af70f1f706eaeaaee4e7bf",
+      "size_bytes": 2191,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/components/ui/card.tsx",
+      "sha": "2692d2ef1d3e128cc9c2384a1f808732aa895d81",
+      "size_bytes": 1942,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/components/ui/dialog.tsx",
+      "sha": "1621d6656e08e64d285c32ce8d7d3a4b98d128d2",
+      "size_bytes": 3883,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/components/ui/dropdown-menu.tsx",
+      "sha": "b09d18ecdc6782f1bf1e7833adcf2456651efae3",
+      "size_bytes": 6044,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/components/ui/empty.tsx",
+      "sha": "2b5ebb0c0cc4d3215b93d3d3b6163a6d878f777f",
+      "size_bytes": 1620,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/components/ui/input.tsx",
+      "sha": "aa9773d6648543da76d105901e21de3bfe01ed11",
+      "size_bytes": 912,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/components/ui/label.tsx",
+      "sha": "7ddb931312e48f26c45bc69db74ace3de1dae6c5",
+      "size_bytes": 493,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/components/ui/select.tsx",
+      "sha": "3ae730e00f346dbffaae898a3a8b7e8fd63d0de2",
+      "size_bytes": 5918,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/components/ui/separator.tsx",
+      "sha": "98546a5007d2dd40ef5542dfc94fce4a3c3b0cea",
+      "size_bytes": 624,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/components/ui/skeleton.tsx",
+      "sha": "0118624f6e6a64b90c24502a4e2b8c5513098072",
+      "size_bytes": 275,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/components/ui/tabs.tsx",
+      "sha": "6f824bd84372ba133558ad7b473575aef7a569ee",
+      "size_bytes": 1969,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/components/ui/textarea.tsx",
+      "sha": "878f520896d12bd551f76cb994a25b569596938f",
+      "size_bytes": 683,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/components/ui/tooltip.tsx",
+      "sha": "69f8f72198e3333ee5510eeed54f60cf6265102c",
+      "size_bytes": 1543,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/constants/index.ts",
+      "sha": "afa2a99b453e4355d64f43395d4a7781a54bd020",
+      "size_bytes": 2473,
+      "extension": "ts",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/hooks/index.ts",
+      "sha": "f75bf1ae7b26a803272c64b3d760fdce3cecfce4",
+      "size_bytes": 145,
+      "extension": "ts",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/hooks/useFilters.ts",
+      "sha": "9b30594ceaa653454db3fc7a71653a3df88c0c61",
+      "size_bytes": 2138,
+      "extension": "ts",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/hooks/useOpportunities.ts",
+      "sha": "9983ba3a0a4a43a708dded22ed3c63f9dab58442",
+      "size_bytes": 4248,
+      "extension": "ts",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/hooks/useReminders.ts",
+      "sha": "e6be7465c42a752e55cfee0142d0be920c99a987",
+      "size_bytes": 2815,
+      "extension": "ts",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/index.css",
+      "sha": "ded3b0aa1a9b453038a76e2f904b59561aa82b15",
+      "size_bytes": 4490,
+      "extension": "css",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/lib/meta.ts",
+      "sha": "5753e3d0164917635a7443fa20b4b7f1ff5cff4c",
+      "size_bytes": 1623,
+      "extension": "ts",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/lib/storage.ts",
+      "sha": "e652a12755b7d30cdc0d4f3fae1afe58629e18ef",
+      "size_bytes": 1885379,
+      "extension": "ts",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/lib/utils.ts",
+      "sha": "a5ef193506d07d0459fec4f187af08283094d7c8",
+      "size_bytes": 169,
+      "extension": "ts",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/main.tsx",
+      "sha": "2339d59cf67910c2bd93c28509f754e71476374e",
+      "size_bytes": 236,
+      "extension": "tsx",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/types/opportunity.ts",
+      "sha": "dabe842d2739418a54dc9b72d40454dabab1d4aa",
+      "size_bytes": 1344,
+      "extension": "ts",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/utils/date.ts",
+      "sha": "8183c068189d83709ae0f7cf116b2f050a7e9db7",
+      "size_bytes": 2075,
+      "extension": "ts",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/utils/export.ts",
+      "sha": "45ffa2e2d089c0b0d4fe7f08f2136e0c2b386ed7",
+      "size_bytes": 3399,
+      "extension": "ts",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/utils/index.ts",
+      "sha": "d668b80d26b120499914986006e55bf6f15fc82b",
+      "size_bytes": 442,
+      "extension": "ts",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/utils/validation.ts",
+      "sha": "2fb89c444ff375c1ccf2cdd68cacdae96d864bec",
+      "size_bytes": 1150,
+      "extension": "ts",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "src/vite-env.d.ts",
+      "sha": "5a959d724576dbb3b67f317cb50a1506b4acd34e",
+      "size_bytes": 206,
+      "extension": "ts",
+      "subsystem": "legacy-frontend",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/api-dataset.test.mjs",
+      "sha": "d4c8da0572f8a625a4664132258e57458eeef896",
+      "size_bytes": 5618,
+      "extension": "mjs",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/api-edits.test.mjs",
+      "sha": "b0849defaaa2e32d96b445151a9d6546c02522f3",
+      "size_bytes": 3139,
+      "extension": "mjs",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/api-export.test.mjs",
+      "sha": "f32695c7f93fcd07f24a08f2cf4ed1e835ee7341",
+      "size_bytes": 2259,
+      "extension": "mjs",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/api-generation.test.mjs",
+      "sha": "674ab063ac00b95e906d284f0539ea398c9969a6",
+      "size_bytes": 3107,
+      "extension": "mjs",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/api-source-health.test.mjs",
+      "sha": "51cf554f7b5e4707dce8576a46909bc7d2eed6b6",
+      "size_bytes": 2977,
+      "extension": "mjs",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/api-validation.test.mjs",
+      "sha": "a35102c1e1f51ce87344ec359b1e4b68c4b94318",
+      "size_bytes": 1788,
+      "extension": "mjs",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/app-data-integrity.test.mjs",
+      "sha": "b022294e30b0c0643b571356c0dc7fa59122fc35",
+      "size_bytes": 3540,
+      "extension": "mjs",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/health-response.test.mjs",
+      "sha": "b8c590718e09e27d145e50cf9786a5e10de0ef10",
+      "size_bytes": 788,
+      "extension": "mjs",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/migration.test.mjs",
+      "sha": "75d19eacfd59ffdcfe9cc5738dd894f87641d549",
+      "size_bytes": 7690,
+      "extension": "mjs",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/package-scripts.test.mjs",
+      "sha": "4b98be1fef28cb97e3e6b429dc2e52e4fe66d7d1",
+      "size_bytes": 448,
+      "extension": "mjs",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/schema-v2.test.mjs",
+      "sha": "6160eaa4306d6f3d6e2eed400f81e6bf845abd50",
+      "size_bytes": 2811,
+      "extension": "mjs",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/test_adapter_quality.py",
+      "sha": "a0028b40645dd8d036e735bac391531fdaa1401a",
+      "size_bytes": 6795,
+      "extension": "py",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/test_candidate_promotion.py",
+      "sha": "c893fa67406178e7fb9e24f554e8260b4b82a73c",
+      "size_bytes": 5304,
+      "extension": "py",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/test_career_adapter_contracts.py",
+      "sha": "6cccf3f320b00c6d0c783a4aaa1cbba35da0aee9",
+      "size_bytes": 3046,
+      "extension": "py",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/test_catalogue_audit.py",
+      "sha": "0ef8b4730c675bba68910c10696c27df2efb42e8",
+      "size_bytes": 6664,
+      "extension": "py",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/test_dataset_validation.py",
+      "sha": "79cc835582fc8e1e0be50aca2bd403f5614fa6b2",
+      "size_bytes": 2211,
+      "extension": "py",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/test_enrich_path_isolation.py",
+      "sha": "f0fdb757ce4b8ab4a6061e217d9fbe84370d6694",
+      "size_bytes": 3219,
+      "extension": "py",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/test_multi_source_contract.py",
+      "sha": "b32e8a6b667561c61066cf381cb4300c1b34e87f",
+      "size_bytes": 6280,
+      "extension": "py",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/test_no_placeholder_fallbacks.py",
+      "sha": "1b168863b886551c95dc669c931db861be63f7ff",
+      "size_bytes": 2449,
+      "extension": "py",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/test_publish_recovery.py",
+      "sha": "d02e2e4701baa5769fa5be4b5a4c496ad29418bd",
+      "size_bytes": 4664,
+      "extension": "py",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/test_published_snapshot.py",
+      "sha": "14962e9855a7766a18e05eafdb91622abf1b04f0",
+      "size_bytes": 4220,
+      "extension": "py",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/test_run_all_candidate.py",
+      "sha": "5a2704ac68b09bcf391711b61a8b677f39687b6d",
+      "size_bytes": 6543,
+      "extension": "py",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/test_sanity_gate.py",
+      "sha": "5aeda53a096dc59780ea368da2234e6528232780",
+      "size_bytes": 13282,
+      "extension": "py",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/test_schema_v2.py",
+      "sha": "11ac691163f8e035a5f53efa9132db607f9b5939",
+      "size_bytes": 3031,
+      "extension": "py",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/test_scrape_runner.py",
+      "sha": "1085c2b181bc2046caef2fde048b4d7386b2ecfe",
+      "size_bytes": 1786,
+      "extension": "py",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/test_scraper_audit.py",
+      "sha": "58cba30dac8969342e3f4eb5e6d0ea98c7c61589",
+      "size_bytes": 1337,
+      "extension": "py",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/test_source_compliance.py",
+      "sha": "de08fca07ca23d729333a448e4bb0c0ab5a3e041",
+      "size_bytes": 3218,
+      "extension": "py",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/test_source_recovery.py",
+      "sha": "f77f05469301dcb23c401dba398f0b3978bea9f6",
+      "size_bytes": 8098,
+      "extension": "py",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/test_source_registry.py",
+      "sha": "24f35c9c9bdb2785e251245dad616b2d8b521c8e",
+      "size_bytes": 1217,
+      "extension": "py",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/test_source_retirement.py",
+      "sha": "6e2664ac89b4648207873a76435ad35489e52075",
+      "size_bytes": 3142,
+      "extension": "py",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tests/test_usajobs_adapter.py",
+      "sha": "75be363016491c671c0234684b9f9d4314b5d2bd",
+      "size_bytes": 4427,
+      "extension": "py",
+      "subsystem": "automated-tests",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "tsconfig.json",
+      "sha": "d0a631be8aa935738ea4e5ab93a9a65bc834f347",
+      "size_bytes": 682,
+      "extension": "json",
+      "subsystem": "root-config-and-research",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "vercel.json",
+      "sha": "56fe0f3f9b285108f6d54c23fe532a99e1b6bf33",
+      "size_bytes": 680,
+      "extension": "json",
+      "subsystem": "root-config-and-research",
+      "review_status": "inventory-only"
+    },
+    {
+      "path": "vite.config.ts",
+      "sha": "c721b6edf0ab4d8171decee1e09c03e2bf8333a0",
+      "size_bytes": 466,
+      "extension": "ts",
+      "subsystem": "root-config-and-research",
+      "review_status": "inventory-only"
+    }
+  ]
+}
