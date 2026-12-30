@@ -1249,13 +1249,19 @@
       "registry_url": "https://usajobs.gov/Search/Results?p=1&hp=student&d=SI",
       "registry_method": "httpx",
       "registry_enabled": true,
-      "compliance_status": "unreviewed",
-      "redistribution_permission": "not_established",
-      "attribution_requirements": "not_reviewed",
-      "rate_limit": "not_reviewed",
-      "reviewed_at": null,
-      "evidence_url": "https://developer.usajobs.gov/api-reference/get-api-search",
-      "review_notes": "Source-specific terms, redistribution rights, attribution, caching and request limits require manual review before production publication."
+      "compliance_status": "approved",
+      "redistribution_permission": "approved_for_USAJOBS_Public_Data_under_OPM_API_Terms",
+      "attribution_requirements": "Identify USAJOBS as the source, link to the current official job announcement, include retrieval date, and clearly disclose the product is unofficial and not operated/sponsored/approved/endorsed by OPM.",
+      "rate_limit": "Search API max 10,000 rows/query and max 500/page; adapter caps at 20 pages x 500 and follows API pagination.",
+      "reviewed_at": "2026-12-30",
+      "evidence_url": "https://developer.usajobs.gov/apirequest/",
+      "review_notes": "Approved only for publicly available job-announcement data delivered by the official USAJOBS Search API under OPM Public Data terms. API access still requires an API key and the registered email as User-Agent. Exclude any content separately identified in metadata as third-party/IP-restricted. Preserve official announcement links and retrieval dates; never imply OPM endorsement. Adapter uses public jobs (WhoMayApply=public), HTTPS announcement detail URLs, 500 rows/page and a 20-page cap.",
+      "evidence_urls": [
+        "https://developer.usajobs.gov/apirequest/",
+        "https://developer.usajobs.gov/guides/authentication",
+        "https://developer.usajobs.gov/guides/rate-limiting",
+        "https://developer.usajobs.gov/api-reference/job-apis"
+      ]
     },
     {
       "id": "virtual_internships",
