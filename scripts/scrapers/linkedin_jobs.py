@@ -73,5 +73,5 @@ def scrape_linkedin_jobs() -> ScrapeResult:
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
-    for i in scrape_linkedin_jobs()[:10]:
+    for i in scrape_linkedin_jobs().items[:10]:
         print(f"  {i.title[:60]} | {i.link[:50]}")
