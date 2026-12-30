@@ -4,10 +4,18 @@ LinkedIn Jobs scraper.
 
 from __future__ import annotations
 import logging
-import httpx
 from scripts.scrapers.base import (ScrapeBlocked, ScrapeItem, ScrapeResult, clean_text, deduplicate_by_link, is_blocked_response, is_explicit_internship, is_linkedin_job_detail_url)
 
 logger = logging.getLogger(__name__)
+
+def _httpx_get(url: str, **kwargs):
+    """Load the optional HTTP client only when the live adapter is invoked."""
+    try:
+        import httpx
+    except ImportError as exc:
+        raise RuntimeError("httpx is required for the LinkedIn Jobs adapter") from exc
+    return httpx.get(url, **kwargs)
+
 LINKEDIN_URL = "https://www.linkedin.com/jobs/search/?keywords=intern&f_TPR=r604800"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 
@@ -16,7 +24,7 @@ def scrape_linkedin_jobs() -> ScrapeResult:
     items: list[ScrapeItem] = []
     logger.info("Fetching LinkedIn Jobs")
     try:
-        resp = httpx.get(LINKEDIN_URL, timeout=30, follow_redirects=True, headers={"User-Agent": UA})
+        resp = _httpx_get(LINKEDIN_URL, timeout=30, follow_redirects=True, headers={"User-Agent": UA})
     except Exception as e:
         raise RuntimeError(f"LinkedIn Jobs request failed: {e}") from e
 
