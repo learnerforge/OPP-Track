@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "last_updated": "2026-08-29",
-  "total_sources": 58,
+  "last_updated": "2026-12-30",
+  "total_sources": 60,
   "sources": [
     {
       "id": "devpost",
@@ -380,10 +380,11 @@
         "organization": ".org-name",
         "status": ".sih-status"
       },
-      "enabled": true,
+      "enabled": false,
       "priority": "high",
       "region": "india",
-      "notes": "India government flagship hackathon by MoE Innovation Cell; annual; college students only; problem statements from govt ministries"
+      "notes": "India government flagship hackathon by MoE Innovation Cell; annual; college students only; problem statements from govt ministries",
+      "disabled_reason": "Paused: SIH 2026 deadline has passed; no official SIH 2027 edition or dates verified as of 2026-12-30 (issue #25)."
     },
     {
       "id": "challenge_gov",
