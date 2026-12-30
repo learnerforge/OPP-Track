@@ -79,6 +79,34 @@ class CatalogueAuditTests(unittest.TestCase):
         self.assertEqual(report["issue_counts"]["coursera_course_type_mismatch"], 1)
         self.assertEqual(report["issue_counts"]["coursera_certificate_type_mismatch"], 1)
 
+    def test_flags_generic_faq_and_navigation_urls(self):
+        report = audit.audit_items([
+            item("NASA Internships", "Internship", "NASA Internships", "https://intern.nasa.gov/faq/"),
+            item("Handshake", "Internship", "Handshake opportunities", "https://joinhandshake.com/privacy-choice"),
+            item("Source", "Event", "Events", "https://example.com/events/"),
+        ])
+        self.assertEqual(report["issue_counts"]["generic_navigation_url"], 3)
+
+    def test_flags_simplifyjobs_repository_index_as_non_detail(self):
+        report = audit.audit_items([
+            item(
+                "SimplifyJobs",
+                "Internship",
+                "Software Engineering Intern",
+                "https://github.com/SimplifyJobs/Summer2027-Internships/blob/dev/README.md",
+            )
+        ])
+        self.assertEqual(report["issue_counts"]["generic_navigation_url"], 1)
+        self.assertEqual(report["issue_counts"]["non_detail_listing_url"], 1)
+
+    def test_duplicate_normalization_removes_tracking_but_preserves_identity_queries(self):
+        report = audit.audit_items([
+            item("Source A", "Competition", "First", "https://example.com/challenge?id=7&utm_source=newsletter"),
+            item("Source B", "Competition", "Second", "https://example.com/challenge?id=7&utm_source=social"),
+            item("Source C", "Competition", "Third", "https://example.com/challenge?id=8"),
+        ])
+        self.assertEqual(report["issue_counts"]["duplicate_link"], 1)
+
     def test_duplicate_links_are_reported(self):
         url = "https://example.com/opportunity"
         report = audit.audit_items([
