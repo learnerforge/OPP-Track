@@ -186,3 +186,10 @@ Targeted changes on master:
 4. Reconcile the schema-v2 participation/geography/eligibility fields against a labelled evaluation set.
 5. Upgrade dependencies and complete private Blob/auth deployment validation.
 6. Re-run full verification, candidate promotion and production smoke tests only after all gates pass.
+
+
+### Follow-up verification and complete repository inventory
+
+Verification run #1020 on `51641d78fdf74f89188bb060dca2a2bec06531e8` passed all code-quality checks, including the new strict URL gate tests, Node tests, Python tests, typechecks and builds. It still failed only the known published-data integrity and source-regression gates. The Python suite passed (125 tests). The strict URL gate is now invoked by `promote_candidate.py` before any candidate can replace the approved dataset.
+
+The repository tree inventory now records all 354 tracked files in `docs/engineering/audits/repository-file-inventory-2026-12-30.json`; the ownership and review sequence are documented in `docs/engineering/REPOSITORY_MAP.md`. This is a complete file inventory, not a claim of completed manual semantic review of all files.
