@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-28",
+  "updated_at": "2026-12-30",
   "policy": "Sources listed with remove_from_catalogue=true are excluded from candidate generation, including last-known carry-over records. This is a source policy, not a hand edit of generated opportunity data. Re-enablement requires an explicit review and removal from this file.",
   "sources": [
     {
@@ -42,6 +42,14 @@
       "effective_date": "2026-12-28",
       "reason": "Configured source was an employer/marketing landing page, not a public opportunity feed.",
       "issue": 23
+    },
+    {
+      "source": "Smart India Hackathon",
+      "status": "paused",
+      "remove_from_catalogue": true,
+      "effective_date": "2026-12-30",
+      "reason": "SIH 2026 is expired and no official SIH 2027 edition/dates have been verified. Remove stale 2026 records from candidate generation until a current actionable source is confirmed.",
+      "issue": 25
     }
   ]
 }
