@@ -10,6 +10,8 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+from scripts.scrapers.base import normalize_link
+
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DATASET = ROOT / "data" / "scraped_opportunities.json"
 
@@ -72,6 +74,49 @@ def is_individual_detail_url(source: str, raw_url: str) -> bool | None:
     return None
 
 
+GENERIC_PATHS = {
+    "/", "/faq", "/faqs", "/frequently-asked-questions",
+    "/privacy", "/privacy-policy", "/privacy-choice",
+    "/terms", "/terms-of-service", "/about", "/contact",
+    "/search", "/jobs", "/internships", "/hackathons", "/events",
+    "/scholarships", "/competitions", "/opportunities", "/careers",
+    "/employers", "/explore",
+}
+
+
+def generic_navigation_reason(raw_url: str) -> str | None:
+    """Return a reason when a URL is clearly a navigation/FAQ/index page.
+
+    This is deliberately conservative: programme detail pages and URLs with
+    identity-bearing query parameters are not rejected merely because they
+    contain words such as 'internship' or 'opportunity'.
+    """
+    try:
+        parsed = urlparse(raw_url)
+    except ValueError:
+        return "URL cannot be parsed"
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+        return "URL is not an absolute HTTP(S) URL"
+
+    path = parsed.path.rstrip("/").casefold() or "/"
+    segments = [segment for segment in path.split("/") if segment]
+    last = segments[-1] if segments else ""
+    if path in GENERIC_PATHS:
+        return f"generic navigation route: {path}"
+    if last in {"readme", "readme.md", "readme-inactive", "readme-inactive.md"}:
+        return "repository README/index page is not an individual opportunity"
+    if last.endswith((".md", ".rst")) and parsed.hostname.casefold() in {"github.com", "raw.githubusercontent.com"}:
+        return "repository documentation page is not an individual opportunity"
+    if any(token in path for token in (
+        "/faq/", "/faqs/", "/privacy/", "/terms/", "/about/", "/contact/",
+        "/search/", "/category/", "/categories/", "/tag/", "/tags/",
+    )):
+        return "URL resolves to FAQ, policy, search or taxonomy navigation"
+    if last in {"faq", "faqs", "privacy-choice", "privacy-policy", "terms-of-use"}:
+        return f"non-actionable information page: {last}"
+    return None
+
+
 def audit_items(items: list[dict]) -> dict:
     source_counts = Counter(source_key(item.get("source")) for item in items)
     type_counts = Counter(str(item.get("type") or "UNKNOWN") for item in items)
@@ -108,10 +153,17 @@ def audit_items(items: list[dict]) -> dict:
         if source == "microsoft careers" and item_type == "Internship":
             if not re.search(r"(?:^|\W)intern(?:ship)?(?:$|\W)", title, re.I):
                 add("microsoft_internship_without_title_evidence", item, "Title has no explicit internship token")
+        generic_reason = generic_navigation_reason(link)
+        if generic_reason:
+            add("generic_navigation_url", item, generic_reason)
         if source in {"indeed", "linkedin jobs", "fastweb", "buddy4study"}:
             detail_ok = is_individual_detail_url(source, link)
             if detail_ok is False:
                 add("non_detail_listing_url", item, "URL is a search, category, promotion or non-detail page")
+        if source in {"simplifyjobs", "simplify jobs"}:
+            parsed = urlparse(link)
+            if (parsed.hostname or "").casefold() in {"github.com", "raw.githubusercontent.com"}:
+                add("non_detail_listing_url", item, "SimplifyJobs repository/list README is a source index, not an application posting")
         if source == "coursera":
             path = urlparse(link).path.casefold()
             if path.startswith("/specializations/") or path.startswith("/learn/"):
@@ -128,7 +180,7 @@ def audit_items(items: list[dict]) -> dict:
         if not link.startswith(("http://", "https://")):
             add("missing_or_invalid_link", item, "Opportunity has no valid HTTP(S) link")
 
-        normalized_link = link.strip().lower().rstrip("/")
+        normalized_link = normalize_link(link)
         if normalized_link:
             if normalized_link in seen_links:
                 add("duplicate_link", item, "Normalized URL was already seen")
