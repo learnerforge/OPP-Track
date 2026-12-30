@@ -251,6 +251,19 @@ def main() -> int:
         health_data = json.loads(health.read_text(encoding="utf-8"))
         validate_candidate_pair(candidate_data, health_data)
 
+        # Candidate promotion must independently enforce actionable opportunity
+        # URLs; a read-only audit is not enough if this helper is invoked by hand.
+        subprocess.run(
+            [
+                sys.executable,
+                "scripts/audit_catalogue.py",
+                "--dataset",
+                str(candidate.relative_to(ROOT)),
+                "--strict-urls",
+            ],
+            cwd=ROOT,
+            check=True,
+        )
         subprocess.run(
             ["node", "scripts/validate-data.mjs", str(candidate.relative_to(ROOT))],
             cwd=ROOT,
