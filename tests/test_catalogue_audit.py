@@ -1,11 +1,12 @@
 """Tests for the read-only catalogue quality audit."""
 
 import importlib.util
+import json
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
-import scripts.audit_catalogue as audit
 from pathlib import Path
 
 MODULE_PATH = Path(__file__).resolve().parents[1] / "scripts" / "audit_catalogue.py"
