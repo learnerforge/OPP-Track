@@ -1,0 +1,815 @@
+{
+  "schema_version": 1,
+  "audit_date": "2026-12-30",
+  "source_commit": "e74eba13a093db8f25c23b67a4305ccfe2432afa",
+  "method": "Python AST static inspection via scripts/audit_scraper_adapters.py; not a live-source execution report.",
+  "scraper_modules": 103,
+  "adapter_modules": 89,
+  "instrumented_adapter_modules": 12,
+  "legacy_uninstrumented_adapter_modules": 23,
+  "high_risk_adapter_modules": 54,
+  "silent_empty_return_sites": 63,
+  "modules": [
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/advent_of_code.py",
+      "entrypoints": [
+        "scrape_advent_of_code"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/aicrowd.py",
+      "entrypoints": [
+        "scrape_aicrowd"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "legacy-uninstrumented",
+      "path": "scripts/scrapers/aiesec.py",
+      "entrypoints": [
+        "scrape_aiesec"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/amazon_jobs.py",
+      "entrypoints": [
+        "scrape_amazon_jobs"
+      ],
+      "silent_empty_returns": 2,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "legacy-uninstrumented",
+      "path": "scripts/scrapers/analytics_vidhya.py",
+      "entrypoints": [
+        "scrape_analytics_vidhya"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "legacy-uninstrumented",
+      "path": "scripts/scrapers/angelhack.py",
+      "entrypoints": [
+        "scrape_angelhack"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/apple_jobs.py",
+      "entrypoints": [
+        "scrape_apple_jobs"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/atcoder.py",
+      "entrypoints": [
+        "scrape_atcoder"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "legacy-uninstrumented",
+      "path": "scripts/scrapers/aws_training.py",
+      "entrypoints": [
+        "scrape_aws_training"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/buddy4study.py",
+      "entrypoints": [
+        "scrape_buddy4study"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/bugcrowd.py",
+      "entrypoints": [
+        "scrape_bugcrowd"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/cern_internships.py",
+      "entrypoints": [
+        "scrape_cern_internships"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "legacy-uninstrumented",
+      "path": "scripts/scrapers/challenge_gov.py",
+      "entrypoints": [
+        "scrape_challenge_gov"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "instrumented",
+      "path": "scripts/scrapers/codabench.py",
+      "entrypoints": [
+        "scrape_codabench"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": true
+    },
+    {
+      "risk": "instrumented",
+      "path": "scripts/scrapers/codechef.py",
+      "entrypoints": [
+        "scrape_codechef"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": true
+    },
+    {
+      "risk": "legacy-uninstrumented",
+      "path": "scripts/scrapers/codeforces.py",
+      "entrypoints": [
+        "scrape_codeforces"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/codegladiators.py",
+      "entrypoints": [
+        "scrape_codegladiators"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/codingninjas.py",
+      "entrypoints": [
+        "scrape_codingninjas"
+      ],
+      "silent_empty_returns": 2,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/console_dev.py",
+      "entrypoints": [
+        "scrape_console_dev"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "legacy-uninstrumented",
+      "path": "scripts/scrapers/coursera.py",
+      "entrypoints": [
+        "scrape_coursera"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/daad_rise.py",
+      "entrypoints": [
+        "scrape_daad_rise"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "legacy-uninstrumented",
+      "path": "scripts/scrapers/devfolio.py",
+      "entrypoints": [
+        "scrape_devfolio"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "legacy-uninstrumented",
+      "path": "scripts/scrapers/devpost.py",
+      "entrypoints": [
+        "scrape_devpost"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/dorahacks.py",
+      "entrypoints": [
+        "scrape_dorahacks"
+      ],
+      "silent_empty_returns": 2,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/drivendata.py",
+      "entrypoints": [
+        "scrape_drivendata"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "instrumented",
+      "path": "scripts/scrapers/edx.py",
+      "entrypoints": [
+        "scrape_edx"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": true
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/ethglobal.py",
+      "entrypoints": [
+        "scrape_ethglobal"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "instrumented",
+      "path": "scripts/scrapers/fastweb.py",
+      "entrypoints": [
+        "scrape_fastweb"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": true
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/flipkart.py",
+      "entrypoints": [
+        "scrape_flipkart"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/forage.py",
+      "entrypoints": [
+        "scrape_forage"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/goldman_sachs.py",
+      "entrypoints": [
+        "scrape_goldman_sachs"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/google_careers.py",
+      "entrypoints": [
+        "scrape_google_careers"
+      ],
+      "silent_empty_returns": 2,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/google_cloud_skills.py",
+      "entrypoints": [
+        "scrape_google_cloud_skills"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "legacy-uninstrumented",
+      "path": "scripts/scrapers/gsoc.py",
+      "entrypoints": [
+        "scrape_gsoc"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "legacy-uninstrumented",
+      "path": "scripts/scrapers/hack2skill.py",
+      "entrypoints": [
+        "scrape_hack2skill"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/hackathon_dotcom.py",
+      "entrypoints": [
+        "scrape_hackathon_dotcom"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "instrumented",
+      "path": "scripts/scrapers/hackclub.py",
+      "entrypoints": [
+        "scrape_hackclub"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": true
+    },
+    {
+      "risk": "instrumented",
+      "path": "scripts/scrapers/hackerearth.py",
+      "entrypoints": [
+        "scrape_hackerearth"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": true
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/hackerone.py",
+      "entrypoints": [
+        "scrape_hackerone"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/hackerrank.py",
+      "entrypoints": [
+        "scrape_hackerrank"
+      ],
+      "silent_empty_returns": 2,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "legacy-uninstrumented",
+      "path": "scripts/scrapers/hackindia.py",
+      "entrypoints": [
+        "scrape_hackindia"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "legacy-uninstrumented",
+      "path": "scripts/scrapers/hackwithinfy.py",
+      "entrypoints": [
+        "scrape_hackwithinfy"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/handshake.py",
+      "entrypoints": [
+        "scrape_handshake"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/heapheaphurray.py",
+      "entrypoints": [
+        "scrape_heapheaphurray"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "instrumented",
+      "path": "scripts/scrapers/himalayas.py",
+      "entrypoints": [
+        "scrape_himalayas"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": true
+    },
+    {
+      "risk": "instrumented",
+      "path": "scripts/scrapers/ibm_skills.py",
+      "entrypoints": [
+        "scrape_ibm_skills"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": true
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/immunefi.py",
+      "entrypoints": [
+        "scrape_immunefi"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/indeed.py",
+      "entrypoints": [
+        "scrape_indeed"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "legacy-uninstrumented",
+      "path": "scripts/scrapers/internshala.py",
+      "entrypoints": [
+        "scrape_internshala"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/interviewbit.py",
+      "entrypoints": [
+        "scrape_interviewbit"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/jpmorgan.py",
+      "entrypoints": [
+        "scrape_jpmorgan"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "legacy-uninstrumented",
+      "path": "scripts/scrapers/kaggle.py",
+      "entrypoints": [
+        "scrape_kaggle"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/lablab_ai.py",
+      "entrypoints": [
+        "scrape_lablab_ai"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/leetcode_contest.py",
+      "entrypoints": [
+        "scrape_leetcode_contest"
+      ],
+      "silent_empty_returns": 2,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "legacy-uninstrumented",
+      "path": "scripts/scrapers/leetcode_problems.py",
+      "entrypoints": [
+        "scrape_leetcode_problems"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/linkedin_jobs.py",
+      "entrypoints": [
+        "scrape_linkedin_jobs"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/machinehack.py",
+      "entrypoints": [
+        "scrape_machinehack"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/meta_careers.py",
+      "entrypoints": [
+        "scrape_meta_careers"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/meta_hacker_cup.py",
+      "entrypoints": [
+        "scrape_meta_hacker_cup"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/microsoft_careers.py",
+      "entrypoints": [
+        "scrape_microsoft_careers"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/mitacs.py",
+      "entrypoints": [
+        "scrape_mitacs"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "legacy-uninstrumented",
+      "path": "scripts/scrapers/mlh.py",
+      "entrypoints": [
+        "scrape_mlh"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/mlh_fellowship.py",
+      "entrypoints": [
+        "scrape_mlh_fellowship"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "instrumented",
+      "path": "scripts/scrapers/multi_source.py",
+      "entrypoints": [
+        "scrape_source"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": true
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/nasa_internships.py",
+      "entrypoints": [
+        "scrape_nasa_internships"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "legacy-uninstrumented",
+      "path": "scripts/scrapers/nptel.py",
+      "entrypoints": [
+        "scrape_nptel"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "instrumented",
+      "path": "scripts/scrapers/nsf_reu.py",
+      "entrypoints": [
+        "scrape_nsf_reu"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": true
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/outreachy.py",
+      "entrypoints": [
+        "scrape_outreachy"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/prepbytes.py",
+      "entrypoints": [
+        "scrape_prepbytes"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/qureka.py",
+      "entrypoints": [
+        "scrape_qureka"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/remotive.py",
+      "entrypoints": [
+        "scrape_remotive"
+      ],
+      "silent_empty_returns": 2,
+      "typed_outcome_contract": true
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/reskilll.py",
+      "entrypoints": [
+        "scrape_reskilll"
+      ],
+      "silent_empty_returns": 2,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/scholarshipowl.py",
+      "entrypoints": [
+        "scrape_scholarshipowl"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/signate.py",
+      "entrypoints": [
+        "scrape_signate"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/sih.py",
+      "entrypoints": [
+        "scrape_sih"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/simplifyjobs.py",
+      "entrypoints": [
+        "scrape_simplify_internships"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "legacy-uninstrumented",
+      "path": "scripts/scrapers/skillenza.py",
+      "entrypoints": [
+        "scrape_skillenza"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "legacy-uninstrumented",
+      "path": "scripts/scrapers/swayam.py",
+      "entrypoints": [
+        "scrape_swayam"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/tcs_codevita.py",
+      "entrypoints": [
+        "scrape_tcs_codevita"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "legacy-uninstrumented",
+      "path": "scripts/scrapers/techgig.py",
+      "entrypoints": [
+        "scrape_techgig"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/topcoder.py",
+      "entrypoints": [
+        "scrape_topcoder"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": true
+    },
+    {
+      "risk": "instrumented",
+      "path": "scripts/scrapers/turing.py",
+      "entrypoints": [
+        "scrape_turing"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": true
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/udacity.py",
+      "entrypoints": [
+        "scrape_udacity"
+      ],
+      "silent_empty_returns": 2,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "legacy-uninstrumented",
+      "path": "scripts/scrapers/unstop.py",
+      "entrypoints": [
+        "scrape_unstop"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "instrumented",
+      "path": "scripts/scrapers/usajobs.py",
+      "entrypoints": [
+        "scrape_usajobs"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": true
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/virtual_internships.py",
+      "entrypoints": [
+        "scrape_virtual_internships"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/wellfound.py",
+      "entrypoints": [
+        "scrape_wellfound"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "legacy-uninstrumented",
+      "path": "scripts/scrapers/yc_jobs.py",
+      "entrypoints": [
+        "scrape_yc_jobs"
+      ],
+      "silent_empty_returns": 0,
+      "typed_outcome_contract": false
+    },
+    {
+      "risk": "high",
+      "path": "scripts/scrapers/zindi.py",
+      "entrypoints": [
+        "scrape_zindi"
+      ],
+      "silent_empty_returns": 1,
+      "typed_outcome_contract": false
+    }
+  ]
+}
