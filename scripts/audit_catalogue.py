@@ -212,6 +212,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)
     parser.add_argument("--json", action="store_true", help="print the full JSON report")
+    parser.add_argument("--strict-urls", action="store_true", help="fail if generic, non-detail or invalid URLs are found")
     args = parser.parse_args()
 
     try:
@@ -235,6 +236,13 @@ def main() -> int:
         print(f"  {code}: {count}")
     for issue in report["examples"][:20]:
         print(f"  [{issue['code']}] {issue['source']}: {issue['title']} — {issue['detail']}")
+    if args.strict_urls:
+        blocking = {"generic_navigation_url", "non_detail_listing_url", "missing_or_invalid_link"}
+        failures = {code: count for code, count in report["issue_counts"].items() if code in blocking and count}
+        if failures:
+            print("STRICT URL AUDIT: FAIL - " + ", ".join(f"{code}={count}" for code, count in sorted(failures.items())))
+            return 1
+        print("STRICT URL AUDIT: PASS")
     return 0
 
 
