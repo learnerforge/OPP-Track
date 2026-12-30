@@ -5,21 +5,29 @@ LinkedIn Jobs scraper.
 from __future__ import annotations
 import logging
 import httpx
-from scripts.scrapers.base import ScrapeItem, clean_text, deduplicate_by_link, is_explicit_internship, is_linkedin_job_detail_url
+from scripts.scrapers.base import (ScrapeBlocked, ScrapeItem, ScrapeResult, clean_text, deduplicate_by_link, is_blocked_response, is_explicit_internship, is_linkedin_job_detail_url)
 
 logger = logging.getLogger(__name__)
 LINKEDIN_URL = "https://www.linkedin.com/jobs/search/?keywords=intern&f_TPR=r604800"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 
 
-def scrape_linkedin_jobs() -> list[ScrapeItem]:
+def scrape_linkedin_jobs() -> ScrapeResult:
     items: list[ScrapeItem] = []
     logger.info("Fetching LinkedIn Jobs")
     try:
         resp = httpx.get(LINKEDIN_URL, timeout=30, follow_redirects=True, headers={"User-Agent": UA})
     except Exception as e:
-        logger.error("LinkedIn failed: %s", e)
-        return items
+        raise RuntimeError(f"LinkedIn Jobs request failed: {e}") from e
+
+    if resp.status_code in {403, 429, 503} or is_blocked_response(resp):
+        raise ScrapeBlocked(
+            f"LinkedIn Jobs denied or throttled the request (HTTP {resp.status_code})",
+            source="LinkedIn Jobs",
+            status=resp.status_code,
+        )
+    if not 200 <= resp.status_code < 300:
+        raise RuntimeError(f"LinkedIn Jobs returned HTTP {resp.status_code}")
 
     from scrapling import Selector
     page = Selector(resp.text, url=LINKEDIN_URL)
@@ -51,8 +59,17 @@ def scrape_linkedin_jobs() -> list[ScrapeItem]:
         items.append(ScrapeItem(title=f"[LinkedIn] {title}" + (f" -- {company}" if company else ""), type="Internship", source="LinkedIn Jobs", link=full_url, deadline="", eligibility="Students and graduates; global", tags=["linkedin", "internship", "jobs", "professional"], location=loc or "Various", organizer=company, notes="Source: linkedin.com."))
 
     items = deduplicate_by_link(items)
-    logger.info("LinkedIn: %d items", len(items))
-    return items
+    logger.info("LinkedIn: parsed %d actionable internships from one public search page", len(items))
+    return ScrapeResult(
+        items=items,
+        outcome="partial" if items else "empty_unverified",
+        http_status=resp.status_code,
+        pages_checked=1,
+        pagination_complete=False,
+        parser_version="linkedin-public-search-v2",
+        selector_evidence=f"job-card selector matched {len(cards)} cards; individual /jobs/view/ URLs and explicit internship titles required",
+        detail="The public search page does not expose a verified complete pagination boundary.",
+    )
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
