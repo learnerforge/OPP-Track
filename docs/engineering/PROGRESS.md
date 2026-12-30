@@ -166,7 +166,7 @@ Targeted changes on master:
 
 ### Source and catalogue findings
 
-- Current active source set: 83 unique IDs; compliance register approvals: 0/83. Both scrape workflows and `promote_candidate.py` enforce strict compliance. Publication must remain blocked until source-by-source evidence is reviewed; no source has been marked approved without evidence.
+- Current active source set: 83 unique IDs; compliance register approvals: 1/83. Both scrape workflows and `promote_candidate.py` enforce strict compliance. Publication must remain blocked until source-by-source evidence is reviewed; no source has been marked approved without evidence.
 - The record-level comparison of the approved snapshot and candidate found 49 sources with changed counts. Detailed source deltas and up to five candidate-only record samples per source are in `docs/engineering/audits/source-delta-samples-2026-12-30.json`.
 - Candidate samples confirm old-data defects for Indeed, Fastweb, Buddy4Study, Microsoft Careers, Himalayas and Remotive. Several parser/type fixes already exist in current adapters, but those changes have not yet been reflected in a regenerated, accepted candidate.
 - USAJOBS is wired to the official API and fails closed without `USAJOBS_API_KEY` and `USAJOBS_USER_AGENT`; credentials and a live authenticated run remain operator tasks.
@@ -193,3 +193,10 @@ Targeted changes on master:
 Verification run #1020 on `51641d78fdf74f89188bb060dca2a2bec06531e8` passed all code-quality checks, including the new strict URL gate tests, Node tests, Python tests, typechecks and builds. It still failed only the known published-data integrity and source-regression gates. The Python suite passed (125 tests). The strict URL gate is now invoked by `promote_candidate.py` before any candidate can replace the approved dataset.
 
 The repository tree inventory now records all 354 tracked files in `docs/engineering/audits/repository-file-inventory-2026-12-30.json`; the ownership and review sequence are documented in `docs/engineering/REPOSITORY_MAP.md`. This is a complete file inventory, not a claim of completed manual semantic review of all files.
+
+
+### Evidence-backed source compliance update
+
+USAJOBS is now the first active source with an approved compliance entry. OPM's official API terms state that Public Data may be copied, stored, reformatted, adapted, analyzed, published and redistributed for lawful commercial or noncommercial use; the review is scoped to public job-announcement data and excludes content separately identified as third-party/IP-restricted. Attribution, official announcement links, retrieval date and clear non-endorsement disclosure are required. The adapter still needs API credentials for a live run. Evidence: [USAJOBS API terms and access request](https://developer.usajobs.gov/apirequest/), [authentication](https://developer.usajobs.gov/guides/authentication), [rate limits](https://developer.usajobs.gov/guides/rate-limiting).
+
+Current source compliance: 1/83 active sources approved; 82 remain unapproved. Strict publication gate remains active.
