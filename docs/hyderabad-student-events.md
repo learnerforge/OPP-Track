@@ -1,93 +1,101 @@
-# Hyderabad Student Events — 30 Dec 2026 refresh
+# Hyderabad Student Events — 31 Dec 2026 refresh
 
-**Last checked:** 30 December 2026, 09:05 IST  
-**Reference point:** Kokapet, Hyderabad. Distances are approximate road-distance planning ranges, not live navigation estimates.  
-**Scope:** Upcoming Hyderabad-area student opportunities. Prioritise organiser-confirmed events and current registration routes. A live registration page does not guarantee remaining capacity.
+**Last checked:** 31 December 2026, 09:52 IST  
+**Reference point:** Kokapet, Hyderabad. Distances are approximate road-distance planning ranges, not live route estimates.  
+**Scope:** Curated Hyderabad-area student opportunities. A public registration page does not guarantee seats remain available. “Open” below means the organiser/platform currently exposes a registration route; verify checkout before paying.
 
-## Ranked in-person / conditional in-person shortlist
+## Ranked in-person shortlist
 
-Ranking considers hands-on learning, portfolio evidence and networking. Selective finals are marked conditional; they are not open walk-in attendance.
+Ranking weighs practical learning, portfolio evidence and networking. Events with selection rounds are explicitly conditional.
 
-| Rank | Event | Date and venue | Eligibility / format | Fee and deadline | Approx. from Kokapet |
+| Rank | Event | Date / venue | Eligibility and format | Fee / deadline / registration | Approx. from Kokapet |
 |---:|---|---|---|---|---:|
-| 1 | **SOZO — Honda Digital Innovation India × T-Hub** | **9 Jan 2027**, IIT Hyderabad; in-person only for top 25 qualified teams | Pre-final/final-year college students; exactly 3 per team, cross-college teams allowed. Each member completes an online proctored aptitude, reasoning and coding qualifier; selected teams build a mobile app in 8 hours and present to Honda. | Official T-Hub page says apply and complete qualifier by **4 Jan 2027**; top 25 invited by 5 Jan. Fee not stated on T-Hub page; confirm on Unstop before applying. [Official T-Hub details and Apply link](https://www.t-hub.co/sozo) · [Unstop registration](https://unstop.com/hackathons/crp-sozo-honda-digital-innovation-india-private-ltd-1883353) | ~45–55 km |
-| 2 | **Data Dynamo 3.0 — Anurag University** | **4–5 Feb 2027**, Anurag University, Hyderabad | Student teams; AI, Data Science, Cybersecurity, IoT and Sustainability. Online proposal stage; shortlisted teams progress to a 24-hour campus hackathon. | Phase 1 proposal is free through **9 Jan 2027, 11:59 PM IST**; shortlisted participants pay **₹600/person** for campus phase. Reconfirm live form status and exact team eligibility on organiser page. [Organiser event page](https://wooble.org/events/data-dynamo-3) | ~35–45 km |
-| 3 | **Hack Your Path 8.0 — HITAM Hackathon Club** | **22–23 Jan 2027**, Activity Block, HITAM, Gowdavelly near Kompally | Undergraduate engineering students; teams of 2–4. 24-hour build with mentorship, prototype and pitch. | Unstop listing shows **free**; deadline **15 Jan 2027, 12:00 PM IST**. [Registration / event details](https://api.unstop.com/hackathons/hack-your-path-80-hyderabad-institute-of-technology-and-management-hitm-hyderabad-1899191) | ~35–45 km |
-| 4 | **ORIGINATE 2.0 — ORIGIN × St. Peter’s Engineering College** | **7–8 Jan 2027**, St. Peter’s Engineering College, Hyderabad; 36-hour on-campus hackathon | Open to B.Tech undergraduates; teams of 3–5. Seven domains include Agentic AI, Cybersecurity, ClimateTech, HealthTech, Robotics and SpaceTech; four mentor checkpoints. | **₹499/member only if abstract selected**. Official registration portal is live; no fixed closing timestamp is published. [Official event](https://www.origin-dac.in/originate2.0/) · [Registration](https://www.origin-dac.in/originate2.0/register.html) | ~40–50 km |
-| 5 | **BGTI’s Kronohack 1.0** | **23 Jan 2027**, 8:30 AM–9 PM; Seminar Hall, Brilliant Institute of Engineering and Technology (BRIL), Abdullapurmet | Open to all students (UG, PG, diploma and intermediate); teams of 1–4. Six tracks include AI/ML/Data Science and IoT/Embedded/Robotics; 12-hour on-campus build. | **₹600/team**; register by **5 Jan 2027**. [Official registration](https://hackathon.bgti.in/register) · [Official event and tracks](https://hackathon.bgti.in/) | ~45–55 km |
-| 6 | **TEKZITHON 2027 — St. Peter’s Engineering College** | **22–23 Jan 2027**, St. Peter’s Engineering College, Maisammaguda | Student teams of 1–4; 36-hour physical hardware hackathon. Relevant to embedded systems, electronics, IoT and robotics; hardware build expected. | Abstract submission free; **₹400/person only if shortlisted**. Organiser page confirms event and stage-based fee, but the exact abstract deadline is not clearly displayed in the retrieved official page. A third-party listing had a 31 Dec date; treat it as unverified and contact organiser immediately. [Official event and abstract form](https://tekzithon.vercel.app/) | ~40–50 km |
-| 7 | **CyberFest 2027 — CBIT Digital Defence Club** | **29–30 Jan 2027**, CBIT, Gandipet | CTF teams of 1–3; hackathon teams of 3–5; workshops and panel discussion. The official page says student participation is intended nationally, but detailed eligibility/rules are still to be published. | Official site shows open registration and **₹500/person** (paid once per team wording is ambiguous); no closing date displayed. Confirm checkout/payment interpretation before paying. [Official event and registration](https://www.cyberfest.in/) | ~3–7 km |
-| 8 | **nVisionX ’27 — Elan & nVision, IIT Hyderabad** | **9 Jan 2027**, IIT Hyderabad | AI, sustainability and technology summit, expo and research showcases. Competition eligibility varies by event; verify each competition separately. | Delegate/exhibitor registration links are published, but delegate fee and registration closing time are not stated in the accessible overview. [Official summit and registration](https://nvisionx.elan.org.in/) | ~45–55 km |
-| 9 | **TRISHNA 2K27 — IBS Hyderabad silver-jubilee fest** | **8–10 Jan 2027**, IBS Hyderabad campus, Shankarpally Road | Open to students from colleges across India, including engineering, MBA, BBA, arts and commerce. 29 listed event slots/categories include case studies, business quizzes, pitches, debates, technology and AI challenges, esports and cultural events. | Registration is open on the official site. Event-specific fees are not exposed in the accessible catalogue; registration form asks for college category and student ID. Check individual event details before committing. [Official fest](https://www.ibstrishna.com/) · [Event catalogue / registration](https://www.ibstrishna.com/events.html) | ~20–30 km |
-| 10 | **GITAM Innovation Challenge 2026 — Senior Track** | **12 Feb 2027**, GITAM Hyderabad campus (offline finale for finalists) | UG/PG students and graduates from 2025 onward; 1–2 members. Startup idea, prototype or MVP; online selection stages before campus finale. | **₹699/team**; official page previously stated registration and idea submission close **31 Dec 2026, 11:59 PM IST**. Recheck the form immediately because deadline is imminent. [Official challenge and registration](https://gic.gitam.edu/) | ~25–35 km |
-| 11 | **IMPULSE 2027 — Bala Vikasa CSRB** | **8 Jan 2027, 8:30 AM–6:30 PM**, Bala Vikasa CSRB Campus, Rampally Dayara, Ghatkesar | Social entrepreneurship summit; students, founders, impact investors, incubators, mentors and CSR professionals. Panels, masterclasses, founder talks, expo and networking. | Participant pass **₹1,500**; registration closes **7 Jan 2027**. [Official event and ticket booking](https://bvcsrb.org/impulse-2027/) | ~35–45 km |
+| 1 | **SOZO — Honda × T-Hub** | **9 Jan 2027**, IIT Hyderabad; final only for top 25 teams | Pre-final/final-year college students; teams of exactly 3. Online proctored qualifier, then 8-hour mobile-app build and demo. | T-Hub says qualifier by **4 Jan**; finalist invites by 5 Jan. Fee not stated on organiser page. [T-Hub official details and apply route](https://www.t-hub.co/sozo) · [Unstop registration](https://unstop.com/hackathons/crp-sozo-honda-digital-innovation-india-private-ltd-1883353) | ~45–55 km |
+| 2 | **Data Dynamo 3.0 — Anurag University** | **4–5 Feb 2027**, Anurag University | Students from any college; teams of 3–4. AI, Data Science, Cybersecurity, IoT and Sustainability; free online proposal, then selected teams attend a 24-hour campus hackathon. | Phase 1 free through **9 Jan 2027**; selected teams pay **₹600/person** for Phase 2, scheduled 15–20 Jan registration. [Organiser / submission details](https://wooble.org/events/data-dynamo-3) | ~35–45 km |
+| 3 | **Hack Your Path 8.0 — HITAM** | **22–23 Jan 2027**, Activity Block, HITAM, Gowdavelly near Kompally | Undergraduate engineering students; teams of 2–4. 24-hour hackathon with mentorship and prototype pitch. | Unstop lists free registration; deadline **15 Jan 2027, 12:00 PM IST**. [Registration platform](https://api.unstop.com/hackathons/hack-your-path-80-hyderabad-institute-of-technology-and-management-hitm-hyderabad-1899191) | ~35–45 km |
+| 4 | **Kronohack 1.0 — Brilliant Group of Technical Institutions** | **23 Jan 2027, 8:30 AM–9 PM**, Seminar Hall, BRIL, Abdullapurmet | All students (UG, PG, diploma and intermediate); teams 1–4. Tracks include AI/ML, Data Science, IoT and robotics. | **₹600/team**. Official site lists registration deadline **5 Jan 2027**. [Official event and registration](https://hackathon.bgti.in/) | ~45–55 km |
+| 5 | **Novathon 2027 — Kernn Automations** | **27–28 Feb 2027**, Hyderabad; exact venue not yet published | All currently enrolled college/university students; teams of 3–5; completely offline 24-hour coding, AI, IoT and public-systems hackathon. | Official site confirms dates and eligibility, but fee, application deadline and exact venue are not published on the reviewed page. Do not treat as fully bookable until these are announced. [Official event / participation rules](https://novathon.kernn.ai/) | Venue-dependent; not estimable yet |
+| 6 | **CyberFest 2027 — CBIT Digital Defence Club** | **29–30 Jan 2027**, CBIT, Gandipet | Student-focused CTF (teams 1–3) and hackathon (teams 3–5); detailed eligibility and formats still being finalised. | Official site states **₹500/person**, registration link is present, but page banner also says “Registrations open soon”; status is therefore **not conclusively open**. Deadline not published. [Official event page](https://www.cyberfest.in/) | ~3–7 km |
+| 7 | **LVC Hackathon 2027** | **6–7 Mar 2027**, Institute of Public Enterprise, Hyderabad | Students, graduates and professionals; teams of 1, 2 or 4; offline 24-hour event with AI/Agentic Systems, HealthTech, FinTech, Smart India and other tracks. | **₹800/team** on organiser page; deadline not found on reviewed page. [Official event and registration](https://www.lvchackathon.com/) | ~40–50 km |
+| 8 | **nVisionX ’27 — IIT Hyderabad** | **9 Jan 2027**, IIT Hyderabad | AI, sustainability and technology summit, expo and research showcase. Competition eligibility is specific to each event. | Delegate/exhibitor registration route published; delegate fee and closing date not stated in the reviewed overview. [Official summit](https://nvisionx.elan.org.in/) | ~45–55 km |
+| 9 | **TRISHNA 2K27 — IBS Hyderabad** | **8–10 Jan 2027**, IBS Hyderabad, Shankarpally Road | Students across colleges; business, case-study, pitching, technology/AI, debate and cultural events. | Official fest and event catalogue are available; individual fees and final registration deadlines need checking by event. [Official fest](https://www.ibstrishna.com/) · [Event catalogue](https://www.ibstrishna.com/events.html) | ~20–30 km |
+| 10 | **IMPULSE 2027 — Bala Vikasa CSRB** | **8 Jan 2027, 8:30 AM–6:30 PM**, Bala Vikasa CSRB Campus, Rampally Dayara, Ghatkesar | Students, social entrepreneurs, impact investors, incubators and CSR professionals; summit, expo and founder sessions. | **₹1,500** participant pass; organiser page advertises tickets live. [Official event and booking](https://bvcsrb.org/impulse-2027/) | ~35–45 km |
 
-## Online / hybrid / application-based learning
+## Other newly checked opportunities
 
-- **HSF-India: Real-time Data Processing — ML on FPGAs and GPU**, University of Hyderabad, **27 Jan–3 Feb 2027**. Registration portal lists registration open until **31 Dec 2026**; applications are moderated and require organiser approval. Undergraduate and computer-science/engineering applicants are among the listed categories. This is an in-person workshop listing, but admission is conditional and the event is not a general walk-in. Fee not shown in the accessible registration page. [CERN Indico registration](https://indico.cern.ch/event/1737195/registrations/133018/).
-- **ISRO START 2027 — Possibilities with the Moon:** fully online lecture programme. Individual registration opens **16 Jan** and closes **14 Feb 2027**; age 17+ stated. No Hyderabad venue. [ISRO notice](https://www.isro.gov.in/ISRO_EN/Callfor_Registration_ISRO_START_2027.html) · [Student portal](https://isrolms.iirs.gov.in/edusatregistration/student).
-- **Evolvers Hyderabad Season 2:** online rounds; only selected finalists attend an offline finale on **29 May 2027**. Venue and in-person logistics not yet disclosed. [Unstop listing](https://unstop.com/hackathons/evolvers-hyderabad-season-2-evolvers-hyderabad-1858148).
-- **SOZO, Data Dynamo and GITAM Innovation Challenge:** all have online selection stages and conditional in-person finals; see ranked shortlist.
-- **MANUU — Women in the Age of Artificial Intelligence seminar:** **27–28 Jan 2027**, hybrid at MANUU, Gachibowli. Abstract deadline **14 Dec has passed**; full-paper deadline **10 Jan** is only for accepted abstracts. Not an open new abstract call. [Official MANUU notice](https://manuu.edu.in/University/Event/14939).
+- **AFTERHOURS.exe 2027 — CBIT / HackIndia Originals:** listing says **22–23 Jan**, CBIT, offline, teams of 2–4, free, AI/ML and Generative AI tracks; deadline shown as **5 Jan 2027, 12:00 PM**. The surfaced listing is a third-party event index, not the organiser's own registration page. Keep as **provisional**, not ranked as confirmed until CBIT/HackIndia publishes matching official registration details. [Listing](https://hackooai.com/en/events/afterhours-exe-2027).
+- **PromptWars 2027 — St. Peter’s Engineering College:** Unstop listing gives **30 Jan 2027, 8 AM–5:30 PM**, offline, open to college students and AI/technology enthusiasts, ₹15,000+ prize pool. Fee and registration deadline were not visible in the retrieved listing; verify before committing. [Unstop event page](https://api.unstop.com/hackathons/promptwars-hyderabad-2026-ai-prompt-engineering-competition-st-peters-engineering-college-spec-hyderabad-tela-1765597).
+- **TEKZITHON 2027 — St. Peter’s Engineering College:** event dates **22–23 Jan**, venue and stage fee (free abstract; ₹400/person if shortlisted) are on organiser page. However, Unstop lists abstract deadline 20 Dec and registration deadline 31 Dec 12:00 AM; at this check time that deadline has passed. **Archive from open-registration shortlist** unless organiser confirms a live extension. [Official event page](https://tekzithon.vercel.app/) · [Unstop listing](https://api.unstop.com/hackathons/tekzithon-2027-national-level-36-hour-hardware-hackathon-st-peters-engineering-college-1829233).
 
-## Announced but not sufficiently bookable / registration unverified
+## Workshops and research learning (in-person; admission conditional)
 
-- **IEEE VNRVJIET: AI-Enabled Smart Sensors and Edge Intelligence**, **4–8 Jan 2027**, VNR Vignana Jyothi Institute of Engineering and Technology, K.S. Auditorium. IEEE vTools page confirms the dates, venue and technical scope (Edge AI, TinyML, sensor analytics, FPGA, federated learning), but the public page does not expose a usable registration deadline, fee or open-registration status. Contact the listed hosts before planning travel. [IEEE event page](https://events.vtools.ieee.org/m/580939).
-- **RISE@IITs 2027 / IIT Hyderabad:** event-calendar listing previously surfaced for 9 Jan, but external student eligibility, registration, fee and participation format remain unverified. Do not treat as bookable. [IIT Hyderabad events](https://iith.ac.in/events/).
-- **Space / robotics:** TEKZITHON and Kronohack include hardware/robotics tracks; ISRO START is online. No separate upcoming Hyderabad undergraduate space/robotics event with fully verified open registration was confirmed in this refresh.
-- **IIIT Hyderabad:** no external-student event with verified open registration, date, venue and eligibility confirmed in this refresh. Monitor [IIIT-H](https://www.iiit.ac.in/) and [CIE](https://cie.iiit.ac.in/).
+- **HSF-India: ML on FPGAs and GPU**, **27 Jan–3 Feb 2027**, University of Hyderabad. Hands-on training plus group hackathon; relevant to CS, data science, electronics and physics. Student fee **₹1,500**; moderated registration deadline **31 Dec 2026**. Admission requires organiser approval and spaces are limited. [CERN Indico overview](https://indico.cern.ch/event/1737195/overview) · [Registration](https://indico.cern.ch/event/1737195/registrations/133018/).
+- **IEEE VNRVJIET: AI-Enabled Smart Sensors and Edge Intelligence**, **4–8 Jan 2027**, VNR VJIET, K.S. Auditorium. IEEE vTools confirms date, venue and technical programme; fee, deadline and registration availability are not exposed on the page. Contact event hosts before travel. [IEEE event page](https://events.vtools.ieee.org/m/580939).
 
-## Practical priority
+## Online / hybrid / conditional-only
 
-- **ORIGINATE 2.0** — add this to the immediate shortlist if a 3–5 person B.Tech team can submit an abstract; the organiser confirms the 7–8 Jan dates and conditional ₹499/member fee.
+- **ISRO START 2027 — Possibilities with the Moon:** online lecture programme, no Hyderabad venue. Individual registration window is **16 Jan–14 Feb 2027**, age 17+ per ISRO notice. [ISRO notice](https://www.isro.gov.in/ISRO_EN/Callfor_Registration_ISRO_START_2027.html) · [IIRS student portal](https://isrolms.iirs.gov.in/edusatregistration/student).
+- **SOZO and Data Dynamo:** online qualifier/proposal followed by selective in-person finals; see ranked list.
+- **Evolvers Hyderabad Season 2:** online rounds; selected finalists may attend a **29 May 2027** offline finale. Venue and detailed logistics not yet disclosed. [Unstop listing](https://unstop.com/hackathons/evolvers-hyderabad-season-2-evolvers-hyderabad-1858148).
+- **MANUU AI seminar:** hybrid, **27–28 Jan 2027**, MANUU Gachibowli. Abstract deadline has passed; full-paper deadline is only for accepted abstracts. Not an open new submission call. [MANUU notice](https://manuu.edu.in/University/Event/14939).
 
-1. **SOZO** — strongest industry-facing app build, if a three-person pre-final/final-year team can complete the proctored qualifier by 4 Jan.
-2. **Kronohack** — clear low-cost entry, open student eligibility and explicit AI/ML/Data Science plus robotics tracks.
-3. **Hack Your Path** — free 24-hour build with mentorship; strong cost-to-learning ratio.
-4. **Data Dynamo** — relevant AI/Data Science portfolio opportunity, with a free proposal stage.
-5. **CyberFest** — closest venue to Kokapet and useful security exposure; confirm fee interpretation and detailed rules first.
-6. **nVisionX** — high-value AI/industry/research networking, but check delegate fee.
-7. **TRISHNA** — broad student networking and business/AI competition mix; choose a substantive competition rather than attending only for fest activities.
-8. **TEKZITHON** — high practical value only if the team can deliver a real hardware prototype.
-9. **IMPULSE** — worthwhile for entrepreneurship and social-impact networking, but the ₹1,500 pass is relatively expensive.
-10. **GITAM** — startup pitching and venture framing; register only if a credible idea/prototype is ready.
+## Startup / entrepreneurship networking
 
-## Archive / exclusions
+- **IMPULSE 2027** is the strongest student-accessible startup ecosystem event in this refresh because its organiser explicitly lists students and innovators among intended attendees; see ranked list.
+- **Global Startups Club / We Founders’ Collab**, **9 Jan 2027, 10:30 AM–1:30 PM**, The Headquarters Orbit, Knowledge City Road, Serilingampally. Ticket listing says **₹499**; organiser's city page identifies it as a founder/business networking gathering, not a student-focused event. Attend only if actively building a venture and comfortable networking with founders. [Organiser city page / ticket route](https://hyderabad.globalstartups.club/cities/hyderabad) · [MeraEvents listing](https://meraevents.com/events/we-founders-collab-entrepreneurs-meet-hyderabad-9-january-2027).
+- **YUTLI Founders Connect**, **2 Jan 2027**, HITEC City; free, venue TBA. Listing says it is intended for startup founders/co-founders/entrepreneurs and registrations may be reviewed. Not a general student event; do not prioritise unless already operating a venture. [Event listing](https://www.eventbrite.com/e/yutli-founders-connect-tickets-2007447425288).
 
-- **Enigma CTF (Elan & nVision):** online-only event on 4–5 Jan; not an in-person opportunity.
-- **CMR HACKFEST 4.0:** registration deadline passed in November 2026; archive.
+## Priority guidance
+
+1. **SOZO** — best company-facing app-building exposure if a three-person eligible team qualifies.
+2. **Data Dynamo** — strongest direct AI/Data Science fit with a free proposal stage.
+3. **Kronohack** — broad student eligibility, low team fee and explicit AI/ML plus robotics tracks.
+4. **Hack Your Path** — free 24-hour build and mentorship.
+5. **HSF-India ML on FPGA/GPU** — high technical learning value for applicants who meet the background expectations; apply by 31 Dec if suitable.
+6. **Novathon** — potentially valuable national offline coding/AI/IoT event, but wait for venue, fee and deadline.
+7. **CyberFest** — closest to Kokapet, but current registration status is contradictory; verify with organiser.
+8. **nVisionX / TRISHNA** — useful for research or broader networking; confirm event-specific fees and admission.
+
+## Archive and exclusions
+
+- **GITAM Innovation Challenge 2026:** registration deadline was 31 Dec 2026, 11:59 PM according to the previous organiser listing; at this check it had not yet passed, so it is retained in the prior change history but omitted from the current top list pending fresh confirmation of live registration. Do not assume it is closed before the published time.
+- **TEKZITHON:** remove from open list because the Unstop deadline shown was 31 Dec 12:00 AM; extension not verified.
+- **CMR HACKFEST 4.0:** registration closed 26 Nov 2026.
 - **Hack4Hyd Workshop:** 26 Dec 2026; past.
 - **SNIST XTRM 2.0:** 26–27 Dec 2026; past.
 - **41st Indian Engineering Congress hackathon:** 5 Dec 2026; past.
-- **ISEC 2026 finale:** 23–24 Jan 2027 at IIT Hyderabad, but organiser targets Grades 7–12; not suitable for undergraduate shortlist.
+- **ISEC 2026 finale:** 23–24 Jan 2027 at IIT Hyderabad, but eligibility is Grades 7–12; excluded from undergraduate shortlist.
+- **Enigma CTF:** online-only 4–5 Jan; not in-person.
 - **NASA Space Apps 2026:** past; no 2027 Hyderabad edition verified.
-- **SparkX AI Challenge:** school-student target group; undergraduate eligibility not established.
 
 ## Source register
 
-- SOZO / T-Hub: https://www.t-hub.co/sozo
-- SOZO / Unstop: https://unstop.com/hackathons/crp-sozo-honda-digital-innovation-india-private-ltd-1883353
-- Data Dynamo 3.0: https://wooble.org/events/data-dynamo-3
-- Hack Your Path 8.0: https://api.unstop.com/hackathons/hack-your-path-80-hyderabad-institute-of-technology-and-management-hitm-hyderabad-1899191
-- BGTI Kronohack: https://hackathon.bgti.in/
-- Kronohack registration: https://hackathon.bgti.in/register
-- TEKZITHON: https://tekzithon.vercel.app/
+- SOZO: https://www.t-hub.co/sozo
+- Data Dynamo: https://wooble.org/events/data-dynamo-3
+- Hack Your Path: https://api.unstop.com/hackathons/hack-your-path-80-hyderabad-institute-of-technology-and-management-hitm-hyderabad-1899191
+- Kronohack: https://hackathon.bgti.in/
+- Novathon: https://novathon.kernn.ai/
 - CyberFest: https://www.cyberfest.in/
+- LVC Hackathon: https://www.lvchackathon.com/
 - nVisionX: https://nvisionx.elan.org.in/
 - TRISHNA: https://www.ibstrishna.com/
-- TRISHNA event catalogue: https://www.ibstrishna.com/events.html
-- GITAM Innovation Challenge: https://gic.gitam.edu/
 - IMPULSE: https://bvcsrb.org/impulse-2027/
-- HSF-India ML on FPGA/GPU: https://indico.cern.ch/event/1737195/registrations/133018/
-- IEEE VNRVJIET workshop: https://events.vtools.ieee.org/m/580939
-- ISRO START 2027: https://www.isro.gov.in/ISRO_EN/Callfor_Registration_ISRO_START_2027.html
-- MANUU AI seminar: https://manuu.edu.in/University/Event/14939
-- Evolvers Hyderabad Season 2: https://unstop.com/hackathons/evolvers-hyderabad-season-2-evolvers-hyderabad-1858148
+- HSF-India: https://indico.cern.ch/event/1737195/overview
+- IEEE VNRVJIET: https://events.vtools.ieee.org/m/580939
+- AFTERHOURS.exe listing: https://hackooai.com/en/events/afterhours-exe-2027/
+- PromptWars: https://api.unstop.com/hackathons/promptwars-hyderabad-2026-ai-prompt-engineering-competition-st-peters-engineering-college-spec-hyderabad-tela-1765597
+- TEKZITHON: https://tekzithon.vercel.app/
+- ISRO START: https://www.isro.gov.in/ISRO_EN/Callfor_Registration_ISRO_START_2027.html
+- MANUU: https://manuu.edu.in/University/Event/14939
+- Evolvers: https://unstop.com/hackathons/evolvers-hyderabad-season-2-evolvers-hyderabad-1858148
+- Global Startups Club: https://hyderabad.globalstartups.club/cities/hyderabad
+- YUTLI Founders Connect: https://www.eventbrite.com/e/yutli-founders-connect-tickets-2007447425288
 
 ## Change log
 
-- **30 Dec 2026:** Rechecked Data Dynamo (Phase 1 free through 9 Jan, 11:59 PM; Phase 2 4–5 Feb; ₹600/person if shortlisted), GITAM (senior UG/PG track, ₹699/team, deadline 31 Dec 11:59 PM), ORIGINATE 2.0 (7–8 Jan, B.Tech teams 3–5, ₹499/member only if selected), and IMPULSE (₹1,500 participant pass, deadline 7 Jan). Added ORIGINATE 2.0 to the ranked shortlist. Rechecked official/public registration sources. Added BGTI Kronohack 1.0 (23 Jan, ₹600/team, deadline 5 Jan, all-student eligibility, six tracks including AI/ML/Data Science and robotics); added TRISHNA 2K27 (8–10 Jan, open to students across India, event-specific fee needs checking); added HSF-India ML on FPGAs/GPU (27 Jan–3 Feb, moderated application deadline 31 Dec); added IEEE VNRVJIET Edge Intelligence workshop to unverified-registration watchlist; revalidated SOZO official T-Hub qualifier and top-25 conditions; revalidated CyberFest official dates/venue and surfaced ₹500/person wording while marking deadline and exact fee interpretation unconfirmed. Existing tracker entries retained only as future events; imminent GITAM deadline flagged.
-- **29 Dec 2026:** Added Hack Your Path 8.0 and Evolvers Hyderabad Season 2; rechecked SOZO, Data Dynamo, nVisionX, ORIGINATE, GITAM, IMPULSE, ISRO START and TEKZITHON; separated online/conditional opportunities and flagged TEKZITHON deadline conflict.
+- **31 Dec 2026:** Freshly searched current listings. Added Novathon 2027 (27–28 Feb; offline; teams 3–5; student eligibility; venue, fee and deadline not yet published). Added PromptWars listing (30 Jan; offline; student eligibility; fee/deadline unclear) and AFTERHOURS.exe provisional listing (22–23 Jan; CBIT; free; AI/ML tracks; organiser confirmation still needed). Added startup networking listings but separated founder-only events from student-focused shortlist. Updated HSF-India with confirmed student fee ₹1,500 and 31 Dec moderated application deadline. Moved TEKZITHON out of open shortlist because the Unstop 12:00 AM deadline had passed; retained organiser page and discrepancy note. CyberFest marked status-uncertain because its site simultaneously shows a registration link and “registrations open soon.” Kept past events archived.
+- **30 Dec 2026:** Added Kronohack, TRISHNA, HSF-India, IEEE VNRVJIET and revalidated SOZO, Data Dynamo, Hack Your Path, ORIGINATE, CyberFest and IMPULSE.
+- **29 Dec 2026:** Added Hack Your Path 8.0 and Evolvers Hyderabad Season 2; rechecked SOZO, Data Dynamo, nVisionX, ORIGINATE, GITAM, IMPULSE, ISRO START and TEKZITHON.
 - **28 Dec 2026:** Added nVisionX, MANUU AI seminar and ISRO START; archived CMR HACKFEST after registration closure.
 - **17 Dec 2026:** Initial curated tracker created.
 
