@@ -59,6 +59,11 @@
     "lon": -72.51988,
     "display": "Amherst, Hampshire County, Massachusetts, United States"
   },
+  "Amrita Vishwa Vidyapeetham, Amritapuri, Amritapuri, Vallikavu, Clappana, Keralam, India": {
+    "lat": 13.04211,
+    "lon": 80.2559,
+    "display": "Ente Keralam, Kasturi Estate 1st Street, Poes Garden, Ward 118, Zone 9 Teynampet, Chennai, Chennai Metropolitan Area, Mylapore, Chennai District, Tamil Nadu, 60"
+  },
   "Amroha, Uttar Pradesh": {
     "lat": 28.79526,
     "lon": 78.34362,
@@ -184,6 +189,11 @@
     "lon": 82.13659,
     "display": "Bilaspur, Chhattisgarh, India"
   },
+  "Biratnagar International College, Brikuti Marg, Biratnagar, Koshi Province, Nepal": {
+    "lat": 27.19581,
+    "lon": 87.33693,
+    "display": "कोशी प्रदेश, नेपाल"
+  },
   "Birmingham, AL": {
     "lat": 33.52068,
     "lon": -86.80243,
@@ -228,6 +238,11 @@
     "lat": 42.88642,
     "lon": -78.87815,
     "display": "Buffalo, Erie County, New York, United States"
+  },
+  "CGC University, Mohali, Sirhind Road, 12A, Punjab, India": {
+    "lat": 30.92932,
+    "lon": 75.50048,
+    "display": "Punjab, India"
   },
   "CH, Zurich": {
     "lat": 47.37445,
@@ -574,6 +589,11 @@
     "lon": -0.12777,
     "display": "Greater London, England, United Kingdom"
   },
+  "GB, NTH, Peterborough": {
+    "lat": 52.57258,
+    "lon": -0.24273,
+    "display": "Peterborough, Cambridgeshire, Cambridgeshire and Peterborough, England, PE1 1XH, United Kingdom"
+  },
   "GB, Rugby": {
     "lat": 52.37267,
     "lon": -1.262,
@@ -641,6 +661,11 @@
     "lon": -87.91321,
     "display": "United Way of Greater Milwaukee & Waukesha County, 225, West Vine Street, Brewers Hill, Lindsay Heights, Milwaukee, Milwaukee County, Wisconsin, 53212, United S"
   },
+  "Greater Noida West, Uttar Pradesh": {
+    "lat": 28.60939,
+    "lon": 77.43773,
+    "display": "Fabricspa Greater Noida West, Crossing Republik, Gaur City 2, Dadri, Gautam Buddha Nagar, Uttar Pradesh, 201318, India"
+  },
   "Green Bay, WI": {
     "lat": 44.51264,
     "lon": -88.01258,
@@ -670,6 +695,11 @@
     "lat": 23.81434,
     "lon": 77.53407,
     "display": "Madhya Pradesh, India"
+  },
+  "Gwalior, Madhya Pradesh": {
+    "lat": 26.20372,
+    "lon": 78.15736,
+    "display": "Gwalior, Gird Tahsil, Gwalior, Madhya Pradesh, 474001, India"
   },
   "Haldwani, Uttarakhand": {
     "lat": 29.21448,
@@ -831,10 +861,20 @@
     "lon": 34.85948,
     "display": "ישראל"
   },
+  "JIET - Jodhpur Institute of Engineering & Technology, Mogra, Rajasthan, India": {
+    "lat": 26.81058,
+    "lon": 73.76845,
+    "display": "Rajasthan, India"
+  },
   "JIS College of Engineering, Barrackpore - Kalyani Expressway, Block A5, Block A, Kalyani, West Bengal, India": {
     "lat": 22.99649,
     "lon": 87.68559,
     "display": "West Bengal, India"
+  },
+  "JNU Convention Centre, JNU Ring Road, Jawaharlal Nehru University, New Delhi, Delhi, India": {
+    "lat": 28.6328,
+    "lon": 77.21977,
+    "display": "Delhi, India"
   },
   "Jabalpur, Madhya Pradesh": {
     "lat": 23.17015,
@@ -845,6 +885,11 @@
     "lat": 43.67001,
     "lon": -95.15006,
     "display": "Jackson County, Minnesota, United States"
+  },
+  "Jaipur, IN": {
+    "lat": 26.91546,
+    "lon": 75.81898,
+    "display": "Jaipur, Jaipur Municipal Corporation, Jaipur Tehsil, Jaipur, Rajasthan, 302001, India"
   },
   "Jaipur, Rajasthan": {
     "lat": 26.91546,
@@ -860,6 +905,11 @@
     "lat": 11.36394,
     "lon": 77.83548,
     "display": "KSR Kalvi Nagar, Pudur Weavers Colony, Tiruchengode, Namakkal, Tamil Nadu, 637215, India"
+  },
+  "Kalyani Government Engineering College, College Road, University Of Kalyani, Kalyani, West Bengal, India": {
+    "lat": 22.99649,
+    "lon": 87.68559,
+    "display": "West Bengal, India"
   },
   "Kansas City, KS": {
     "lat": 39.11346,
@@ -1281,6 +1331,11 @@
     "lon": 76.79061,
     "display": "The New Public School, Sarovar Path, Sector 18, Ward 17, Chandigarh, 160018, India"
   },
+  "New Delhi, Delhi": {
+    "lat": 28.6139,
+    "lon": 77.20901,
+    "display": "New Delhi, Delhi, India"
+  },
   "New Taipei, Banqiao District, New Taipei City, Taiwan": {
     "lat": 25.03399,
     "lon": 121.44959,
@@ -1307,6 +1362,11 @@
     "display": "Delhi One, Chilla, Noida, Dadri, Gautam Buddha Nagar, Uttar Pradesh, 201301, India"
   },
   "Noida, Uttar Pradesh": {
+    "lat": 28.57063,
+    "lon": 77.32721,
+    "display": "Noida, Dadri, Gautam Buddha Nagar, Uttar Pradesh, India"
+  },
+  "Noida, Uttar Pradesh, India": {
     "lat": 28.57063,
     "lon": 77.32721,
     "display": "Noida, Dadri, Gautam Buddha Nagar, Uttar Pradesh, India"
@@ -1396,6 +1456,11 @@
     "lon": -78.31995,
     "display": "Peterborough, Central Ontario, Ontario, Canada"
   },
+  "Philadelphia, US": {
+    "lat": 39.95272,
+    "lon": -75.16353,
+    "display": "Philadelphia, Philadelphia County, Pennsylvania, United States"
+  },
   "Phoenix, AZ": {
     "lat": 33.44844,
     "lon": -112.07414,
@@ -1430,6 +1495,11 @@
     "lat": 41.82399,
     "lon": -71.41283,
     "display": "Providence, Providence County, Rhode Island, United States"
+  },
+  "Pune, IN": {
+    "lat": 18.52137,
+    "lon": 73.85451,
+    "display": "Pune, Pune City Subdistrict, Pune, Maharashtra, 411001, India"
   },
   "Pune, Maharashtra": {
     "lat": 18.52137,
@@ -1535,6 +1605,11 @@
     "lat": 11.33237,
     "lon": 78.60986,
     "display": "Tamil Nadu, India"
+  },
+  "School Of Engineering And Technology, Samrat Vikramaditya Vishwavidyalaya Ujjain, Dewas Rd, opp. Petrol Pump University Campus, Vikram University, Ujjain, Madhya Pradesh, India": {
+    "lat": 23.81434,
+    "lon": 77.53407,
+    "display": "Madhya Pradesh, India"
   },
   "School of Mobile Computing & Communication, LB Block, Sector 3, Bidhannagar, Kolkata, West Bengal, India": {
     "lat": 22.99649,
@@ -1745,6 +1820,11 @@
     "lat": 39.78373,
     "lon": -100.44588,
     "display": "United States"
+  },
+  "Udaipur, Rajasthan": {
+    "lat": 24.57872,
+    "lon": 73.68626,
+    "display": "Udaipur, Girwa Tehsil, Udaipur, Rajasthan, 313001, India"
   },
   "United Kingdom": {
     "lat": 54.70235,
